@@ -15,6 +15,7 @@ from datetime import timedelta
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.core.files.storage import default_storage
+from apps.admins.decorators import student_required
 
 from apps.instructors.models import Session, Booking, DiscountCoupon, Availability, Review, PlatformSettings
 from apps.users.models import AccountDeletionLog, SupportTicket
@@ -23,7 +24,7 @@ from apps.students.utils import send_booking_confirmation_email, send_instructor
 stripe.api_key = settings.STRIPE_SECRET_KEY
 
 
-@login_required
+@student_required
 def dashboard(request):
     user = request.user
     
@@ -68,7 +69,7 @@ def dashboard(request):
     return render(request, 'students/dashboard.html', context)
 
 
-@login_required
+@student_required
 def profile(request):
     user = request.user
     
@@ -87,7 +88,7 @@ def profile(request):
     return render(request, "students/profile.html", context)
 
 
-@login_required
+@student_required
 def sessions(request):
     user = request.user
     status_filter = request.GET.get('filter', 'all')
@@ -137,7 +138,7 @@ def sessions(request):
     return render(request, 'students/sessions.html', context)
 
 
-@login_required
+@student_required
 def favorites(request):
     favorite_tutors = []
     
@@ -152,7 +153,7 @@ def favorites(request):
     return render(request, "students/favorites.html", context)
 
 
-@login_required
+@student_required
 def reviews(request):
     reviews_list = Review.objects.filter(
         student=request.user
@@ -194,7 +195,7 @@ def reviews(request):
     return render(request, "students/reviews.html", context)
 
 
-@login_required
+@student_required
 def payment_history(request):
     user = request.user
     status_filter = request.GET.get('status', '')
@@ -217,7 +218,7 @@ def payment_history(request):
     return render(request, 'students/payment_history.html', context)
 
 
-@login_required
+@student_required
 def student_messages(request):
     messages_list = []
     
@@ -238,7 +239,7 @@ def student_messages(request):
     return render(request, "students/messages.html", context)
 
 
-@login_required
+@student_required
 def tickets(request):
     user = request.user
     
@@ -296,7 +297,7 @@ def tickets(request):
     return render(request, 'students/tickets.html', context)
 
 
-@login_required
+@student_required
 def delete_ticket(request, ticket_id):
     ticket = get_object_or_404(SupportTicket, ticket_id=ticket_id, user=request.user)
     
@@ -307,7 +308,7 @@ def delete_ticket(request, ticket_id):
     return redirect('students:tickets')
 
 
-@login_required
+@student_required
 def student_settings(request):
     user = request.user
     
@@ -382,17 +383,17 @@ def student_settings(request):
     return render(request, "students/settings.html", context)
 
 
-@login_required
+@student_required
 def settings_security(request):
     return student_settings(request)
 
 
-@login_required
+@student_required
 def settings_notifications(request):
     return student_settings(request)
 
 
-@login_required
+@student_required
 @require_POST
 def delete_profile_photo(request):
     user = request.user
@@ -404,7 +405,7 @@ def delete_profile_photo(request):
     return JsonResponse({'success': False, 'error': 'No profile photo to delete'})
 
 
-@login_required
+@student_required
 @require_POST
 def toggle_two_factor(request):
     try:
@@ -418,7 +419,7 @@ def toggle_two_factor(request):
         return JsonResponse({'success': False, 'error': str(e)})
 
 
-@login_required
+@student_required
 @require_POST
 def delete_account(request):
     reason = request.POST.get('reason')
@@ -438,7 +439,7 @@ def delete_account(request):
     return redirect('main:home')
 
 
-@login_required
+@student_required
 def booking(request, session_id):
     session = get_object_or_404(Session, id=session_id)
     
@@ -716,7 +717,7 @@ def get_available_time_slots(instructor, date, session_duration_minutes, exclude
     return available_slots
 
 
-@login_required
+@student_required
 @require_POST
 def complete_booking(request):
     try:
@@ -861,7 +862,7 @@ def complete_booking(request):
             'message': str(e)
         }, status=400)
 
-@login_required
+@student_required
 def booking_success(request, booking_id):
     booking = get_object_or_404(
         Booking.objects.select_related('session', 'session__instructor'),
@@ -881,7 +882,7 @@ def booking_success(request, booking_id):
     return redirect('students:booking_detail', booking_id=booking_id)
 
 
-@login_required
+@student_required
 def update_booking_price(request):
     if request.method != 'POST':
         return JsonResponse({'error': 'Invalid request method'}, status=400)
@@ -972,7 +973,7 @@ def update_booking_price(request):
         return JsonResponse({'error': str(e)}, status=500)
 
 
-@login_required
+@student_required
 def validate_coupon(request):
     if request.method != 'POST':
         return JsonResponse({'error': 'Invalid request method'}, status=400)
@@ -1018,7 +1019,7 @@ def validate_coupon(request):
         return JsonResponse({'valid': False, 'message': str(e)}, status=500)
 
 
-@login_required
+@student_required
 @require_POST
 def create_payment_intent(request):
     try:
@@ -1088,7 +1089,7 @@ def create_payment_intent(request):
         return JsonResponse({'error': str(e)}, status=400)
 
 
-@login_required
+@student_required
 @require_POST
 def complete_booking(request):
     try:
@@ -1220,7 +1221,7 @@ def complete_booking(request):
         }, status=400)
 
 
-@login_required
+@student_required
 def booking_detail(request, booking_id):
     booking = get_object_or_404(
         Booking.objects.select_related('session', 'session__instructor', 'student'),

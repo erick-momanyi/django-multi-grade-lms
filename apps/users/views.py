@@ -9,12 +9,12 @@ from django.utils import timezone
 
 def custom_login(request):
     if request.user.is_authenticated:
-        if request.user.role == 'instructor':
+        if request.user.role == 'admin':
+            return redirect('admins:dashboard')
+        elif request.user.role == 'instructor':
             return redirect('instructors:dashboard')
         elif request.user.role == 'student':
             return redirect('students:dashboard')
-        elif request.user.role == 'admin':
-            return redirect('admins:dashboard')
         return redirect('main:home')
     
     if request.method == 'POST':
