@@ -1,0 +1,213 @@
+{% load static %}
+
+<div class="settings-sidebar">
+    <div>
+        <h6 class="mb-3">Main Menu</h6>
+        <ul class="mb-3 pb-1">
+            <li>
+                <a href="{% url 'admins:dashboard' %}" class="d-inline-flex align-items-center {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                    <i class="isax isax-grid-35 me-2"></i>Dashboard
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'admins:instructors' %}" class="d-inline-flex align-items-center {% if request.resolver_match.url_name == 'instructors' %}active{% endif %}">
+                    <i class="isax isax-teacher5 me-2"></i>Instructors
+                    {% if pending_instructors > 0 %}
+                    <span class="badge bg-warning rounded-pill ms-auto">{{ pending_instructors }}</span>
+                    {% endif %}
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'admins:students' %}" class="d-inline-flex align-items-center {% if request.resolver_match.url_name == 'students' %}active{% endif %}">
+                    <i class="isax isax-profile-2user5 me-2"></i>Students
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'admins:bookings' %}" class="d-inline-flex align-items-center {% if request.resolver_match.url_name == 'bookings' %}active{% endif %}">
+                    <i class="isax isax-calendar-25 me-2"></i>Bookings
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'admins:sessions' %}" class="d-inline-flex align-items-center {% if request.resolver_match.url_name == 'sessions' %}active{% endif %}">
+                    <i class="isax isax-book5 me-2"></i>Sessions
+                </a>
+            </li>
+        </ul>
+        <hr>
+        <h6 class="mb-3">Financial</h6>
+        <ul class="mb-3 pb-1">
+            <li>
+                <a href="{% url 'admins:revenue' %}" class="d-inline-flex align-items-center {% if request.resolver_match.url_name == 'revenue' %}active{% endif %}">
+                    <i class="isax isax-money3 me-2"></i>Revenue
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'admins:payouts' %}" class="d-inline-flex align-items-center {% if request.resolver_match.url_name == 'payouts' %}active{% endif %}">
+                    <i class="isax isax-wallet-money5 me-2"></i>Payouts
+                    {% if pending_payouts > 0 %}
+                    <span class="badge bg-danger rounded-pill ms-auto">{{ pending_payouts }}</span>
+                    {% endif %}
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'admins:coupons' %}" class="d-inline-flex align-items-center {% if request.resolver_match.url_name == 'coupons' %}active{% endif %}">
+                    <i class="isax isax-ticket-discount5 me-2"></i>Coupons
+                </a>
+            </li>
+        </ul>
+        <hr>
+        <h6 class="mb-3">Content & Support</h6>
+        <ul class="mb-3 pb-1">
+            <li>
+                <a href="{% url 'admins:reviews' %}" class="d-inline-flex align-items-center {% if request.resolver_match.url_name == 'reviews' %}active{% endif %}">
+                    <i class="isax isax-star5 me-2"></i>Reviews
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'admins:support_tickets' %}" class="d-inline-flex align-items-center {% if request.resolver_match.url_name == 'support_tickets' %}active{% endif %}">
+                    <i class="isax isax-ticket5 me-2"></i>Support Tickets
+                    {% if open_support_tickets > 0 %}
+                    <span class="badge bg-warning rounded-pill ms-auto">{{ open_support_tickets }}</span>
+                    {% endif %}
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'admins:reports' %}" class="d-inline-flex align-items-center {% if request.resolver_match.url_name == 'reports' %}active{% endif %}">
+                    <i class="isax isax-chart-15 me-2"></i>Reports
+                </a>
+            </li>
+        </ul>
+        <hr>
+        <h6 class="mb-3">System Settings</h6>
+        <ul>
+            <li>
+                <a href="{% url 'admins:settings_faqs' %}" class="d-inline-flex align-items-center {% if 'faqs' in request.path %}active{% endif %}">
+                    <i class="isax isax-message-question5 me-2"></i>Manage FAQs
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'admins:settings' %}" class="d-inline-flex align-items-center {% if 'platform' in request.path %}active{% endif %}">
+                    <i class="isax isax-setting-25 me-2"></i>Platform Settings
+                </a>
+            </li>
+        </ul>
+        <hr>
+        <h6 class="mb-3">Account Settings</h6>
+        <ul>
+            <li>
+                <a href="{% url 'admins:settings' %}" class="d-inline-flex align-items-center {% if 'settings' in request.path and 'security' not in request.path and 'notifications' not in request.path and 'availability' not in request.path and not 'platform' in request.path and not 'faqs' in request.path %}active{% endif %}">
+                    <i class="isax isax-setting-25 me-2"></i>Profile Settings
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'admins:settings_security' %}" class="d-inline-flex align-items-center {% if 'security' in request.path %}active{% endif %}">
+                    <i class="isax isax-lock-15 me-2"></i>Security
+                </a>
+            </li>
+            <li style="display: none;">
+                <a href="{% url 'admins:settings_notifications' %}" class="d-inline-flex align-items-center {% if 'notifications' in request.path %}active{% endif %}">
+                    <i class="isax isax-notification5 me-2"></i>Notifications
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'users:logout' %}" class="d-inline-flex align-items-center text-danger">
+                    <i class="isax isax-logout5 me-2"></i>Logout
+                </a>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<style>
+.settings-sidebar {
+    background: #fff;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.settings-sidebar h6 {
+    font-size: 12px;
+    text-transform: uppercase;
+    color: #6c757d;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.settings-sidebar ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.settings-sidebar ul li {
+    margin-bottom: 4px;
+}
+
+.settings-sidebar ul li a {
+    padding: 10px 12px;
+    border-radius: 6px;
+    color: #495057;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    font-size: 14px;
+    width: 100%;
+    position: relative;
+}
+
+.settings-sidebar ul li a:hover {
+    background: #f8f9fa;
+    color: #FF6B35;
+    padding-left: 16px;
+}
+
+.settings-sidebar ul li a.active {
+    background: linear-gradient(135deg, #FF6B35 0%, #E85A2A 100%);
+    color: #fff;
+    font-weight: 500;
+}
+
+.settings-sidebar ul li a.active i {
+    color: #fff;
+}
+
+.settings-sidebar ul li a i {
+    font-size: 18px;
+    width: 24px;
+    color: #6c757d;
+}
+
+.settings-sidebar ul li a.active i {
+    color: #fff;
+}
+
+.settings-sidebar ul li a:hover i {
+    color: #FF6B35;
+}
+
+.settings-sidebar ul li a.text-danger:hover {
+    background: #fff5f5;
+    color: #dc3545;
+}
+
+.settings-sidebar ul li a.text-danger:hover i {
+    color: #dc3545;
+}
+
+.settings-sidebar hr {
+    margin: 16px 0;
+    opacity: 0.1;
+}
+
+.settings-sidebar .badge {
+    font-size: 10px;
+    padding: 3px 6px;
+    font-weight: 600;
+}
+
+@media (max-width: 991px) {
+    .settings-sidebar {
+        margin-bottom: 20px;
+    }
+}
+</style>

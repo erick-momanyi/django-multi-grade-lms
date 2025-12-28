@@ -1,0 +1,321 @@
+{% extends 'instructors/base.html' %}
+{% load static %}
+
+{% block title %}Grade Scales | Levchary{% endblock %}
+
+{% block page_title %}Grade Scales{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item"><a href="{% url 'main:home' %}">Home</a></li>
+<li class="breadcrumb-item active" aria-current="page">Grade Scales</li>
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'plugins/select2/css/select2.min.css' %}">
+{% endblock %}
+
+{% block dashboard_content %}
+
+<div class="page-title d-flex align-items-center justify-content-between mb-3">
+    <h5 class="fw-bold">Grade Scales</h5>
+    <div>
+        <a href="javascript:void(0);" class="btn btn-secondary d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#add_grade_scale">
+            <i class="isax isax-add-circle me-1"></i>Add Grade Scale
+        </a>
+    </div>
+</div>
+
+{% if scales %}
+    {% for scale in scales %}
+    <div class="card mb-4">
+        <div class="card-header bg-white border-bottom d-flex justify-content-between align-items-center">
+            <div>
+                <h6 class="mb-1 fw-bold">
+                    {{ scale.name }}
+                    {% if scale.is_default %}
+                    <span class="badge bg-success ms-2">Default</span>
+                    {% endif %}
+                </h6>
+                <small class="text-muted">{{ scale.grade_levels.count }} grade level{{ scale.grade_levels.count|pluralize }}</small>
+            </div>
+            <div class="d-flex align-items-center">
+                <a href="javascript:void(0);" class="d-inline-flex fs-14 me-2 action-icon" data-bs-toggle="modal" data-bs-target="#edit_grade_scale_{{ scale.id }}">
+                    <i class="isax isax-edit-2"></i>
+                </a>
+                <a href="javascript:void(0);" class="d-inline-flex fs-14 me-2 action-icon text-success" data-bs-toggle="modal" data-bs-target="#add_grade_level_{{ scale.id }}">
+                    <i class="isax isax-add-circle"></i>
+                </a>
+                <form method="post" action="{% url 'instructors:delete_grade_scale' scale.id %}" style="display: inline;">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-link p-0 d-inline-flex fs-14 action-icon text-danger" onclick="return confirm('Are you sure you want to delete this grade scale? This will also delete all associated grade levels.')">
+                        <i class="isax isax-trash"></i>
+                    </button>
+                </form>
+            </div>
+        </div>
+        <div class="card-body">
+            {% if scale.grade_levels.all %}
+            <div class="table-responsive custom-table">
+                <table class="table">
+                    <thead class="thead-light">
+                        <tr>
+                            <th>Grade</th>
+                            <th>Range</th>
+                            <th>GPA</th>
+                            <th>Description</th>
+                            <th>Color</th>
+                            <th></th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for level in scale.grade_levels.all %}
+                        <tr>
+                            <td>
+                                <span class="badge" style="background-color: {{ level.color }}; color: white; padding: 8px 16px; font-size: 14px;">
+                                    {{ level.letter }}
+                                </span>
+                            </td>
+                            <td><strong>{{ level.min_percentage }}%</strong> - <strong>{{ level.max_percentage }}%</strong></td>
+                            <td>
+                                {% if level.gpa_value %}
+                                    <span class="badge bg-info">{{ level.gpa_value }}</span>
+                                {% else %}
+                                    <span class="text-muted">-</span>
+                                {% endif %}
+                            </td>
+                            <td>{{ level.description|default:"-" }}</td>
+                            <td>
+                                <span style="display: inline-block; width: 30px; height: 20px; background-color: {{ level.color }}; border: 1px solid #ddd; border-radius: 4px; vertical-align: middle;"></span>
+                                <small class="text-muted ms-2">{{ level.color }}</small>
+                            </td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <a href="javascript:void(0);" class="d-inline-flex fs-14 me-2 action-icon" data-bs-toggle="modal" data-bs-target="#edit_grade_level_{{ level.id }}">
+                                        <i class="isax isax-edit-2"></i>
+                                    </a>
+                                    <form method="post" action="{% url 'instructors:delete_grade_level' level.id %}" style="display: inline;">
+                                        {% csrf_token %}
+                                        <button type="submit" class="btn btn-link p-0 d-inline-flex fs-14 action-icon text-danger" onclick="return confirm('Are you sure you want to delete this grade level?')">
+                                            <i class="isax isax-trash"></i>
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+
+                        <!-- Edit Grade Level Modal -->
+                        <div class="modal fade" id="edit_grade_level_{{ level.id }}">
+                            <div class="modal-dialog modal-dialog-centered">
+                                <div class="modal-content">
+                                    <div class="modal-header">
+                                        <h5 class="fw-bold">Edit Grade Level</h5>
+                                        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                                    </div>
+                                    <form method="post" action="{% url 'instructors:edit_grade_level' level.id %}">
+                                        {% csrf_token %}
+                                        <div class="modal-body">
+                                            <div class="row">
+                                                <div class="col-md-12">
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Grade Letter <span class="text-danger">*</span></label>
+                                                        <input type="text" class="form-control" name="letter" value="{{ level.letter }}" required>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Min Percentage <span class="text-danger">*</span></label>
+                                                        <input type="number" class="form-control" name="min_percentage" value="{{ level.min_percentage }}" min="0" max="100" step="0.01" required>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-6">
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Max Percentage <span class="text-danger">*</span></label>
+                                                        <input type="number" class="form-control" name="max_percentage" value="{{ level.max_percentage }}" min="0" max="100" step="0.01" required>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-12">
+                                                    <div class="mb-3">
+                                                        <label class="form-label">GPA Value</label>
+                                                        <input type="number" class="form-control" name="gpa_value" value="{{ level.gpa_value }}" min="0" max="4" step="0.01">
+                                                        <small class="text-muted">Optional: Enter GPA value (0.0 - 4.0)</small>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-12">
+                                                    <div class="mb-3">
+                                                        <label class="form-label">Color <span class="text-danger">*</span></label>
+                                                        <input type="color" class="form-control form-control-color" name="color" value="{{ level.color }}" required>
+                                                    </div>
+                                                </div>
+                                                <div class="col-md-12">
+                                                    <div class="mb-0">
+                                                        <label class="form-label">Description</label>
+                                                        <input type="text" class="form-control" name="description" value="{{ level.description }}" placeholder="e.g., Excellent, Good">
+                                                    </div>
+                                                </div>
+                                            </div>
+                                        </div>
+                                        <div class="modal-footer">
+                                            <button class="btn bg-gray-100 rounded-pill me-2" type="button" data-bs-dismiss="modal">Cancel</button>
+                                            <button class="btn btn-secondary rounded-pill" type="submit">Save Changes</button>
+                                        </div>
+                                    </form>
+                                </div>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+            {% else %}
+            <div class="text-center py-4">
+                <i class="isax isax-chart fs-1 text-muted mb-3"></i>
+                <p class="text-muted">No grade levels added yet.</p>
+                <a href="javascript:void(0);" class="btn btn-sm btn-secondary" data-bs-toggle="modal" data-bs-target="#add_grade_level_{{ scale.id }}">
+                    <i class="isax isax-add-circle me-1"></i>Add Grade Level
+                </a>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Edit Grade Scale Modal -->
+    <div class="modal fade" id="edit_grade_scale_{{ scale.id }}">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="fw-bold">Edit Grade Scale</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="post" action="{% url 'instructors:edit_grade_scale' scale.id %}">
+                    {% csrf_token %}
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label class="form-label">Scale Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="name" value="{{ scale.name }}" required>
+                        </div>
+                        <div class="form-check">
+                            <input class="form-check-input" type="checkbox" name="is_default" id="editIsDefault{{ scale.id }}" {% if scale.is_default %}checked{% endif %}>
+                            <label class="form-check-label" for="editIsDefault{{ scale.id }}">
+                                Set as default grade scale
+                            </label>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn bg-gray-100 rounded-pill me-2" type="button" data-bs-dismiss="modal">Cancel</button>
+                        <button class="btn btn-secondary rounded-pill" type="submit">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Add Grade Level Modal -->
+    <div class="modal fade" id="add_grade_level_{{ scale.id }}">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="fw-bold">Add Grade Level to {{ scale.name }}</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <form method="post" action="{% url 'instructors:add_grade_level' scale.id %}">
+                    {% csrf_token %}
+                    <div class="modal-body">
+                        <div class="row">
+                            <div class="col-md-12">
+                                <div class="mb-3">
+                                    <label class="form-label">Grade Letter <span class="text-danger">*</span></label>
+                                    <input type="text" class="form-control" name="letter" placeholder="e.g., A, A+, B-" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Min Percentage <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control" name="min_percentage" min="0" max="100" step="0.01" placeholder="0" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Max Percentage <span class="text-danger">*</span></label>
+                                    <input type="number" class="form-control" name="max_percentage" min="0" max="100" step="0.01" placeholder="100" required>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="mb-3">
+                                    <label class="form-label">GPA Value</label>
+                                    <input type="number" class="form-control" name="gpa_value" min="0" max="4" step="0.01" placeholder="4.0">
+                                    <small class="text-muted">Optional: Enter GPA value (0.0 - 4.0)</small>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="mb-3">
+                                    <label class="form-label">Color <span class="text-danger">*</span></label>
+                                    <input type="color" class="form-control form-control-color" name="color" value="#4CAF50" required>
+                                </div>
+                            </div>
+                            <div class="col-md-12">
+                                <div class="mb-0">
+                                    <label class="form-label">Description</label>
+                                    <input type="text" class="form-control" name="description" placeholder="e.g., Excellent, Good, Pass">
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn bg-gray-100 rounded-pill me-2" type="button" data-bs-dismiss="modal">Cancel</button>
+                        <button class="btn btn-secondary rounded-pill" type="submit">Add Grade Level</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <i class="isax isax-chart fs-1 text-muted mb-3 d-block"></i>
+            <h6 class="fw-bold">No Grade Scales Yet</h6>
+            <p class="text-muted">Create your first grade scale to start grading assignments.</p>
+            <a href="javascript:void(0);" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#add_grade_scale">
+                <i class="isax isax-add-circle me-1"></i>Create Grade Scale
+            </a>
+        </div>
+    </div>
+{% endif %}
+
+<!-- Add Grade Scale Modal -->
+<div class="modal fade" id="add_grade_scale">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="fw-bold">Create New Grade Scale</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{% url 'instructors:add_grade_scale' %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Scale Name <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="name" placeholder="e.g., Standard Grading Scale" required>
+                    </div>
+                    <div class="form-check">
+                        <input class="form-check-input" type="checkbox" name="is_default" id="isDefault">
+                        <label class="form-check-label" for="isDefault">
+                            Set as default grade scale
+                        </label>
+                        <small class="d-block text-muted mt-1">This will be used for new assignments by default</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn bg-gray-100 rounded-pill me-2" type="button" data-bs-dismiss="modal">Cancel</button>
+                    <button class="btn btn-secondary rounded-pill" type="submit">Create Grade Scale</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'plugins/select2/js/select2.min.js' %}"></script>
+{% endblock %}

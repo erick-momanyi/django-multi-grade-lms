@@ -1,0 +1,719 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Available Sessions - Levchary{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'plugins/ion-rangeslider/css/ion.rangeSlider.min.css' %}">
+<style>
+    .sessions-container {
+        transition: all 0.3s ease;
+    }
+    
+    .course-item, .courses-list-item {
+        opacity: 0;
+        transform: translateY(20px);
+        animation: fadeInUp 0.5s ease forwards;
+    }
+    
+    @keyframes fadeInUp {
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
+    
+    .course-item:nth-child(1), .courses-list-item:nth-child(1) { animation-delay: 0.1s; }
+    .course-item:nth-child(2), .courses-list-item:nth-child(2) { animation-delay: 0.2s; }
+    .course-item:nth-child(3), .courses-list-item:nth-child(3) { animation-delay: 0.3s; }
+    .course-item:nth-child(4), .courses-list-item:nth-child(4) { animation-delay: 0.4s; }
+    .course-item:nth-child(5), .courses-list-item:nth-child(5) { animation-delay: 0.5s; }
+    .course-item:nth-child(6), .courses-list-item:nth-child(6) { animation-delay: 0.6s; }
+    
+    .list-view-container {
+        display: none;
+    }
+    
+    .view-mode-grid .grid-view-container {
+        display: block;
+    }
+    
+    .view-mode-grid .list-view-container {
+        display: none;
+    }
+    
+    .view-mode-list .grid-view-container {
+        display: none;
+    }
+    
+    .view-mode-list .list-view-container {
+        display: block;
+    }
+    
+    .grid-view-container .row {
+        display: flex;
+        flex-wrap: wrap;
+    }
+    
+    .grid-view-container .row > [class*='col-'] {
+        display: flex;
+        flex-direction: column;
+    }
+    
+    .grid-view-container .course-item-two {
+        display: flex;
+        flex-direction: column;
+        height: 100%;
+    }
+    
+    .grid-view-container .course-content {
+        display: flex;
+        flex-direction: column;
+        flex-grow: 1;
+    }
+    
+    .grid-view-container .course-content > div:last-child {
+        margin-top: auto;
+    }
+    
+    .grid-view-container .course-img {
+        height: 200px;
+        overflow: hidden;
+    }
+    
+    .grid-view-container .course-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .discount-badge {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        font-size: 0.75rem;
+        font-weight: 600;
+        padding: 0.25rem 0.5rem;
+    }
+
+    .filter-section {
+        max-height: 300px;
+        overflow-y: auto;
+    }
+    
+    .filter-section::-webkit-scrollbar {
+        width: 6px;
+    }
+    
+    .filter-section::-webkit-scrollbar-track {
+        background: #f1f1f1;
+        border-radius: 10px;
+    }
+    
+    .filter-section::-webkit-scrollbar-thumb {
+        background: #888;
+        border-radius: 10px;
+    }
+    
+    .filter-section::-webkit-scrollbar-thumb:hover {
+        background: #555;
+    }
+    
+    @media (max-width: 767px) {
+        .view-mode-grid .grid-view-container {
+            display: none !important;
+        }
+        
+        .view-mode-grid .list-view-container {
+            display: block !important;
+        }
+        
+        .view-icons {
+            display: none !important;
+        }
+    }
+    
+    @media (min-width: 768px) and (max-width: 991px) {
+        .grid-view-container .course-img {
+            height: 180px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="breadcrumb-bar text-center">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12 col-12">
+                <h2 class="breadcrumb-title mb-2">Available Sessions</h2>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb justify-content-center mb-0">
+                        <li class="breadcrumb-item"><a href="{% url 'main:home' %}">Home</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Sessions</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="course-content">
+    <div class="container">
+        <div class="row align-items-baseline">
+            <div class="col-lg-3 theiaStickySidebar">
+                <div class="filter-clear">
+                    <div class="clear-filter mb-4 pb-lg-2 d-flex align-items-center justify-content-between">
+                        <h5><i class="feather-filter me-2"></i>Filters</h5>
+                        <a href="{% url 'main:sessions_list' %}" class="clear-text">Clear</a>
+                    </div>
+
+                    <form id="filterForm" method="get">
+                        <div class="accordion accordion-customicon1 accordions-items-seperate">
+                            
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="headingSubjects">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSubjects" aria-expanded="true" aria-controls="collapseSubjects">
+                                        Subjects<i class="fa-solid fa-chevron-down"></i>
+                                    </button>
+                                </h2>
+                                <div id="collapseSubjects" class="accordion-collapse collapse show" aria-labelledby="headingSubjects">
+                                    <div class="accordion-body filter-section">
+                                        {% for subject in available_subjects %}
+                                        <div>
+                                            <label class="custom_check">
+                                                <input type="checkbox" name="subjects" value="{{ subject }}" 
+                                                       {% if subject in selected_subjects %}checked{% endif %}
+                                                       onchange="this.form.submit()">
+                                                <span class="checkmark"></span> {{ subject }}
+                                            </label>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="headingInstructors">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseInstructors" aria-expanded="true" aria-controls="collapseInstructors">
+                                        Instructors<i class="fa-solid fa-chevron-down"></i>
+                                    </button>
+                                </h2>
+                                <div id="collapseInstructors" class="accordion-collapse collapse show" aria-labelledby="headingInstructors">
+                                    <div class="accordion-body filter-section">
+                                        {% for instructor in instructors %}
+                                        <div>
+                                            <label class="custom_check">
+                                                <input type="checkbox" name="instructors" value="{{ instructor.user.id }}"
+                                                       {% if instructor.user.id|stringformat:"s" in selected_instructors %}checked{% endif %}
+                                                       onchange="this.form.submit()">
+                                                <span class="checkmark"></span> {{ instructor.user.get_full_name }}
+                                            </label>
+                                        </div>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="headingDuration">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseDuration" aria-expanded="true" aria-controls="collapseDuration">
+                                        Duration<i class="fa-solid fa-chevron-down"></i>
+                                    </button>
+                                </h2>
+                                <div id="collapseDuration" class="accordion-collapse collapse show" aria-labelledby="headingDuration">
+                                    <div class="accordion-body">
+                                        <div>
+                                            <label class="custom_check">
+                                                <input type="radio" name="duration" value="30" 
+                                                       {% if duration == '30' %}checked{% endif %}
+                                                       onchange="this.form.submit()">
+                                                <span class="checkmark"></span> 30 minutes
+                                            </label>
+                                        </div>
+                                        <div>
+                                            <label class="custom_check">
+                                                <input type="radio" name="duration" value="60" 
+                                                       {% if duration == '60' %}checked{% endif %}
+                                                       onchange="this.form.submit()">
+                                                <span class="checkmark"></span> 1 hour
+                                            </label>
+                                        </div>
+                                        <div>
+                                            <label class="custom_check">
+                                                <input type="radio" name="duration" value="90" 
+                                                       {% if duration == '90' %}checked{% endif %}
+                                                       onchange="this.form.submit()">
+                                                <span class="checkmark"></span> 1.5 hours
+                                            </label>
+                                        </div>
+                                        <div>
+                                            <label class="custom_check">
+                                                <input type="radio" name="duration" value="120+" 
+                                                       {% if duration == '120+' %}checked{% endif %}
+                                                       onchange="this.form.submit()">
+                                                <span class="checkmark"></span> 2+ hours
+                                            </label>
+                                        </div>
+                                        <div>
+                                            <label class="custom_check mb-0">
+                                                <input type="radio" name="duration" value="" 
+                                                       {% if not duration %}checked{% endif %}
+                                                       onchange="this.form.submit()">
+                                                <span class="checkmark"></span> All Durations
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="headingRating">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseRating" aria-expanded="true" aria-controls="collapseRating">
+                                        Instructor Rating<i class="fa-solid fa-chevron-down"></i>
+                                    </button>
+                                </h2>
+                                <div id="collapseRating" class="accordion-collapse collapse show" aria-labelledby="headingRating">
+                                    <div class="accordion-body">
+                                        <div>
+                                            <label class="custom_check">
+                                                <input type="radio" name="min_rating" value="4.5" 
+                                                       {% if min_rating == '4.5' %}checked{% endif %}
+                                                       onchange="this.form.submit()">
+                                                <span class="checkmark"></span> 4.5 & above
+                                            </label>
+                                        </div>
+                                        <div>
+                                            <label class="custom_check">
+                                                <input type="radio" name="min_rating" value="4.0" 
+                                                       {% if min_rating == '4.0' %}checked{% endif %}
+                                                       onchange="this.form.submit()">
+                                                <span class="checkmark"></span> 4.0 & above
+                                            </label>
+                                        </div>
+                                        <div>
+                                            <label class="custom_check">
+                                                <input type="radio" name="min_rating" value="3.5" 
+                                                       {% if min_rating == '3.5' %}checked{% endif %}
+                                                       onchange="this.form.submit()">
+                                                <span class="checkmark"></span> 3.5 & above
+                                            </label>
+                                        </div>
+                                        <div>
+                                            <label class="custom_check mb-0">
+                                                <input type="radio" name="min_rating" value="" 
+                                                       {% if not min_rating %}checked{% endif %}
+                                                       onchange="this.form.submit()">
+                                                <span class="checkmark"></span> All Ratings
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="headingPrice">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapsePrice" aria-expanded="true" aria-controls="collapsePrice">
+                                        Price Range<i class="fa-solid fa-chevron-down"></i>
+                                    </button>
+                                </h2>
+                                <div id="collapsePrice" class="accordion-collapse collapse show" aria-labelledby="headingPrice">
+                                    <div class="accordion-body">
+                                        <div class="filter-range">
+                                            <input type="text" class="input-range" id="price-range">
+                                        </div>
+                                        <input type="hidden" name="min_price" id="min_price" value="{{ min_price|default:'0' }}">
+                                        <input type="hidden" name="max_price" id="max_price" value="{{ max_price|default:'500' }}">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="accordion-item">
+                                <h2 class="accordion-header" id="headingGroupDiscount">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseGroupDiscount" aria-expanded="true" aria-controls="collapseGroupDiscount">
+                                        Special Offers<i class="fa-solid fa-chevron-down"></i>
+                                    </button>
+                                </h2>
+                                <div id="collapseGroupDiscount" class="accordion-collapse collapse show" aria-labelledby="headingGroupDiscount">
+                                    <div class="accordion-body">
+                                        <div>
+                                            <label class="custom_check mb-0">
+                                                <input type="checkbox" name="has_group_discount" value="1" 
+                                                       {% if has_group_discount %}checked{% endif %}
+                                                       onchange="this.form.submit()">
+                                                <span class="checkmark"></span> Group Discounts Available
+                                            </label>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <input type="hidden" name="search" value="{{ search_query }}">
+                        <input type="hidden" name="sort" value="{{ sort_by }}">
+                    </form>
+
+                </div>
+            </div>
+            <div class="col-lg-9">
+            
+                <div class="showing-list mb-4">
+                    <div class="row align-items-center">
+                        <div class="col-lg-4">
+                            <div class="show-result text-center text-lg-start">
+                                <h6 class="fw-medium">Showing {{ sessions.start_index }}-{{ sessions.end_index }} of {{ total_count }} results</h6>
+                            </div>
+                        </div>
+                        <div class="col-lg-8">	
+                            <div class="show-filter add-course-info">
+                                <form action="{% url 'main:sessions_list' %}" method="get" id="sortForm">
+                                    <div class="d-sm-flex justify-content-center justify-content-lg-end mb-1 mb-lg-0">
+                                        <div class="view-icons mb-2 mb-sm-0">
+                                            <a href="javascript:void(0);" class="grid-view active" id="gridViewBtn" onclick="switchView('grid')">
+                                                <i class="feather-grid"></i>
+                                            </a>
+                                            <a href="javascript:void(0);" class="list-view" id="listViewBtn" onclick="switchView('list')">
+                                                <i class="isax isax-task"></i>
+                                            </a>
+                                        </div>
+                                        <select class="form-select" name="sort" onchange="this.form.submit()">
+                                            <option value="newest" {% if sort_by == 'newest' %}selected{% endif %}>Newly Published</option>
+                                            <option value="popular" {% if sort_by == 'popular' %}selected{% endif %}>Most Popular</option>
+                                            <option value="price_low" {% if sort_by == 'price_low' %}selected{% endif %}>Price: Low to High</option>
+                                            <option value="price_high" {% if sort_by == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                                            <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>Highest Rated</option>
+                                            <option value="duration_short" {% if sort_by == 'duration_short' %}selected{% endif %}>Duration: Short to Long</option>
+                                            <option value="duration_long" {% if sort_by == 'duration_long' %}selected{% endif %}>Duration: Long to Short</option>
+                                        </select>
+                                        <div class="search-group">
+                                            <i class="isax isax-search-normal-1"></i>
+                                            <input type="text" class="form-control" name="search" placeholder="Search" value="{{ search_query }}">
+                                        </div>
+                                        {% for subject in selected_subjects %}
+                                        <input type="hidden" name="subjects" value="{{ subject }}">
+                                        {% endfor %}
+                                        {% for instructor_id in selected_instructors %}
+                                        <input type="hidden" name="instructors" value="{{ instructor_id }}">
+                                        {% endfor %}
+                                        <input type="hidden" name="duration" value="{{ duration }}">
+                                        <input type="hidden" name="min_rating" value="{{ min_rating }}">
+                                        <input type="hidden" name="min_price" value="{{ min_price }}">
+                                        <input type="hidden" name="max_price" value="{{ max_price }}">
+                                        <input type="hidden" name="has_group_discount" value="{{ has_group_discount }}">
+                                    </div>
+                                </form>
+                            </div>	
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="sessions-container view-mode-grid" id="sessionsContainer">
+                    <div class="grid-view-container">
+                        <div class="row">
+                            {% for session in sessions %}
+                            <div class="col-xl-4 col-md-6 mb-4">
+                                <div class="course-item-two course-item mx-0">
+                                    <div class="course-img">
+                                        <a href="{% url 'main:session_detail' session.id %}">
+                                            <img src="{% if session.cover_image %}{{ session.cover_image.url }}{% else %}{% static 'img/course/course-26.jpg' %}{% endif %}" alt="{{ session.subject }}" class="img-fluid">  
+                                        </a>
+                                        <div class="position-absolute start-0 top-0 d-flex align-items-start w-100 z-index-2 p-3">
+                                            {% if session.group_discount_per_student > 0 %}
+                                            <div class="badge discount-badge">
+                                                <i class="isax isax-profile-2user me-1"></i>
+                                                Group: {{ session.group_discount_per_student|floatformat:0 }}% off/student
+                                                {% if session.max_group_discount > 0 %}
+                                                (max {{ session.max_group_discount|floatformat:0 }}%)
+                                                {% endif %}
+                                            </div>
+                                            {% endif %}
+                                            <a href="javascript:void(0);" class="fav-icon ms-auto"><i class="isax isax-heart"></i></a>
+                                        </div>
+                                    </div>
+                                    <div class="course-content">
+                                        <div class="d-flex justify-content-between mb-2">
+                                            <div class="d-flex align-items-center">
+                                                <a href="{% url 'main:instructor_detail' session.instructor.id %}" class="avatar avatar-sm">
+                                                    <img src="{{ session.instructor.get_avatar }}" alt="{{ session.instructor.get_full_name }}" class="img-fluid avatar avatar-sm rounded-circle">
+                                                </a>
+                                                <div class="ms-2">
+                                                    <a href="{% url 'main:instructor_detail' session.instructor.id %}" class="link-default fs-14">
+                                                        {{ session.instructor.get_full_name }}
+                                                    </a>
+                                                </div>
+                                            </div>
+                                            <span class="badge badge-light rounded-pill bg-light d-inline-flex align-items-center fs-13 fw-medium mb-0">
+                                                {{ session.duration }} min
+                                            </span>
+                                        </div>
+                                        <h6 class="title mb-2">
+                                            <a href="{% url 'main:session_detail' session.id %}">{{ session.subject|truncatewords:8 }}</a>
+                                        </h6>
+                                        <p class="d-flex align-items-center mb-2 fs-14 text-muted">
+                                            <i class="isax isax-clock me-2"></i>
+                                            {{ session.get_duration_hours|floatformat:1 }} hour{% if session.get_duration_hours > 1 %}s{% endif %} session
+                                        </p>
+                                        {% if session.instructor.instructor_profile %}
+                                        <p class="d-flex align-items-center mb-2 fs-14">
+                                            <i class="fa-solid fa-star text-warning me-2"></i>
+                                            {{ session.instructor.instructor_profile.rating|floatformat:1 }} ({{ session.instructor.instructor_profile.total_reviews }} Reviews)
+                                        </p>
+                                        {% endif %}
+                                        {% if session.group_discount_per_student > 0 %}
+                                        <p class="d-flex align-items-center mb-3 text-success fs-14">
+                                            <i class="isax isax-profile-2user me-2"></i>
+                                            Book with friends & save!
+                                        </p>
+                                        {% endif %}
+                                        <div class="d-flex align-items-center justify-content-between mt-auto">
+                                            <div>
+                                                <h5 class="text-secondary mb-0">${{ session.base_price }}</h5>
+                                                <small class="text-muted">per student</small>
+                                            </div>
+                                            {% if session.can_book.0 %}
+                                            <a href="{% url 'main:session_detail' session.id %}" class="btn btn-dark btn-sm d-inline-flex align-items-center">
+                                                View<i class="isax isax-arrow-right-3 ms-1"></i>
+                                            </a>
+                                            {% else %}
+                                            <button class="btn btn-secondary btn-sm" disabled>
+                                                Unavailable
+                                            </button>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="col-12">
+                                <div class="alert alert-info text-center">
+                                    <h5>No sessions available</h5>
+                                    <p>There are no sessions matching your criteria. Please try different filters.</p>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+
+                    <div class="list-view-container">
+                        <div class="row course-list-wrap">
+                            {% for session in sessions %}
+                            <div class="col-12 mb-3">
+                                <div class="courses-list-item">				
+                                    <div class="d-md-flex align-items-center">
+                                        <div class="position-relative overflow-hidden rounded-3 card-image">
+                                            <a href="{% url 'main:session_detail' session.id %}">
+                                                <img class="img-fluid rounded-3" src="{% if session.cover_image %}{{ session.cover_image.url }}{% else %}{% static 'img/course/course-26.jpg' %}{% endif %}" alt="{{ session.subject }}">
+                                            </a>
+                                            <div class="position-absolute start-0 top-0 d-flex align-items-start w-100 z-index-2 p-2">
+                                                <a href="javascript:void(0);" class="like"><i class="isax isax-heart"></i></a>
+                                            </div>
+                                        </div>
+                                        <div class="course-list-contents w-100 ps-0 ps-md-3 pt-4 pt-md-0">
+                                            <div class="d-flex flex-wrap align-items-center justify-content-between">
+                                                <div class="d-flex align-items-center">
+                                                    <div class="avatar avatar-sm rounded-circle">
+                                                        <a href="{% url 'main:instructor_detail' session.instructor.id %}">
+                                                            <img class="img-fluid rounded-circle" src="{{ session.instructor.get_avatar }}" alt="{{ session.instructor.get_full_name }}">
+                                                        </a>
+                                                    </div>
+                                                    <p class="ms-2 mb-0">
+                                                        <a href="{% url 'main:instructor_detail' session.instructor.id %}">{{ session.instructor.get_full_name }}</a>
+                                                    </p>
+                                                </div>
+                                                {% if session.group_discount_per_student > 0 %}
+                                                <span class="badge discount-badge">
+                                                    <i class="isax isax-profile-2user me-1"></i>
+                                                    Group Discount Available
+                                                </span>
+                                                {% endif %}
+                                            </div>
+                                            <h4 class="mt-3 mb-2">
+                                                <a href="{% url 'main:session_detail' session.id %}">{{ session.subject }}</a>
+                                            </h4>
+                                            <p class="mb-2">{{ session.description|truncatewords:20 }}</p>
+                                            <div class="d-flex align-items-center flex-wrap">
+                                                <p class="d-flex align-items-center mb-0">
+                                                    <i class="isax isax-clock me-2"></i>
+                                                    {{ session.duration }} minutes
+                                                </p>
+                                                {% if session.instructor.instructor_profile %}
+                                                <span class="dot"></span>
+                                                <p class="d-flex align-items-center mb-0">
+                                                    <i class="fa-solid fa-star text-warning me-2"></i>
+                                                    {{ session.instructor.instructor_profile.rating|floatformat:1 }} ({{ session.instructor.instructor_profile.total_reviews }} Reviews)
+                                                </p>
+                                                {% endif %}
+                                                {% if session.group_discount_per_student > 0 %}
+                                                <span class="dot"></span>
+                                                <p class="mb-0 text-success">
+                                                    {{ session.group_discount_per_student|floatformat:0 }}% off per student
+                                                </p>
+                                                {% endif %}
+                                            </div>
+                                            <div class="d-flex justify-content-between mt-3 align-items-center">
+                                                <div>
+                                                    <h5 class="text-secondary mb-0">${{ session.base_price }}</h5>
+                                                    <small class="text-muted">per student</small>
+                                                </div>
+                                                {% if session.can_book.0 %}
+                                                <a href="{% url 'main:session_detail' session.id %}" class="btn btn-dark btn-sm d-inline-flex align-items-center">
+                                                    View Details<i class="fs-8 fas fa-angle-right ms-2"></i>
+                                                </a>
+                                                {% else %}
+                                                <button class="btn btn-secondary btn-sm" disabled>
+                                                    Unavailable
+                                                </button>
+                                                {% endif %}
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% empty %}
+                            <div class="col-12">
+                                <div class="alert alert-info text-center">
+                                    <h5>No sessions available</h5>
+                                    <p>There are no sessions matching your criteria. Please try different filters.</p>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                
+                {% if sessions.has_other_pages %}
+                <div class="row align-items-center mt-4">
+                    <div class="col-md-2">
+                        <p class="pagination-text">Page {{ sessions.number }} of {{ sessions.paginator.num_pages }}</p>
+                    </div>
+                    <div class="col-md-10">
+                        <ul class="pagination lms-page justify-content-center justify-content-md-end mt-2 mt-md-0">
+                            {% if sessions.has_previous %}
+                            <li class="page-item prev">
+                                <a class="page-link" href="?page={{ sessions.previous_page_number }}&search={{ search_query }}&sort={{ sort_by }}&duration={{ duration }}&min_rating={{ min_rating }}&min_price={{ min_price }}&max_price={{ max_price }}&has_group_discount={{ has_group_discount }}{% for subject in selected_subjects %}&subjects={{ subject }}{% endfor %}{% for instructor_id in selected_instructors %}&instructors={{ instructor_id }}{% endfor %}">
+                                    <i class="fas fa-angle-left"></i>
+                                </a>
+                            </li>
+                            {% endif %}
+                            
+                            {% for num in sessions.paginator.page_range %}
+                                {% if sessions.number == num %}
+                                <li class="page-item active">
+                                    <a class="page-link" href="javascript:void(0);">{{ num }}</a>
+                                </li>
+                                {% elif num > sessions.number|add:'-3' and num < sessions.number|add:'3' %}
+                                <li class="page-item">
+                                    <a class="page-link" href="?page={{ num }}&search={{ search_query }}&sort={{ sort_by }}&duration={{ duration }}&min_rating={{ min_rating }}&min_price={{ min_price }}&max_price={{ max_price }}&has_group_discount={{ has_group_discount }}{% for subject in selected_subjects %}&subjects={{ subject }}{% endfor %}{% for instructor_id in selected_instructors %}&instructors={{ instructor_id }}{% endfor %}">{{ num }}</a>
+                                </li>
+                                {% endif %}
+                            {% endfor %}
+                            
+                            {% if sessions.has_next %}
+                            <li class="page-item next">
+                                <a class="page-link" href="?page={{ sessions.next_page_number }}&search={{ search_query }}&sort={{ sort_by }}&duration={{ duration }}&min_rating={{ min_rating }}&min_price={{ min_price }}&max_price={{ max_price }}&has_group_discount={{ has_group_discount }}{% for subject in selected_subjects %}&subjects={{ subject }}{% endfor %}{% for instructor_id in selected_instructors %}&instructors={{ instructor_id }}{% endfor %}">
+                                    <i class="fas fa-angle-right"></i>
+                                </a>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                </div>
+                {% endif %}
+                
+            </div>
+        </div>
+    </div>
+</section>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'plugins/ion-rangeslider/js/ion.rangeSlider.min.js' %}"></script>
+<script src="{% static 'plugins/theia-sticky-sidebar/ResizeSensor.js' %}"></script>
+<script src="{% static 'plugins/theia-sticky-sidebar/theia-sticky-sidebar.js' %}"></script>
+
+<script>
+function isMobileDevice() {
+    return window.innerWidth <= 767;
+}
+
+function switchView(viewType) {
+    if (isMobileDevice()) {
+        return;
+    }
+    
+    const container = document.getElementById('sessionsContainer');
+    const gridBtn = document.getElementById('gridViewBtn');
+    const listBtn = document.getElementById('listViewBtn');
+    
+    if (viewType === 'grid') {
+        container.classList.remove('view-mode-list');
+        container.classList.add('view-mode-grid');
+        gridBtn.classList.add('active');
+        listBtn.classList.remove('active');
+        localStorage.setItem('preferredView', 'grid');
+    } else {
+        container.classList.remove('view-mode-grid');
+        container.classList.add('view-mode-list');
+        listBtn.classList.add('active');
+        gridBtn.classList.remove('active');
+        localStorage.setItem('preferredView', 'list');
+    }
+    
+    const items = viewType === 'grid' 
+        ? container.querySelectorAll('.grid-view-container .course-item')
+        : container.querySelectorAll('.list-view-container .courses-list-item');
+    
+    items.forEach((item, index) => {
+        item.style.animation = 'none';
+        setTimeout(() => {
+            item.style.animation = `fadeInUp 0.5s ease forwards ${index * 0.1}s`;
+        }, 10);
+    });
+}
+
+$(document).ready(function() {
+    var currentMinPrice = parseInt($('#min_price').val()) || 0;
+    var currentMaxPrice = parseInt($('#max_price').val()) || 500;
+    
+    $("#price-range").ionRangeSlider({
+        type: "double",
+        grid: true,
+        min: 0,
+        max: 500,
+        from: currentMinPrice,
+        to: currentMaxPrice,
+        prefix: "$",
+        step: 5,
+        onChange: function (data) {
+            $('#min_price').val(data.from);
+            $('#max_price').val(data.to);
+        },
+        onFinish: function (data) {
+            $('#min_price').val(data.from);
+            $('#max_price').val(data.to);
+            $('#filterForm').submit();
+        }
+    });
+    
+    if ($(window).width() > 991) {
+        $('.theiaStickySidebar').theiaStickySidebar({
+            additionalMarginTop: 100
+        });
+    }
+    
+    if (isMobileDevice()) {
+        switchView('list');
+    } else {
+        const savedView = localStorage.getItem('preferredView') || 'grid';
+        switchView(savedView);
+    }
+    
+    $(window).on('resize', function() {
+        if (isMobileDevice()) {
+            const container = document.getElementById('sessionsContainer');
+            container.classList.remove('view-mode-grid');
+            container.classList.add('view-mode-list');
+        }
+    });
+});
+</script>
+{% endblock %}

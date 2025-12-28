@@ -1,0 +1,367 @@
+{% extends 'instructors/base.html' %}
+{% load static %}
+
+{% block title %}Students | Levchary{% endblock %}
+
+{% block page_title %}Students{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item"><a href="{% url 'instructors:dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">Students</li>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .student-card {
+        height: 100%;
+        border-radius: 12px;
+        overflow: hidden;
+        transition: all 0.3s ease;
+        border: 1px solid #e5e7eb;
+    }
+
+    .student-card:hover {
+        transform: translateY(-8px);
+        box-shadow: 0 12px 24px rgba(0,0,0,0.1);
+    }
+
+    .student-image-wrapper {
+        position: relative;
+        height: 240px;
+        overflow: hidden;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+    }
+
+    .student-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        transition: transform 0.3s ease;
+    }
+
+    .student-card:hover .student-image {
+        transform: scale(1.05);
+    }
+
+    .student-avatar-placeholder {
+        width: 100%;
+        height: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.15) 0%, rgba(118, 75, 162, 0.15) 100%);
+    }
+
+    .student-avatar-large {
+        width: 120px;
+        height: 120px;
+        border-radius: 50%;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 48px;
+        font-weight: 700;
+        color: white;
+        box-shadow: 0 8px 16px rgba(102, 126, 234, 0.3);
+    }
+
+    .student-info {
+        padding: 14px;
+        padding-bottom: 0px;
+        margin-bottom: 0px;
+        border: none;
+    }
+
+    .student-name {
+        font-size: 20px;
+        font-weight: 700;
+        color: #212529;
+        margin-bottom: 8px;
+        line-height: 1.3;
+    }
+
+    .student-name a {
+        color: inherit;
+        text-decoration: none;
+        transition: color 0.2s ease;
+    }
+
+    .student-name a:hover {
+        color: #667eea;
+    }
+
+    .student-email {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        color: #667eea;
+        font-size: 14px;
+        text-decoration: none;
+        transition: all 0.2s ease;
+    }
+
+    .student-email:hover {
+        color: #764ba2;
+        gap: 8px;
+    }
+
+    .student-meta {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        padding-top: 16px;
+        margin-top: 16px;
+        border-top: 1px solid #e5e7eb;
+    }
+
+    .student-meta-item {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        font-size: 14px;
+        color: #6b7280;
+        font-weight: 500;
+    }
+
+    .student-meta-item i {
+        font-size: 18px;
+        color: #667eea;
+    }
+
+    .student-meta-item strong {
+        color: #212529;
+    }
+
+    .view-icons {
+        display: flex;
+        gap: 8px;
+        padding: 8px;
+        background: #f9fafb;
+        border-radius: 8px;
+    }
+
+    .view-icons a {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        width: 40px;
+        height: 40px;
+        border-radius: 8px;
+        color: #6b7280;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        font-size: 20px;
+    }
+
+    .view-icons a:hover {
+        background: rgba(102, 126, 234, 0.1);
+        color: #667eea;
+    }
+
+    .view-icons a.active {
+        background: #667eea;
+        color: white;
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+    }
+
+    .search-wrapper {
+        position: relative;
+    }
+
+    .search-wrapper .input-icon {
+        position: relative;
+    }
+
+    .search-wrapper .input-icon-addon {
+        position: absolute;
+        left: 0px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #9ca3af;
+        font-size: 20px;
+        z-index: 1;
+    }
+
+    .search-wrapper input {
+        padding-left: 48px;
+        border-radius: 10px;
+        border: 1px solid #e5e7eb;
+        transition: all 0.2s ease;
+    }
+
+    .search-wrapper input:focus {
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        background: #f9fafb;
+        border-radius: 12px;
+        border: 2px dashed #d1d5db;
+    }
+
+    .empty-state i {
+        font-size: 80px;
+        color: #d1d5db;
+        margin-bottom: 24px;
+    }
+
+    .empty-state h6 {
+        font-size: 20px;
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 12px;
+    }
+
+    .empty-state p {
+        font-size: 16px;
+        color: #6b7280;
+        margin-bottom: 0;
+    }
+
+    @media (max-width: 768px) {
+        .student-image-wrapper {
+            height: 200px;
+        }
+
+        .student-avatar-large {
+            width: 100px;
+            height: 100px;
+            font-size: 40px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<div class="page-title d-flex align-items-center justify-content-between mb-4">
+    <h5 class="fw-bold mb-0">My Students</h5>
+    <div class="view-icons">
+        <a href="{% url 'instructors:students_grid' %}" title="List View">
+            <i class="isax isax-task"></i>
+        </a>
+        <a href="{% url 'instructors:students' %}" class="active" title="Grid View">
+            <i class="isax isax-element-3"></i>
+        </a>
+    </div>
+</div>
+
+<div class="row justify-content-end mb-4">
+    <div class="col-md-4">
+        <form method="get" class="search-wrapper">
+            <div class="input-icon">
+                <span class="input-icon-addon">
+                    <i class="isax isax-search-normal-1"></i>
+                </span>
+                <input type="text" name="search" class="form-control" placeholder="Search students by name or email..." value="{{ search_query }}">
+            </div>
+        </form>
+    </div>
+</div>
+
+{% if students %}
+<div class="row g-4">
+    {% for student in students %}
+    <div class="col-xl-4 col-lg-6 col-md-6">
+        <div class="card student-card">
+            <div class="student-image-wrapper">
+                <a href="{% url 'instructors:student_detail' student.id %}">
+                    {% if student %}
+                        <img src="{{ student.get_avatar }}" class="student-image" alt="{{ student.get_full_name }}">
+                    {% else %}
+                        <div class="student-avatar-placeholder">
+                            <div class="student-avatar-large">
+                                {{ student.first_name|first|upper }}{{ student.last_name|first|upper }}
+                            </div>
+                        </div>
+                    {% endif %}
+                </a>
+            </div>
+            
+            <div class="student-info">
+                <h5 class="student-name">
+                    <a href="{% url 'instructors:student_detail' student.id %}">{{ student.get_full_name }}</a>
+                </h5>
+                
+                <a href="mailto:{{ student.email }}" class="student-email">
+                    <i class="isax isax-sms"></i>
+                    <span>{{ student.email|truncatechars:30 }}</span>
+                </a>
+                
+                <div class="student-meta">
+                    <span class="student-meta-item">
+                        <i class="isax isax-calendar"></i>
+                        <span>{{ student.created_at|date:"d M Y" }}</span>
+                    </span>
+                    <span class="student-meta-item">
+                        <i class="isax isax-book"></i>
+                        <strong>{{ student.bookings_count }}</strong> 
+                        <span>Booking{{ student.bookings_count|pluralize }}</span>
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if students.has_other_pages %}
+<div class="row align-items-center mt-4">
+    <div class="col-md-6">
+        <p class="pagination-text">
+            Showing page {{ students.number }} of {{ students.paginator.num_pages }}
+        </p>
+    </div>
+    <div class="col-md-6">
+        <ul class="pagination lms-page justify-content-center justify-content-md-end mt-2 mt-md-0">
+            {% if students.has_previous %}
+            <li class="page-item prev">
+                <a class="page-link" href="?page={{ students.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">
+                    <i class="fas fa-angle-left"></i>
+                </a>
+            </li>
+            {% endif %}
+
+            {% for num in students.paginator.page_range %}
+                {% if students.number == num %}
+                <li class="page-item active">
+                    <a class="page-link" href="javascript:void(0)">{{ num }}</a>
+                </li>
+                {% elif num > students.number|add:'-3' and num < students.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}">{{ num }}</a>
+                </li>
+                {% endif %}
+            {% endfor %}
+
+            {% if students.has_next %}
+            <li class="page-item next">
+                <a class="page-link" href="?page={{ students.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}">
+                    <i class="fas fa-angle-right"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </div>
+</div>
+{% endif %}
+
+{% else %}
+<div class="empty-state">
+    <i class="isax isax-profile-2user"></i>
+    <h6>No Students Found</h6>
+    <p>
+        {% if search_query %}
+            No students match your search "{{ search_query }}".
+        {% else %}
+            You don't have any students yet. Students will appear here once they book your sessions.
+        {% endif %}
+    </p>
+</div>
+{% endif %}
+
+{% endblock %}

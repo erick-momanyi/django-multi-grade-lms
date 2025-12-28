@@ -1,0 +1,655 @@
+{% extends 'students/base.html' %}
+{% load static %}
+
+{% block title %}Payment History | Levchary{% endblock %}
+
+{% block page_title %}Payment History{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item"><a href="{% url 'students:dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">Payment History</li>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .payment-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 16px;
+        transition: all 0.2s ease;
+    }
+    
+    .payment-card:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        border-color: #667eea;
+    }
+    
+    .payment-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 16px;
+        padding-bottom: 16px;
+        border-bottom: 1px solid #f3f4f6;
+    }
+    
+    .booking-id {
+        font-size: 18px;
+        font-weight: 600;
+        color: #111827;
+        margin-bottom: 4px;
+    }
+    
+    .booking-date {
+        font-size: 13px;
+        color: #6b7280;
+    }
+    
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .status-confirmed { background: #dbeafe; color: #1e40af; }
+    .status-completed { background: #d1fae5; color: #065f46; }
+    .status-pending { background: #fef3c7; color: #92400e; }
+    .status-cancelled { background: #fee2e2; color: #991b1b; }
+    
+    .payment-body {
+        display: grid;
+        grid-template-columns: 1fr auto;
+        gap: 20px;
+        align-items: center;
+    }
+    
+    .session-info {
+        display: flex;
+        gap: 12px;
+        align-items: center;
+    }
+    
+    .instructor-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 8px;
+        object-fit: cover;
+    }
+    
+    .session-details h6 {
+        font-size: 15px;
+        font-weight: 600;
+        color: #111827;
+        margin-bottom: 4px;
+    }
+    
+    .session-meta {
+        font-size: 13px;
+        color: #6b7280;
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+    }
+    
+    .session-meta span {
+        display: flex;
+        align-items: center;
+        gap: 4px;
+    }
+    
+    .payment-amount {
+        text-align: right;
+    }
+    
+    .amount-label {
+        font-size: 12px;
+        color: #6b7280;
+        margin-bottom: 4px;
+    }
+    
+    .amount-value {
+        font-size: 24px;
+        font-weight: 700;
+        color: #111827;
+    }
+    
+    .payment-actions {
+        display: flex;
+        gap: 8px;
+        margin-top: 16px;
+        padding-top: 16px;
+        border-top: 1px solid #f3f4f6;
+    }
+    
+    .btn-minimal {
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        border: 1px solid #e5e7eb;
+        background: white;
+        color: #374151;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .btn-minimal:hover {
+        border-color: #667eea;
+        color: #667eea;
+        background: #f5f7ff;
+    }
+    
+    .btn-minimal i {
+        font-size: 14px;
+    }
+    
+    .filter-bar {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 24px;
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    
+    .filter-btn {
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        border: 1px solid #e5e7eb;
+        background: white;
+        color: #6b7280;
+        transition: all 0.2s ease;
+        cursor: pointer;
+    }
+    
+    .filter-btn:hover,
+    .filter-btn.active {
+        border-color: #667eea;
+        background: #667eea;
+        color: white;
+    }
+    
+    .search-box {
+        flex: 1;
+        min-width: 250px;
+    }
+    
+    .search-box input {
+        width: 100%;
+        padding: 8px 12px 8px 36px;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        font-size: 14px;
+        transition: all 0.2s ease;
+    }
+    
+    .search-box input:focus {
+        outline: none;
+        border-color: #667eea;
+        box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+    }
+    
+    .search-box {
+        position: relative;
+    }
+    
+    .search-box i {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #9ca3af;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+    }
+    
+    .empty-state i {
+        font-size: 64px;
+        color: #d1d5db;
+        margin-bottom: 16px;
+    }
+    
+    .empty-state i.isax.isax-search-normal {
+        font-size: initial !important;
+    }
+    
+    .empty-state h6 {
+        font-size: 18px;
+        color: #374151;
+        margin-bottom: 8px;
+    }
+    
+    .empty-state p {
+        color: #6b7280;
+        margin-bottom: 20px;
+    }
+    
+    .invoice-modal .modal-content {
+        border-radius: 12px;
+        border: none;
+    }
+    
+    .invoice-header {
+        display: flex;
+        justify-content: space-between;
+        padding-bottom: 20px;
+        margin-bottom: 20px;
+        border-bottom: 2px solid #f3f4f6;
+    }
+    
+    .invoice-logo img {
+        max-height: 40px;
+    }
+    
+    .invoice-id {
+        text-align: right;
+    }
+    
+    .invoice-id h5 {
+        font-size: 20px;
+        font-weight: 700;
+        color: #111827;
+        margin-bottom: 4px;
+    }
+    
+    .invoice-id p {
+        font-size: 13px;
+        color: #6b7280;
+        margin-bottom: 2px;
+    }
+    
+    .invoice-parties {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+        gap: 30px;
+        margin-bottom: 30px;
+        padding-bottom: 20px;
+        border-bottom: 1px solid #f3f4f6;
+    }
+    
+    .party-label {
+        font-size: 11px;
+        text-transform: uppercase;
+        color: #9ca3af;
+        font-weight: 600;
+        letter-spacing: 1px;
+        margin-bottom: 8px;
+    }
+    
+    .party-name {
+        font-size: 15px;
+        font-weight: 600;
+        color: #111827;
+        margin-bottom: 4px;
+    }
+    
+    .party-details {
+        font-size: 13px;
+        color: #6b7280;
+        line-height: 1.6;
+    }
+    
+    .invoice-table {
+        width: 100%;
+        margin-bottom: 20px;
+    }
+    
+    .invoice-table th {
+        font-size: 12px;
+        text-transform: uppercase;
+        color: #6b7280;
+        font-weight: 600;
+        padding: 12px;
+        background: #f9fafb;
+        border-bottom: 1px solid #e5e7eb;
+    }
+    
+    .invoice-table td {
+        padding: 12px;
+        font-size: 14px;
+        color: #374151;
+        border-bottom: 1px solid #f3f4f6;
+    }
+    
+    .invoice-summary {
+        max-width: 350px;
+        margin-left: auto;
+        margin-top: 20px;
+    }
+    
+    .summary-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 8px 0;
+        font-size: 14px;
+    }
+    
+    .summary-row.total {
+        border-top: 2px solid #e5e7eb;
+        padding-top: 12px;
+        margin-top: 8px;
+        font-weight: 700;
+        font-size: 18px;
+    }
+    
+    .summary-row .discount {
+        color: #059669;
+    }
+    
+    .pagination-minimal {
+        display: flex;
+        justify-content: center;
+        gap: 8px;
+        margin-top: 30px;
+    }
+    
+    .pagination-minimal a,
+    .pagination-minimal span {
+        width: 36px;
+        height: 36px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        color: #6b7280;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 500;
+        transition: all 0.2s ease;
+    }
+    
+    .pagination-minimal a:hover {
+        border-color: #667eea;
+        background: #f5f7ff;
+        color: #667eea;
+    }
+    
+    .pagination-minimal .active {
+        background: #667eea;
+        border-color: #667eea;
+        color: white;
+    }
+    
+    .pagination-minimal .disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+    
+    @media (max-width: 768px) {
+        .payment-body {
+            grid-template-columns: 1fr;
+        }
+        
+        .payment-amount {
+            text-align: left;
+        }
+        
+        .invoice-parties {
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+        
+        .filter-bar {
+            flex-direction: column;
+        }
+        
+        .search-box {
+            width: 100%;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<div class="filter-bar">
+    <a href="{% url 'students:payment_history' %}" class="filter-btn {% if not request.GET.status %}active{% endif %}">
+        All
+    </a>
+    <a href="?status=confirmed" class="filter-btn {% if request.GET.status == 'confirmed' %}active{% endif %}">
+        Confirmed
+    </a>
+    <a href="?status=completed" class="filter-btn {% if request.GET.status == 'completed' %}active{% endif %}">
+        Completed
+    </a>
+    <a href="?status=cancelled" class="filter-btn {% if request.GET.status == 'cancelled' %}active{% endif %}">
+        Cancelled
+    </a>
+    <div class="search-box">
+        <i class="isax isax-search-normal-1"></i>
+        <input type="text" placeholder="Search by booking ID or instructor..." id="searchPayments">
+    </div>
+</div>
+
+<div id="paymentsContainer">
+    {% for booking in bookings %}
+    <div class="payment-card">
+        <div class="payment-header">
+            <div>
+                <div class="booking-id">#{{ booking.booking_id }}</div>
+                <div class="booking-date">{{ booking.created_at|date:"F d, Y" }} at {{ booking.created_at|time:"g:i A" }}</div>
+            </div>
+            <span class="status-badge status-{{ booking.status }}">
+                {{ booking.get_status_display }}
+            </span>
+        </div>
+        
+        <div class="payment-body">
+            <div class="session-info">
+                <img src="{{ booking.session.instructor.get_avatar }}" alt="{{ booking.session.instructor.get_full_name }}" class="instructor-avatar">
+                <div class="session-details">
+                    <h6>{{ booking.session.subject }}</h6>
+                    <div class="session-meta">
+                        <span>
+                            <i class="isax isax-user"></i>
+                            {{ booking.session.instructor.get_full_name }}
+                        </span>
+                        <span>
+                            <i class="isax isax-calendar"></i>
+                            {{ booking.scheduled_date|date:"M d, Y" }}
+                        </span>
+                        <span>
+                            <i class="isax isax-people"></i>
+                            {{ booking.num_students }} student{{ booking.num_students|pluralize }}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="payment-amount">
+                <div class="amount-label">Total Paid</div>
+                <div class="amount-value">${{ booking.final_amount|floatformat:2 }}</div>
+            </div>
+        </div>
+        
+        <div class="payment-actions">
+            <a href="{% url 'students:booking_detail' booking.booking_id %}" class="btn-minimal">
+                <i class="isax isax-eye"></i>
+                View Details
+            </a>
+            <a href="javascript:void(0);" class="btn-minimal" data-bs-toggle="modal" data-bs-target="#invoice{{ booking.id }}">
+                <i class="isax isax-document-text"></i>
+                Invoice
+            </a>
+        </div>
+    </div>
+    
+    <!-- Invoice Modal -->
+    <div class="modal fade invoice-modal" id="invoice{{ booking.id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-body p-4">
+                    <div class="invoice-header">
+                        <div class="invoice-logo">
+                            <img src="{% static 'img/logo.svg' %}" alt="Levchary">
+                            <p class="mt-2 mb-0" style="font-size: 13px; color: #6b7280;">support@levchary.com</p>
+                        </div>
+                        <div class="invoice-id">
+                            <h5>#{{ booking.booking_id }}</h5>
+                            <p>{{ booking.created_at|date:"F d, Y" }}</p>
+                            <span class="status-badge status-{{ booking.status }}">{{ booking.get_status_display }}</span>
+                        </div>
+                    </div>
+                    
+                    <div class="invoice-parties">
+                        <div>
+                            <div class="party-label">From</div>
+                            <div class="party-name">{{ booking.session.instructor.get_full_name }}</div>
+                            <div class="party-details">
+                                {{ booking.session.instructor.email }}<br>
+                                {% if booking.session.instructor.phone %}{{ booking.session.instructor.phone }}{% endif %}
+                            </div>
+                        </div>
+                        <div>
+                            <div class="party-label">To</div>
+                            <div class="party-name">{{ booking.student_first_name }} {{ booking.student_last_name }}</div>
+                            <div class="party-details">
+                                {{ booking.student_email }}<br>
+                                {{ booking.student_phone }}
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <table class="invoice-table">
+                        <thead>
+                            <tr>
+                                <th>Description</th>
+                                <th style="text-align: center;">Qty</th>
+                                <th style="text-align: right;">Price</th>
+                                <th style="text-align: right;">Total</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>
+                                    <strong>{{ booking.session.subject }}</strong><br>
+                                    <small style="color: #6b7280;">{{ booking.scheduled_date|date:"F d, Y" }} at {{ booking.scheduled_time|time:"g:i A" }}</small>
+                                </td>
+                                <td style="text-align: center;">{{ booking.num_students }}</td>
+                                <td style="text-align: right;">${{ booking.base_price|floatformat:2 }}</td>
+                                <td style="text-align: right;">${{ booking.base_total|floatformat:2 }}</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                    
+                    <div class="invoice-summary">
+                        <div class="summary-row">
+                            <span>Subtotal</span>
+                            <span>${{ booking.base_total|floatformat:2 }}</span>
+                        </div>
+                        {% if booking.group_discount_amount > 0 %}
+                        <div class="summary-row">
+                            <span>Group Discount ({{ booking.group_discount_percentage|floatformat:0 }}%)</span>
+                            <span class="discount">-${{ booking.group_discount_amount|floatformat:2 }}</span>
+                        </div>
+                        {% endif %}
+                        {% if booking.coupon_discount > 0 %}
+                        <div class="summary-row">
+                            <span>Coupon Discount</span>
+                            <span class="discount">-${{ booking.coupon_discount|floatformat:2 }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="summary-row">
+                            <span>Platform Fee</span>
+                            <span>${{ booking.platform_fee|floatformat:2 }}</span>
+                        </div>
+                        {% if booking.tax_amount > 0 %}
+                        <div class="summary-row">
+                            <span>Tax</span>
+                            <span>${{ booking.tax_amount|floatformat:2 }}</span>
+                        </div>
+                        {% endif %}
+                        <div class="summary-row total">
+                            <span>Total</span>
+                            <span>${{ booking.final_amount|floatformat:2 }}</span>
+                        </div>
+                    </div>
+                    
+                    <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e7eb;">
+                        <p style="font-size: 12px; color: #6b7280; margin: 0;">
+                            <strong>Terms:</strong> Payment confirms your booking. Cancellations are subject to our refund policy.
+                        </p>
+                    </div>
+                </div>
+                <div class="modal-footer" style="border-top: 1px solid #e5e7eb;">
+                    <button type="button" class="btn-minimal" data-bs-dismiss="modal">Close</button>
+                    <button type="button" class="btn-minimal" onclick="window.print()">
+                        <i class="isax isax-printer"></i> Print
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+        <i class="isax isax-empty-wallet"></i>
+        <h6>No Payment History</h6>
+        <p>You haven't made any bookings yet</p>
+        <a href="{% url 'main:sessions_list' %}" class="btn btn-primary">
+            <i class="isax isax-search-normal me-2"></i>Find a Tutor
+        </a>
+    </div>
+    {% endfor %}
+</div>
+
+{% if bookings.has_other_pages %}
+<div class="pagination-minimal">
+    {% if bookings.has_previous %}
+    <a href="?page={{ bookings.previous_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">
+        <i class="fas fa-chevron-left"></i>
+    </a>
+    {% else %}
+    <span class="disabled"><i class="fas fa-chevron-left"></i></span>
+    {% endif %}
+    
+    {% for num in bookings.paginator.page_range %}
+        {% if bookings.number == num %}
+        <span class="active">{{ num }}</span>
+        {% elif num > bookings.number|add:'-3' and num < bookings.number|add:'3' %}
+        <a href="?page={{ num }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">{{ num }}</a>
+        {% endif %}
+    {% endfor %}
+    
+    {% if bookings.has_next %}
+    <a href="?page={{ bookings.next_page_number }}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">
+        <i class="fas fa-chevron-right"></i>
+    </a>
+    {% else %}
+    <span class="disabled"><i class="fas fa-chevron-right"></i></span>
+    {% endif %}
+</div>
+{% endif %}
+
+<script>
+document.getElementById('searchPayments').addEventListener('input', function(e) {
+    const search = e.target.value.toLowerCase();
+    const cards = document.querySelectorAll('.payment-card');
+    
+    cards.forEach(card => {
+        const text = card.textContent.toLowerCase();
+        card.style.display = text.includes(search) ? 'block' : 'none';
+    });
+});
+</script>
+
+{% endblock %}

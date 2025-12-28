@@ -1,0 +1,232 @@
+{% extends 'students/base.html' %}
+{% load static %}
+
+{% block title %}My Reviews | Levchary{% endblock %}
+
+{% block page_title %}My Reviews{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item"><a href="{% url 'students:dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">My Reviews</li>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .rating-selction {
+        direction: rtl;
+        display: inline-flex;
+    }
+    
+    .rating-selction input[type="radio"] {
+        display: none;
+    }
+    
+    .rating-selction label {
+        cursor: pointer;
+        font-size: 24px;
+        color: #ddd;
+        margin: 0 2px;
+    }
+    
+    .rating-selction input[type="radio"]:checked ~ label,
+    .rating-selction label:hover,
+    .rating-selction label:hover ~ label {
+        color: #ffc107;
+    }
+    
+    .filled {
+        color: #ffc107;
+    }
+</style>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<div class="page-title d-flex align-items-center justify-content-between mb-4">
+    <h5>My Reviews</h5>
+</div>
+
+{% for review in reviews %}
+<div class="card border mb-3">
+    <div class="card-body">
+        <div class="d-flex flex-wrap gap-1 align-items-center justify-content-between mb-3">
+            <div class="d-flex align-items-center">
+                <div class="avatar avatar-lg avatar-rounded me-2">
+                    <img src="{{ review.instructor.get_avatar }}" alt="{{ review.instructor.get_full_name }}">
+                </div>
+                <div class="reviewer-info">
+                    <h6 class="mb-1">{{ review.instructor.get_full_name }}</h6>
+                    <p class="fs-14 text-muted mb-0">{{ review.booking.session.subject }}</p>
+                    <p class="fs-12 text-muted">{{ review.created_at|timesince }} ago</p>
+                </div>
+            </div>
+            <div class="rating">
+                {% for i in "12345" %}
+                    {% if forloop.counter <= review.rating %}
+                        <i class="fa-solid fa-star filled"></i>
+                    {% else %}
+                        <i class="fa-solid fa-star"></i>
+                    {% endif %}
+                {% endfor %}
+            </div>
+        </div>
+        <div class="mb-3">
+            <p class="mb-0">{{ review.comment }}</p>
+        </div>
+        <div class="d-flex align-items-center justify-content-between">
+            <div class="d-flex align-items-center">
+                <a href="javascript:void(0);" class="d-inline-flex align-items-center me-3 text-secondary" 
+                   data-bs-toggle="modal" data-bs-target="#edit_review_{{ review.id }}">
+                    <i class="isax isax-edit-2 me-1"></i>Edit
+                </a>
+                <a href="javascript:void(0);" class="d-inline-flex align-items-center text-danger" 
+                   data-bs-toggle="modal" data-bs-target="#delete_modal_{{ review.id }}">
+                    <i class="isax isax-trash me-1"></i>Delete
+                </a>
+            </div>
+            <a href="{% url 'students:booking_detail' review.booking.booking_id %}" class="btn btn-sm btn-light">
+                View Booking
+            </a>
+        </div>
+    </div>
+</div>
+
+<!-- Edit Review Modal -->
+<div class="modal fade" id="edit_review_{{ review.id }}">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5>Edit Review</h5>
+                <button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="isax isax-close-circle5"></i>
+                </button>
+            </div>
+            <form method="post">
+                {% csrf_token %}
+                <input type="hidden" name="edit_review" value="1">
+                <input type="hidden" name="review_id" value="{{ review.id }}">
+                <div class="modal-body pb-0">
+                    <div class="mb-3">
+                        <label class="form-label fs-14">Your Rating <span class="text-danger">*</span></label>
+                        <div class="selection-wrap">
+                            <div class="d-inline-block">
+                                <div class="rating-selction">
+                                    {% for i in "54321" %}
+                                    <input type="radio" name="rating" value="{{ i }}" id="rating{{ i }}_{{ review.id }}" 
+                                           {% if review.rating == i|add:"0" %}checked{% endif %} required>
+                                    <label for="rating{{ i }}_{{ review.id }}"><i class="fa-solid fa-star"></i></label>
+                                    {% endfor %}
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label fs-14">Write Your Review <span class="text-danger">*</span></label>
+                        <textarea class="form-control lh-base" name="comment" rows="3" required>{{ review.comment }}</textarea>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-md bg-gray-100 rounded-pill me-2" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-md btn-secondary rounded-pill">Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Modal -->
+<div class="modal fade" id="delete_modal_{{ review.id }}">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-body text-center custom-modal-body">
+                <span class="avatar avatar-lg bg-secondary-transparent rounded-circle mb-2">
+                    <i class="isax isax-trash fs-24 text-danger"></i>
+                </span>
+                <div>
+                    <h4 class="mb-2">Delete Review</h4>
+                    <p class="mb-3">Are you sure you want to delete this review?</p>
+                    <div class="d-flex align-items-center justify-content-center">
+                        <button type="button" class="btn bg-gray-100 rounded-pill me-2" data-bs-dismiss="modal">Cancel</button>
+                        <form method="post" class="d-inline">
+                            {% csrf_token %}
+                            <input type="hidden" name="delete_review" value="1">
+                            <input type="hidden" name="review_id" value="{{ review.id }}">
+                            <button type="submit" class="btn btn-secondary rounded-pill">Yes, Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% empty %}
+<div class="card">
+    <div class="card-body text-center py-5">
+        <i class="isax isax-star fs-48 text-muted mb-3"></i>
+        <h5 class="mb-2">No Reviews Yet</h5>
+        <p class="text-muted">You haven't written any reviews yet. Complete a session and share your experience!</p>
+        <a href="{% url 'students:sessions' %}" class="btn btn-secondary rounded-pill mt-2">
+            View My Bookings
+        </a>
+    </div>
+</div>
+{% endfor %}
+
+{% if reviews|length > 0 %}
+<div class="cardd">
+    <div class="card-body text-center py-5">
+        <i class="isax isax-star fs-48 text-muted mb-3"></i>
+        <h5 class="mb-2">Add More Reviews?</h5>
+        <p class="text-muted">Browse your sessions and leave a review for your tutor.</p>
+        <a href="{% url 'students:sessions' %}" class="btn btn-secondary rounded-pill mt-2">
+            View My Bookings
+        </a>
+    </div>
+</div>
+{% endif %}
+
+{% if reviews.has_other_pages %}
+<div class="row align-items-center mt-4">
+    <div class="col-md-2">
+        <p class="pagination-text">Page {{ reviews.number }} of {{ reviews.paginator.num_pages }}</p>
+    </div>
+    <div class="col-md-10">
+        <ul class="pagination lms-page justify-content-center justify-content-md-end mt-2 mt-md-0">
+            {% if reviews.has_previous %}
+            <li class="page-item prev">
+                <a class="page-link" href="?page={{ reviews.previous_page_number }}"><i class="fas fa-angle-left"></i></a>
+            </li>
+            {% else %}
+            <li class="page-item prev disabled">
+                <a class="page-link" href="javascript:void(0)" tabindex="-1"><i class="fas fa-angle-left"></i></a>
+            </li>
+            {% endif %}
+
+            {% for num in reviews.paginator.page_range %}
+                {% if reviews.number == num %}
+                <li class="page-item active">
+                    <a class="page-link" href="javascript:void(0)">{{ num }}</a>
+                </li>
+                {% elif num > reviews.number|add:'-3' and num < reviews.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                </li>
+                {% endif %}
+            {% endfor %}
+
+            {% if reviews.has_next %}
+            <li class="page-item next">
+                <a class="page-link" href="?page={{ reviews.next_page_number }}"><i class="fas fa-angle-right"></i></a>
+            </li>
+            {% else %}
+            <li class="page-item next disabled">
+                <a class="page-link" href="javascript:void(0)"><i class="fas fa-angle-right"></i></a>
+            </li>
+            {% endif %}
+        </ul>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

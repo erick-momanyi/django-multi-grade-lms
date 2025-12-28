@@ -1,0 +1,539 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}{{ instructor.user.get_full_name }} - Instructor Profile - Levchary{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'plugins/slick/slick.css' %}">
+<link rel="stylesheet" href="{% static 'plugins/slick/slick-theme.css' %}">
+<style>
+    .instructor-details .instructor-img {
+        width: 120px;
+        height: 120px;
+        border-radius: 8px;
+        overflow: hidden;
+        flex-shrink: 0;
+    }
+    
+    .instructor-details .instructor-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .instructor-details .btn.heart {
+        position: absolute;
+        top: 10px;
+        right: 10px;
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.9);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+    }
+    
+    .instructor-details .btn.heart:hover {
+        background: #fff;
+        transform: scale(1.1);
+    }
+    
+    .timeline-flow {
+        position: relative;
+        border-left: 2px solid #e5e7eb;
+    }
+    
+    .timeline-flow::before {
+        content: '';
+        position: absolute;
+        left: -6px;
+        top: 0;
+        width: 10px;
+        height: 10px;
+        border-radius: 50%;
+        background: var(--secondary);
+    }
+    
+    .timeline-flow:last-child {
+        border-left: 2px solid transparent;
+    }
+    
+    .contact-icon {
+        width: 50px;
+        height: 50px;
+        background: var(--light);
+        color: var(--secondary);
+    }
+    
+    .certificate-img {
+        width: 60px;
+        height: 60px;
+        background: #f8f9fa;
+        padding: 10px;
+    }
+    
+    .read-more-btn {
+        color: var(--secondary);
+        font-weight: 500;
+        text-decoration: none;
+    }
+    
+    .read-more-btn:hover {
+        text-decoration: underline;
+    }
+    
+    .counts-details span {
+        gap: 0.5rem;
+    }
+    
+    .social-links a {
+        width: 36px;
+        height: 36px;
+        background: #f8f9fa;
+        color: #6c757d;
+        transition: all 0.3s ease;
+    }
+    
+    .social-links a:hover {
+        background: var(--secondary);
+        color: #fff;
+    }
+
+    /* Slick Carousel Styles */
+    .course-carousal {
+        margin: 0 -10px;
+    }
+
+    .course-carousal .slick-slide {
+        padding: 0 10px;
+    }
+
+    .course-carousal .slick-arrow {
+        width: 40px;
+        height: 40px;
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 50%;
+        z-index: 1;
+    }
+
+    .course-carousal .slick-arrow:before {
+        color: #333;
+        font-size: 20px;
+    }
+
+    .course-carousal .slick-prev {
+        left: -20px;
+    }
+
+    .course-carousal .slick-next {
+        right: -20px;
+    }
+
+    .course-carousal .slick-arrow:hover {
+        background: var(--secondary);
+    }
+
+    .course-carousal .slick-arrow:hover:before {
+        color: #fff;
+    }
+
+    .course-item-three {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 15px;
+        transition: all 0.3s ease;
+    }
+
+    .course-item-three:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        transform: translateY(-5px);
+    }
+
+    .course-carousal-img {
+        height: 200px;
+    }
+
+    .course-carousal-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .like {
+        width: 32px;
+        height: 32px;
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: all 0.3s ease;
+    }
+
+    .like:hover {
+        background: #fff;
+        transform: scale(1.1);
+    }
+
+    .view-course-btn {
+        background: var(--secondary);
+        color: #fff;
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-size: 14px;
+        transition: all 0.3s ease;
+    }
+
+    .view-course-btn:hover {
+        background: var(--primary);
+        color: #fff;
+    }
+</style>
+{% endblock %}
+
+{% block content %}
+
+<div class="breadcrumb-bar text-center">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12 col-12">
+                <h2 class="breadcrumb-title mb-2">Instructor Profile</h2>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb justify-content-center mb-0">
+                        <li class="breadcrumb-item"><a href="{% url 'main:home' %}">Home</a></li>
+                        <li class="breadcrumb-item"><a href="{% url 'main:instructors' %}">Instructors</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">{{ instructor.user.get_full_name }}</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="instructor-detail-content">
+    <div class="container">
+        <div class="row">
+            <div class="col-lg-8">
+                <div class="card bg-light mb-4">
+                    <div class="card-body instructor-details">
+                        <div class="instructor-img position-relative">
+                            <a href="javascript:void(0);">
+                                <img src="{{ instructor.user.get_avatar }}" alt="{{ instructor.user.get_full_name }}" class="img-fluid">
+                            </a>
+                            <a href="javascript:void(0);" class="btn heart" onclick="toggleFavorite({{ instructor.user.id }})">
+                                <i class="isax isax-heart5 {% if is_favorite %}text-danger{% endif %}" id="favoriteIcon"></i>
+                            </a>
+                        </div>
+                        <div class="flex-fill">
+                            <div class="pb-3 border-bottom mb-3">
+                                <div class="d-flex align-items-center justify-content-between mb-1">
+                                    <h6 class="fw-bold"><a href="javascript:void(0);">{{ instructor.user.get_full_name }}</a></h6>
+                                </div>
+                                <div class="d-flex align-items-center mb-1">
+                                    <a href="javascript:void(0);" class="fs-14 me-2">{{ instructor.specialization|default:"Instructor" }}</a>
+                                    <span class="me-2">
+                                        <i class="fa-solid fa-star text-warning"></i>
+                                    </span>
+                                    <span class="fs-14">{{ instructor.rating|floatformat:1 }} ({{ instructor.total_reviews }} Reviews)</span>
+                                </div>
+                                <div>
+                                    <p>{{ instructor.bio|truncatewords:50|default:"Experienced instructor ready to help you achieve your learning goals." }}</p>
+                                </div>
+                            </div>
+                            <div class="d-flex align-items-center justify-content-between flex-wrap">
+                                <div class="d-flex align-items-center counts-details">
+                                    <span class="d-flex align-items-center me-4">
+                                        <span class="d-flex align-items-center"><i class="isax isax-book-saved5 fs-16 text-secondary me-2"></i></span>
+                                        {{ total_sessions }}+ Sessions
+                                    </span>
+                                    <span class="d-flex align-items-center">
+                                        <span class="d-flex align-items-center"><i class="isax isax-profile-2user5 fs-16 text-secondary me-2"></i></span>
+                                        {{ total_students }} Students
+                                    </span>
+                                </div>
+                                <div class="d-flex align-items-center social-links">
+                                    <span>
+                                        <a href="javascript:void(0);" class="rounded-circle d-inline-flex align-items-center justify-content-center me-2">
+                                            <i class="fa-brands fa-facebook-f"></i>
+                                        </a>
+                                    </span>
+                                    <span>
+                                        <a href="javascript:void(0);" class="rounded-circle d-inline-flex align-items-center justify-content-center me-2">
+                                            <i class="fa-brands fa-instagram"></i>
+                                        </a>
+                                    </span>
+                                    <span>
+                                        <a href="javascript:void(0);" class="rounded-circle d-inline-flex align-items-center justify-content-center me-2">
+                                            <i class="fa-brands fa-x-twitter"></i>
+                                        </a>
+                                    </span>
+                                    <span>
+                                        <a href="javascript:void(0);" class="rounded-circle d-inline-flex align-items-center justify-content-center me-2">
+                                            <i class="fa-brands fa-youtube"></i>
+                                        </a>
+                                    </span>
+                                    <span>
+                                        <a href="javascript:void(0);" class="rounded-circle d-inline-flex align-items-center justify-content-center">
+                                            <i class="fa-brands fa-linkedin-in"></i>
+                                        </a>
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="mb-3">About Me</h5>
+                        <p class="mb-3" id="bioText">{{ instructor.bio|default:"This instructor hasn't added a bio yet." }}</p>
+                        {% if instructor.bio|length > 200 %}
+                        <a href="javascript:void(0);" class="read-more-btn" onclick="toggleBio()">Read More</a>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if education_list %}
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="mb-3">Education</h5>
+                        <div class="education-flow">
+                            {% for edu in education_list %}
+                            <div class="ps-4 {% if not forloop.last %}pb-4{% endif %} timeline-flow">
+                                <div>
+                                    <h6 class="mb-1">{{ edu.degree }}</h6>
+                                    <p class="fs-14">{{ edu.university }} - {{ edu.get_duration_display }}</p>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if experience_list %}
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="mb-3">Experience</h5>
+                        {% for exp in experience_list %}
+                        <div class="d-flex align-items-center {% if not forloop.last %}mb-4{% endif %}">
+                            <span class="bg-light border avatar avatar-lg text-gray-9 flex-shrink-0 me-3"><i class="isax isax-briefcase"></i></span>
+                            <div>
+                                <h6 class="mb-1">{{ exp.position }}</h6>
+                                <p>{{ exp.company }} - {{ exp.get_duration_display }}</p>
+                            </div>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if sessions %}
+                <div class="card border-0">
+                    <div class="card-body">
+                        <h5 class="mb-4">Available Sessions</h5>
+                        <div class="course-carousal">
+                            {% for session in sessions %}
+                            <div class="course-slide">
+                                <div class="course-item course-item-three mb-0">
+                                    <div class="course-carousal-img position-relative overflow-hidden rounded-3 mb-3">
+                                        <a href="{% url 'main:session_detail' session.id %}">
+                                            <img class="img-fluid rounded-3" src="{% if session.get_cover_image %}{{ session.get_cover_image }}{% else %}{% static 'img/course/course-26.jpg' %}{% endif %}" alt="{{ session.subject }}">
+                                        </a>
+                                        <div class="position-absolute start-0 top-0 d-flex align-items-start w-100 z-index-2 p-2">
+                                            <a class="like" href="javascript:void(0);"><i class="isax isax-heart color-active"></i></a>
+                                        </div>
+                                    </div>
+                                    <div class="d-flex flex-wrap align-items-center justify-content-between mb-2">
+                                        <div class="d-flex align-items-center">
+                                            <div class="avatar avatar-sm rounded-circle">
+                                                <img class="img-fluid rounded-circle object-fit-cover" src="{{ instructor.user.get_avatar }}" alt="{{ instructor.user.get_full_name }}">
+                                            </div>
+                                            <p class="ms-2 mb-0"><a href="javascript:void(0);">{{ instructor.user.get_full_name }}</a></p>
+                                        </div>
+                                        <span class="badge bg-light text-dark">{{ session.duration }} min</span>
+                                    </div>
+                                    <h5 class="mt-2 mb-2"><a href="{% url 'main:session_detail' session.id %}" class="text-truncate d-block">{{ session.subject }}</a></h5>
+                                    <div class="d-flex align-items-center mb-3">
+                                        <i class="ti ti-star-filled text-warning"></i>
+                                        <p class="ms-2 mb-0">{{ instructor.rating|floatformat:1 }} ({{ instructor.total_reviews }} Reviews)</p>
+                                    </div>
+                                    <div class="d-flex justify-content-between align-items-center">
+                                        <h6 class="fs-16 text-secondary mb-0">${{ session.base_price }}</h6>
+                                        <a href="{% url 'main:session_detail' session.id %}" class="btn view-course-btn">
+                                            View Session<i class="fs-8 fas fa-angle-right ms-2"></i>
+                                        </a>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+            </div>
+
+            <div class="col-lg-4">
+                {% if certifications %}
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="mb-3">Certifications</h5>
+                        <div class="d-flex align-items-center flex-wrap">
+                            {% for cert in certifications|slice:":4" %}
+                            <div class="certificate-img rounded-circle me-2 mb-2">
+                                <img src="{% static 'img/certificates/certificate-01.svg' %}" alt="Certificate" class="img-fluid">
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="mb-3">Contact Details</h5>
+                        <div class="d-flex align-items-center mb-4">
+                            <span class="contact-icon rounded-circle d-flex align-items-center justify-content-center me-3">
+                                <i class="fa-regular fa-envelope"></i>
+                            </span>
+                            <div>
+                                <h6 class="mb-0">Email</h6>
+                                <p class="mb-0"><a href="mailto:{{ instructor.user.email }}">{{ instructor.user.email }}</a></p>
+                            </div>
+                        </div>
+                        {% if instructor.user.location %}
+                        <div class="d-flex align-items-center mb-4">
+                            <span class="contact-icon rounded-circle d-flex align-items-center justify-content-center me-3">
+                                <i class="isax isax-location"></i>
+                            </span>
+                            <div>
+                                <h6 class="fs-16 fw-medium text-gray-9 mb-0">Address</h6>
+                                <p class="mb-0 text-truncate">{{ instructor.user.location }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                        {% if instructor.user.phone %}
+                        <div class="d-flex align-items-center">
+                            <span class="contact-icon rounded-circle d-flex align-items-center justify-content-center me-3">
+                                <i class="isax isax-call"></i>
+                            </span>
+                            <div>
+                                <h6 class="fs-16 fw-medium text-gray-9 mb-0">Phone</h6>
+                                <p class="mb-0">{{ instructor.user.phone }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+
+                {% if languages %}
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="mb-3">Languages</h5>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for language in languages %}
+                            <span class="badge bg-light text-dark">{{ language }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if subjects %}
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="mb-3">Subjects</h5>
+                        <div class="d-flex flex-wrap gap-2">
+                            {% for subject in subjects %}
+                            <span class="badge bg-secondary text-white">{{ subject }}</span>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'plugins/slick/slick.js' %}"></script>
+
+<script>
+$(document).ready(function() {
+    // Initialize Slick Carousel
+    if ($('.course-carousal').length) {
+        $('.course-carousal').slick({
+            dots: false,
+            arrows: true,
+            infinite: false,
+            speed: 300,
+            slidesToShow: 2,
+            slidesToScroll: 1,
+            prevArrow: '<button type="button" class="slick-prev"><i class="fas fa-chevron-left"></i></button>',
+            nextArrow: '<button type="button" class="slick-next"><i class="fas fa-chevron-right"></i></button>',
+            responsive: [
+                {
+                    breakpoint: 992,
+                    settings: {
+                        slidesToShow: 2,
+                        slidesToScroll: 1
+                    }
+                },
+                {
+                    breakpoint: 768,
+                    settings: {
+                        slidesToShow: 1,
+                        slidesToScroll: 1
+                    }
+                }
+            ]
+        });
+    }
+});
+
+function toggleBio() {
+    const bioText = document.getElementById('bioText');
+    const btn = event.target;
+    
+    if (bioText.style.maxHeight) {
+        bioText.style.maxHeight = null;
+        btn.textContent = 'Read More';
+    } else {
+        bioText.style.maxHeight = bioText.scrollHeight + 'px';
+        btn.textContent = 'Read Less';
+    }
+}
+
+function toggleFavorite(instructorId) {
+    {% if user.is_authenticated %}
+    fetch(`/toggle-favorite/${instructorId}/`, {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/json'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        const icon = document.getElementById('favoriteIcon');
+        if (data.is_favorite) {
+            icon.classList.add('text-danger');
+        } else {
+            icon.classList.remove('text-danger');
+        }
+    })
+    .catch(error => console.error('Error:', error));
+    {% else %}
+    window.location.href = '{% url "users:login" %}?next={{ request.path }}';
+    {% endif %}
+}
+</script>
+{% endblock %}

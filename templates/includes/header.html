@@ -1,0 +1,138 @@
+{% load static %}
+
+<header class="{% if header_class %}{{ header_class }}{% else %}header-two{% endif %}">
+    <div class="container">
+        {% if messages %}
+            <div class="container">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close">X</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
+        <div class="header-nav">
+            <div class="navbar-header">
+                <a id="mobile_btn" href="javascript:void(0);">
+                    <span class="bar-icon">
+                        <span></span>
+                        <span></span>
+                        <span></span>
+                    </span>
+                </a>
+                <div class="navbar-logo">
+                    <a class="logo-white header-logo" href="{% url 'main:home' %}">
+                        <img src="{% static 'img/logo.svg' %}" class="logo" alt="Levchary Logo">
+                    </a>
+                    <a class="logo-dark header-logo" href="{% url 'main:home' %}">
+                        <img src="{% static 'img/logo-white.svg' %}" class="logo" alt="Levchary Logo">
+                    </a>
+                </div>
+            </div>
+            <div class="main-menu-wrapper">								
+                <div class="menu-header">
+                    <a href="{% url 'main:home' %}" class="menu-logo">
+                        <img src="{% static 'img/logo.svg' %}" class="img-fluid" alt="Levchary Logo">
+                    </a>
+                    <a id="menu_close" class="menu-close" href="javascript:void(0);">
+                        <i class="fas fa-times"></i>
+                    </a>
+                </div>
+
+                <ul class="main-nav">
+                    <li {% if request.resolver_match.url_name == 'home' %}class="active"{% endif %}>
+                        <a href="{% url 'main:home' %}">Home</a>
+                    </li>
+                    <li {% if 'instructor' in request.path %}class="active"{% endif %}>
+                        <a href="{% url 'main:instructors' %}">Instructors</a>
+                    </li>
+                    <li class="has-submenu {% if 'booking' in request.path or 'session' in request.path %}active{% endif %}">
+                        <a href="javascript:void(0);">Sessions <i class="fas fa-chevron-down"></i></a>
+                        <ul class="submenu">
+                            <li><a href="{% url 'main:sessions_list' %}">All Sessions</a></li>
+                            {% if request.user.is_authenticated %}
+                            {% if request.user.role == 'student' %}
+                            <li><a href="{% url 'students:sessions' %}">My Sessions</a></li>
+                            {% elif request.user.role == 'instructor' %}
+                            <li><a href="{% url 'instructors:sessions' %}">My Sessions</a></li>
+                            {% elif request.user.is_superuser %}
+                            <li><a href="{% url 'admins:sessions' %}">Manage Sessions</a></li>
+                            {% endif %}
+                            {% endif %}
+                        </ul>
+                    </li>
+                    <li {% if request.resolver_match.url_name == 'about' %}class="active"{% endif %}>
+                        <a href="{% url 'main:about' %}">About Us</a>
+                    </li>
+                    <li {% if request.resolver_match.url_name == 'contact' %}class="active"{% endif %}>
+                        <a href="{% url 'main:contact' %}">Contact</a>
+                    </li>
+                    <li class="has-submenu {% if request.resolver_match.url_name in 'faq,terms,privacy' %}active{% endif %}">
+                        <a href="javascript:void(0);">More <i class="fas fa-chevron-down"></i></a>
+                        <ul class="submenu">
+                            <li><a href="{% url 'main:faq' %}">FAQ</a></li>
+                            <li><a href="{% url 'main:terms' %}">Terms & Conditions</a></li>
+                            <li><a href="{% url 'main:privacy' %}">Privacy Policy</a></li>
+                        </ul>
+                    </li>
+                </ul>
+                
+                <div class="menu-dropdown">
+                    <div class="menu-login">
+                        {% if user.is_authenticated %}
+                            <a href="{% url 'users:dashboard' %}" class="btn btn-secondary w-100 mb-2">
+                                <i class="isax isax-user me-2"></i>Dashboard
+                            </a>
+                            <a href="{% url 'users:lock_screen' %}" class="btn btn-outline-secondary w-100">
+                                <i class="isax isax-lock me-2"></i>Lock Screen
+                            </a>
+                            <a href="{% url 'users:logout' %}" class="btn btn-primary w-100">
+                                <i class="isax isax-logout me-2"></i>Logout
+                            </a>
+                        {% else %}
+                            <a href="{% url 'users:login' %}" class="btn btn-primary w-100 mb-2">
+                                <i class="isax isax-user me-2"></i>Sign In
+                            </a>
+                            <a href="{% url 'users:signup' %}" class="btn btn-secondary w-100">
+                                <i class="isax isax-user-edit me-2"></i>Register
+                            </a>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+            <div class="header-btn d-flex align-items-center">		
+                {% comment %} <div class="icon-btn me-2">
+                    <a href="javascript:void(0);" id="dark-mode-toggle" class="theme-toggle activate">
+                        <i class="isax isax-sun-15"></i>
+                    </a>
+                    <a href="javascript:void(0);" id="light-mode-toggle" class="theme-toggle">
+                        <i class="isax isax-moon"></i>
+                    </a>
+                </div> {% endcomment %}
+                {% if user.is_authenticated %}
+                    <div class="dropdown me-3">
+                        <a href="javascript:void(0);" class="dropdown-toggle d-inline-flex align-items-center" data-bs-toggle="dropdown" aria-expanded="false">
+                            <img src="{{ user.get_avatar }}" class="rounded-circle me-2" width="32" height="32" alt="{{ user.get_short_name }}">
+                            {{ user.get_short_name }}
+                        </a>
+                        <ul class="dropdown-menu p-2 mt-2">
+                            <li><a class="dropdown-item rounded" href="{% url 'users:dashboard' %}">Dashboard</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item rounded" href="{% url 'users:lock_screen' %}">Lock Screen</a></li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li><a class="dropdown-item rounded" href="{% url 'users:logout' %}">Logout</a></li>
+                        </ul>
+                    </div>
+                {% else %}
+                    <a href="{% url 'users:login' %}" class="btn btn-primary d-inline-flex align-items-center me-2">
+                        <i class="fa-solid fa-user me-2"></i>Sign In
+                    </a>
+                    <a href="{% url 'users:signup' %}" class="btn btn-secondary me-0">
+                        <i class="fa-solid fa-user me-2"></i>Register
+                    </a>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</header>

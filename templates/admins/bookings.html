@@ -1,0 +1,418 @@
+{% extends 'admins/base.html' %}
+{% load static %}
+
+{% block title %}Manage Bookings | Levchary{% endblock %}
+
+{% block page_title %}Manage Bookings{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item"><a href="{% url 'admins:dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">Bookings</li>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stats-card {
+        background: #fff;
+        border-radius: 8px;
+        padding: 1.25rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        border-left: 3px solid #e9ecef;
+        height: 100%;
+    }
+
+    .stats-card.primary { border-left-color: #FF6B35; }
+    .stats-card.success { border-left-color: #28a745; }
+    .stats-card.warning { border-left-color: #ffc107; }
+    .stats-card.info { border-left-color: #17a2b8; }
+    .stats-card.danger { border-left-color: #dc3545; }
+
+    .stats-value {
+        font-size: 1.75rem;
+        font-weight: 700;
+        color: #212529;
+        margin: 0.25rem 0;
+    }
+
+    .stats-label {
+        font-size: 0.875rem;
+        color: #6c757d;
+        font-weight: 500;
+    }
+
+    .filter-card {
+        background: #fff;
+        border-radius: 8px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 1.5rem;
+    }
+
+    .search-box {
+        position: relative;
+    }
+
+    .search-box input {
+        padding-left: 2.5rem;
+    }
+
+    .search-box i {
+        position: absolute;
+        left: 1rem;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #6c757d;
+    }
+
+    .bookings-table-card {
+        background: #fff;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+
+    .table {
+        font-size: 0.875rem;
+        margin-bottom: 0;
+    }
+
+    .table thead th {
+        background: #f8f9fa;
+        border-bottom: 2px solid #e9ecef;
+        font-weight: 600;
+        color: #495057;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 1rem 0.75rem;
+    }
+
+    .table tbody td {
+        padding: 0.875rem 0.75rem;
+        vertical-align: middle;
+    }
+
+    .table tbody tr:hover {
+        background: #f8f9fa;
+    }
+
+    .user-avatar {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .booking-id-link {
+        color: #FF6B35;
+        font-weight: 600;
+        text-decoration: none;
+    }
+
+    .booking-id-link:hover {
+        text-decoration: underline;
+    }
+
+    .status-badge {
+        padding: 0.35rem 0.75rem;
+        border-radius: 20px;
+        font-size: 0.75rem;
+        font-weight: 600;
+        display: inline-block;
+    }
+
+    .action-dropdown .dropdown-toggle {
+        padding: 0.35rem 0.75rem;
+        font-size: 0.8rem;
+    }
+
+    .pagination {
+        margin-top: 1.5rem;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 3rem 1rem;
+    }
+
+    .empty-state i {
+        font-size: 3rem;
+        color: #6c757d;
+        margin-bottom: 1rem;
+    }
+</style>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<!-- Statistics Cards -->
+<div class="row g-3 mb-4">
+    <div class="col-xl-2 col-lg-4 col-md-6">
+        <div class="stats-card primary">
+            <div class="stats-label">Total Bookings</div>
+            <div class="stats-value">{{ total_bookings }}</div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-lg-4 col-md-6">
+        <div class="stats-card success">
+            <div class="stats-label">Completed</div>
+            <div class="stats-value">{{ completed_bookings }}</div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-lg-4 col-md-6">
+        <div class="stats-card info">
+            <div class="stats-label">Confirmed</div>
+            <div class="stats-value">{{ confirmed_bookings }}</div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-lg-4 col-md-6">
+        <div class="stats-card warning">
+            <div class="stats-label">Pending</div>
+            <div class="stats-value">{{ pending_bookings }}</div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-lg-4 col-md-6">
+        <div class="stats-card danger">
+            <div class="stats-label">Cancelled</div>
+            <div class="stats-value">{{ cancelled_bookings }}</div>
+        </div>
+    </div>
+    <div class="col-xl-2 col-lg-4 col-md-6">
+        <div class="stats-card primary">
+            <div class="stats-label">Total Revenue</div>
+            <div class="stats-value" style="font-size: 1.5rem;">${{ total_revenue|floatformat:0 }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Filters -->
+<div class="filter-card">
+    <form method="get" action="{% url 'admins:bookings' %}">
+        <div class="row g-3 align-items-end">
+            <div class="col-lg-3">
+                <label class="form-label">Search</label>
+                <div class="search-box">
+                    <i class="isax isax-search-normal-1"></i>
+                    <input type="text" name="search" class="form-control" placeholder="Search booking ID, student, instructor..." value="{{ search_query }}">
+                </div>
+            </div>
+            <div class="col-lg-2">
+                <label class="form-label">Status</label>
+                <select name="status" class="form-select">
+                    <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Status</option>
+                    <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="confirmed" {% if status_filter == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                    <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+                    <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                </select>
+            </div>
+            <div class="col-lg-2">
+                <label class="form-label">Payment</label>
+                <select name="payment" class="form-select">
+                    <option value="all" {% if payment_filter == 'all' %}selected{% endif %}>All Payments</option>
+                    <option value="completed" {% if payment_filter == 'completed' %}selected{% endif %}>Completed</option>
+                    <option value="pending" {% if payment_filter == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="failed" {% if payment_filter == 'failed' %}selected{% endif %}>Failed</option>
+                    <option value="refunded" {% if payment_filter == 'refunded' %}selected{% endif %}>Refunded</option>
+                </select>
+            </div>
+            <div class="col-lg-2">
+                <label class="form-label">Date From</label>
+                <input type="date" name="date_from" class="form-control" value="{{ date_from }}">
+            </div>
+            <div class="col-lg-2">
+                <label class="form-label">Date To</label>
+                <input type="date" name="date_to" class="form-control" value="{{ date_to }}">
+            </div>
+            <div class="col-lg-1">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="isax isax-filter-search"></i>
+                </button>
+            </div>
+        </div>
+        <div class="row g-3 mt-2">
+            <div class="col-lg-2">
+                <label class="form-label">Sort By</label>
+                <select name="sort" class="form-select">
+                    <option value="-created_at" {% if sort_by == '-created_at' %}selected{% endif %}>Newest First</option>
+                    <option value="created_at" {% if sort_by == 'created_at' %}selected{% endif %}>Oldest First</option>
+                    <option value="-scheduled_date" {% if sort_by == '-scheduled_date' %}selected{% endif %}>Latest Date</option>
+                    <option value="scheduled_date" {% if sort_by == 'scheduled_date' %}selected{% endif %}>Earliest Date</option>
+                    <option value="-final_amount" {% if sort_by == '-final_amount' %}selected{% endif %}>Highest Amount</option>
+                </select>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Bookings Table -->
+{% if bookings %}
+<div class="bookings-table-card">
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Booking ID</th>
+                    <th>Student</th>
+                    <th>Instructor</th>
+                    <th>Session</th>
+                    <th>Date & Time</th>
+                    <th>Amount</th>
+                    <th>Payment</th>
+                    <th>Status</th>
+                    <th>Actions</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in bookings %}
+                <tr>
+                    <td>
+                        <a href="{% url 'admins:booking_detail' booking.id %}" class="booking-id-link">
+                            {{ booking.booking_id }}
+                        </a>
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <img src="{{ booking.student.get_avatar }}" alt="{{ booking.student.get_full_name }}" class="user-avatar me-2">
+                            <div>
+                                <div class="fw-medium">{{ booking.student.get_full_name }}</div>
+                                <small class="text-muted">{{ booking.student.email }}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="d-flex align-items-center">
+                            <img src="{{ booking.session.instructor.get_avatar }}" alt="{{ booking.session.instructor.get_full_name }}" class="user-avatar me-2">
+                            <div>
+                                <div class="fw-medium">{{ booking.session.instructor.get_full_name }}</div>
+                                <small class="text-muted">{{ booking.session.instructor.email }}</small>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="fw-medium">{{ booking.session.subject|truncatewords:3 }}</div>
+                        <small class="text-muted">{{ booking.session.duration }} min</small>
+                    </td>
+                    <td>
+                        <div>{{ booking.scheduled_date|date:"M d, Y" }}</div>
+                        <small class="text-muted">{{ booking.scheduled_time }}</small>
+                    </td>
+                    <td>
+                        <div class="fw-bold text-success">${{ booking.final_amount|floatformat:2 }}</div>
+                        {% if booking.discount_amount > 0 %}
+                        <small class="text-muted">-${{ booking.discount_amount|floatformat:2 }}</small>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if booking.payment_status == 'completed' %}
+                            <span class="status-badge bg-success text-white">Paid</span>
+                        {% elif booking.payment_status == 'pending' %}
+                            <span class="status-badge bg-warning text-dark">Pending</span>
+                        {% elif booking.payment_status == 'failed' %}
+                            <span class="status-badge bg-danger text-white">Failed</span>
+                        {% elif booking.payment_status == 'refunded' %}
+                            <span class="status-badge bg-secondary text-white">Refunded</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if booking.status == 'completed' %}
+                            <span class="status-badge bg-success text-white">Completed</span>
+                        {% elif booking.status == 'confirmed' %}
+                            <span class="status-badge bg-info text-white">Confirmed</span>
+                        {% elif booking.status == 'pending' %}
+                            <span class="status-badge bg-warning text-dark">Pending</span>
+                        {% elif booking.status == 'cancelled' %}
+                            <span class="status-badge bg-danger text-white">Cancelled</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <div class="dropdown action-dropdown">
+                            <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                                Actions
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end">
+                                <li>
+                                    <a class="dropdown-item" href="{% url 'admins:booking_detail' booking.id %}">
+                                        <i class="isax isax-eye me-2"></i>View Details
+                                    </a>
+                                </li>
+                                {% if booking.status == 'pending' %}
+                                <li>
+                                    <form method="post" action="{% url 'admins:booking_confirm' booking.id %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item text-success">
+                                            <i class="isax isax-tick-circle me-2"></i>Confirm
+                                        </button>
+                                    </form>
+                                </li>
+                                {% endif %}
+                                {% if booking.status == 'confirmed' %}
+                                <li>
+                                    <form method="post" action="{% url 'admins:booking_complete' booking.id %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item text-success">
+                                            <i class="isax isax-tick-square me-2"></i>Mark Complete
+                                        </button>
+                                    </form>
+                                </li>
+                                {% endif %}
+                                {% if booking.status != 'completed' and booking.status != 'cancelled' %}
+                                <li><hr class="dropdown-divider"></li>
+                                <li>
+                                    <form method="post" action="{% url 'admins:booking_cancel' booking.id %}" class="d-inline">
+                                        {% csrf_token %}
+                                        <button type="submit" class="dropdown-item text-danger" onclick="return confirm('Are you sure you want to cancel this booking?')">
+                                            <i class="isax isax-close-circle me-2"></i>Cancel
+                                        </button>
+                                    </form>
+                                </li>
+                                {% endif %}
+                            </ul>
+                        </div>
+                    </td>
+
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<!-- Pagination -->
+{% if bookings.has_other_pages %}
+<nav aria-label="Page navigation">
+    <ul class="pagination justify-content-center">
+        {% if bookings.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ bookings.previous_page_number }}&status={{ status_filter }}&payment={{ payment_filter }}&search={{ search_query }}&sort={{ sort_by }}&date_from={{ date_from }}&date_to={{ date_to }}">Previous</a>
+        </li>
+        {% endif %}
+
+        {% for num in bookings.paginator.page_range %}
+            {% if bookings.number == num %}
+            <li class="page-item active"><a class="page-link" href="#">{{ num }}</a></li>
+            {% elif num > bookings.number|add:'-3' and num < bookings.number|add:'3' %}
+            <li class="page-item"><a class="page-link" href="?page={{ num }}&status={{ status_filter }}&payment={{ payment_filter }}&search={{ search_query }}&sort={{ sort_by }}&date_from={{ date_from }}&date_to={{ date_to }}">{{ num }}</a></li>
+            {% endif %}
+        {% endfor %}
+
+        {% if bookings.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?page={{ bookings.next_page_number }}&status={{ status_filter }}&payment={{ payment_filter }}&search={{ search_query }}&sort={{ sort_by }}&date_from={{ date_from }}&date_to={{ date_to }}">Next</a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
+{% endif %}
+
+{% else %}
+<div class="bookings-table-card">
+    <div class="empty-state">
+        <i class="isax isax-calendar-remove d-block"></i>
+        <h5 class="text-muted">No bookings found</h5>
+        <p class="text-muted">Try adjusting your filters or search query.</p>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

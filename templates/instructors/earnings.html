@@ -1,0 +1,536 @@
+{% extends 'instructors/base.html' %}
+{% load static humanize %}
+
+{% block title %}Earnings | Levchary{% endblock %}
+
+{% block page_title %}Earnings{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item"><a href="{% url 'main:home' %}">Home</a></li>
+<li class="breadcrumb-item active" aria-current="page">Earnings</li>
+{% endblock %}
+
+{% block extra_css %}
+<link rel="stylesheet" href="{% static 'plugins/daterangepicker/daterangepicker.css' %}">
+<style>
+    .earnings-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 28px;
+        color: white;
+    }
+
+    .table-card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        overflow: hidden;
+    }
+
+    .table-card-header {
+        padding: 20px 24px;
+        border-bottom: 2px solid #f1f1f1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .table-card-header h5 {
+        font-size: 18px;
+        font-weight: 600;
+        color: #212529;
+        margin: 0;
+    }
+
+    .table {
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .table thead th {
+        background: #f8f9fa;
+        border-bottom: 2px solid #e9ecef;
+        font-weight: 600;
+        color: #495057;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 16px 24px;
+        white-space: nowrap;
+    }
+
+    .table tbody td {
+        padding: 16px 24px;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f1f1;
+    }
+
+    .table tbody tr:hover {
+        background: #f8f9fa;
+    }
+
+    .breakdown-inline {
+        font-size: 12px;
+        color: #6c757d;
+        margin-top: 4px;
+    }
+
+    .breakdown-inline div {
+        display: flex;
+        justify-content: space-between;
+        padding: 2px 0;
+    }
+
+    .breakdown-inline .label {
+        font-weight: 500;
+    }
+
+    .breakdown-inline .value {
+        font-weight: 600;
+        color: #212529;
+    }
+
+    .text-positive {
+        color: #28a745 !important;
+    }
+
+    .text-negative {
+        color: #dc3545 !important;
+    }
+
+    .instructor-share-note {
+        background: #e7f3ff;
+        border-left: 4px solid #2196F3;
+        padding: 0.75rem 1rem;
+        border-radius: 4px;
+        margin-bottom: 1.5rem;
+        font-size: 0.9rem;
+    }
+
+    .earnings-summary {
+        background: #f8f9fa;
+        padding: 12px 16px;
+        border-radius: 8px;
+        margin-bottom: 8px;
+    }
+
+    .earnings-summary strong {
+        color: #10b981;
+        font-size: 16px;
+    }
+
+    .breakdown-details {
+        background: #fff;
+        border: 1px solid #e5e7eb;
+        border-radius: 8px;
+        padding: 12px;
+        margin-top: 8px;
+        font-size: 13px;
+    }
+
+    .breakdown-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 4px 0;
+    }
+
+    .breakdown-row.highlight {
+        background: #f0fdf4;
+        padding: 8px;
+        border-radius: 6px;
+        margin-top: 8px;
+        border: 1px solid #86efac;
+    }
+
+    .section-divider {
+        border-top: 1px solid #e5e7eb;
+        margin: 8px 0;
+    }
+
+    .collapsible-row {
+        cursor: pointer;
+    }
+
+    .collapse-icon {
+        transition: transform 0.3s ease;
+    }
+
+    .collapse-icon.rotated {
+        transform: rotate(180deg);
+    }
+
+    @media (max-width: 768px) {
+        .table thead th,
+        .table tbody td {
+            padding: 12px;
+            font-size: 12px;
+        }
+
+        .breakdown-details {
+            font-size: 11px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<div class="page-title d-flex align-items-center justify-content-between mb-4">
+    <h5>Earnings</h5>
+</div>
+
+<div class="row mb-4">
+    <div class="col-xl-4 col-md-6">
+        <div class="card bg-light">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <span class="earnings-icon bg-success">
+                        <i class="isax isax-dollar-circle4"></i>
+                    </span>
+                    <div class="ms-3">
+                        <h6 class="mb-1">Revenue</h6>
+                        <h5 class="fw-bold text-success mb-1">${{ total_revenue|floatformat:0|intcomma }}</h5>
+                        <p>Total earnings</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4 col-md-6">
+        <div class="card bg-light">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <span class="earnings-icon bg-secondary">
+                        <i class="isax isax-star5"></i>
+                    </span>
+                    <div class="ms-3">
+                        <h6 class="mb-1">Course Ratings</h6>
+                        <h5 class="fw-bold text-secondary mb-1">{{ rating|floatformat:1 }}</h5>
+                        <p>Average rating</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-xl-4 col-md-6">
+        <div class="card bg-light">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <span class="earnings-icon bg-info">
+                        <i class="isax isax-profile-tick5"></i>
+                    </span>
+                    <div class="ms-3">
+                        <h6 class="mb-1">Students Enrolled</h6>
+                        <h5 class="fw-bold text-info mb-1">{{ total_students }}</h5>
+                        <p>Total students</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="card mb-4">
+    <div class="card-header d-flex flex-wrap gap-2 align-items-center justify-content-between">
+        <h5>Earnings by Month</h5>
+        <div class="icon-form mb-0">
+            <span class="form-icon"><i class="isax isax-calendar-1 fs-16"></i></span>
+            <input type="text" class="form-control yearpicker" id="yearPicker" placeholder="{{ selected_year }}" value="{{ selected_year }}">
+        </div>
+    </div>
+    <div class="card-body">
+        <div id="earnings_chart"></div>
+    </div>
+</div>
+
+<div class="table-card mb-0">
+    <div class="table-card-header">
+        <h5>All Earnings</h5>
+        <div class="icon-form mb-0">
+            <span class="form-icon"><i class="isax isax-calendar-1 fs-16"></i></span>
+            <input type="text" class="form-control bookingrange" id="dateRangePicker" placeholder="Select date range">
+        </div>
+    </div>
+    <div class="card-body">
+        {% if all_bookings %}
+        <div class="instructor-share-note">
+            <i class="isax isax-info-circle"></i>
+            <strong>Note:</strong> You receive {{ instructor_share_percentage }}% of the revenue after platform fees are deducted.
+        </div>
+        
+        <div class="table-responsive">
+            <table class="table table-hover">
+                <thead>
+                    <tr>
+                        <th>Booking</th>
+                        <th>Session</th>
+                        <th>Student</th>
+                        <th>Your Earnings</th>
+                        <th></th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in all_bookings %}
+                    <tr class="collapsible-row" data-target="breakdown{{ booking.id }}">
+                        <td>
+                            <a href="{% url 'instructors:booking_detail' booking.booking_id %}" class="text-primary fw-medium">
+                                {{ booking.booking_id }}
+                            </a>
+                            <div class="text-muted small">{{ booking.scheduled_date|date:"d M Y" }}</div>
+                        </td>
+                        <td>
+                            <div class="text-truncate" style="max-width: 250px;" title="{{ booking.session.subject }}">
+                                {{ booking.session.subject }}
+                            </div>
+                        </td>
+                        <td>
+                            {{ booking.student.get_full_name }}
+                            {% if booking.is_group_booking %}
+                                <span class="badge bg-success ms-1">{{ booking.num_students }} students</span>
+                            {% else %}
+                                <span class="badge bg-primary ms-1">1 student</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <strong class="text-success">${{ booking.get_instructor_earnings|floatformat:2 }}</strong>
+                            <div class="text-muted small">from ${{ booking.final_amount|floatformat:2 }} paid</div>
+                        </td>
+                        <td class="text-end">
+                            <i class="isax isax-arrow-down-1 collapse-icon"></i>
+                        </td>
+                    </tr>
+                    <tr id="breakdown{{ booking.id }}" class="collapse-content" style="display: none;">
+                        <td colspan="5">
+                            <div class="breakdown-details">
+                                {% with breakdown=booking.get_pricing_breakdown %}
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <h6 class="fw-bold mb-2">Pricing Calculation</h6>
+                                        <div class="breakdown-row">
+                                            <span>Base ({{ breakdown.num_students }} × ${{ breakdown.base_price_per_student|floatformat:2 }}):</span>
+                                            <span>${{ breakdown.base_total|floatformat:2 }}</span>
+                                        </div>
+                                        {% if breakdown.group_discount_amount > 0 %}
+                                        <div class="breakdown-row text-positive">
+                                            <span>Group Discount ({{ breakdown.group_discount_percentage|floatformat:0 }}%):</span>
+                                            <span>-${{ breakdown.group_discount_amount|floatformat:2 }}</span>
+                                        </div>
+                                        {% endif %}
+                                        {% if breakdown.coupon_discount > 0 %}
+                                        <div class="breakdown-row text-positive">
+                                            <span>Coupon Discount:</span>
+                                            <span>-${{ breakdown.coupon_discount|floatformat:2 }}</span>
+                                        </div>
+                                        {% endif %}
+                                        <div class="breakdown-row">
+                                            <span>Platform Fee:</span>
+                                            <span>+${{ breakdown.platform_fee|floatformat:2 }}</span>
+                                        </div>
+                                        {% if breakdown.tax_amount > 0 %}
+                                        <div class="breakdown-row">
+                                            <span>Tax:</span>
+                                            <span>+${{ breakdown.tax_amount|floatformat:2 }}</span>
+                                        </div>
+                                        {% endif %}
+                                        <div class="section-divider"></div>
+                                        <div class="breakdown-row">
+                                            <span class="fw-bold">Student Paid:</span>
+                                            <span class="fw-bold">${{ booking.final_amount|floatformat:2 }}</span>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <h6 class="fw-bold mb-2">Revenue Distribution</h6>
+                                        <div class="breakdown-row">
+                                            <span>Student Payment:</span>
+                                            <span>${{ booking.final_amount|floatformat:2 }}</span>
+                                        </div>
+                                        <div class="breakdown-row">
+                                            <span>Platform Fee Deducted:</span>
+                                            <span>-${{ booking.get_platform_fees|floatformat:2 }}</span>
+                                        </div>
+                                        <div class="breakdown-row">
+                                            <span>Subtotal:</span>
+                                            <span>${{ booking.get_subtotal_after_platform_fee|floatformat:2 }}</span>
+                                        </div>
+                                        <div class="breakdown-row">
+                                            <span>Platform Share ({{ booking.get_platform_share_percentage|floatformat:0 }}%):</span>
+                                            <span>${{ booking.get_platform_revenue|floatformat:2 }}</span>
+                                        </div>
+                                        <div class="section-divider"></div>
+                                        <div class="breakdown-row highlight">
+                                            <span class="fw-bold text-success">Your Earnings ({{ booking.get_instructor_share_percentage|floatformat:0 }}%):</span>
+                                            <span class="fw-bold text-success fs-5">${{ booking.get_instructor_earnings|floatformat:2 }}</span>
+                                        </div>
+                                    </div>
+                                </div>
+                                {% endwith %}
+                            </div>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+
+        {% else %}
+        <div class="text-center py-5">
+            <i class="isax isax-wallet-add fs-1 text-muted mb-3 d-block"></i>
+            <h6 class="fw-bold">No Earnings Yet</h6>
+            <p class="text-muted">Complete sessions to start earning.</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="{% static 'plugins/daterangepicker/daterangepicker.js' %}"></script>
+<script src="{% static 'plugins/apexchart/apexcharts.min.js' %}"></script>
+
+<script>
+$(document).ready(function() {
+    $('.collapsible-row').on('click', function() {
+        var target = $(this).data('target');
+        var collapseContent = $('#' + target);
+        var icon = $(this).find('.collapse-icon');
+        
+        collapseContent.slideToggle(300);
+        icon.toggleClass('rotated');
+    });
+
+    var monthlyData = {{ monthly_data|safe }};
+    
+    if (monthlyData && monthlyData.length > 0) {
+        var options = {
+            series: [{
+                name: 'Earnings',
+                data: monthlyData.map(item => item.earnings)
+            }],
+            chart: {
+                type: 'bar',
+                height: 350,
+                toolbar: {
+                    show: false
+                }
+            },
+            plotOptions: {
+                bar: {
+                    borderRadius: 4,
+                    dataLabels: {
+                        position: 'top',
+                    },
+                }
+            },
+            dataLabels: {
+                enabled: true,
+                formatter: function (val) {
+                    return "$" + val.toFixed(2);
+                },
+                offsetY: -20,
+                style: {
+                    fontSize: '12px',
+                    colors: ["#304758"]
+                }
+            },
+            xaxis: {
+                categories: monthlyData.map(item => item.month),
+                position: 'bottom',
+                axisBorder: {
+                    show: false
+                },
+                axisTicks: {
+                    show: false
+                },
+            },
+            yaxis: {
+                axisBorder: {
+                    show: false
+                },
+                axisTicks: {
+                    show: false,
+                },
+                labels: {
+                    show: true,
+                    formatter: function (val) {
+                        return "$" + val.toFixed(0);
+                    }
+                }
+            },
+            colors: ['#4CAF50'],
+            title: {
+                text: 'Monthly Earnings',
+                floating: true,
+                offsetY: 0,
+                align: 'center',
+                style: {
+                    color: '#444'
+                }
+            }
+        };
+
+        var chart = new ApexCharts(document.querySelector("#earnings_chart"), options);
+        chart.render();
+    } else {
+        $('#earnings_chart').html('<div class="text-center py-5"><p class="text-muted">No earnings data available yet.</p></div>');
+    }
+    
+    $('#dateRangePicker').daterangepicker({
+        opens: 'left',
+        autoUpdateInput: false,
+        locale: {
+            format: 'DD MMM YYYY',
+            cancelLabel: 'Clear'
+        }
+    });
+
+    $('#dateRangePicker').on('apply.daterangepicker', function(ev, picker) {
+        $(this).val(picker.startDate.format('DD MMM YYYY') + ' - ' + picker.endDate.format('DD MMM YYYY'));
+        
+        var startDate = picker.startDate.format('YYYY-MM-DD');
+        var endDate = picker.endDate.format('YYYY-MM-DD');
+        
+        $('tbody tr').each(function() {
+            if ($(this).hasClass('collapsible-row')) {
+                var dateText = $(this).find('td:first .text-muted').text().trim();
+                var dateParts = dateText.split(' ');
+                var months = {
+                    'Jan': '01', 'Feb': '02', 'Mar': '03', 'Apr': '04', 'May': '05', 'Jun': '06',
+                    'Jul': '07', 'Aug': '08', 'Sep': '09', 'Oct': '10', 'Nov': '11', 'Dec': '12'
+                };
+                
+                if (dateParts.length === 3) {
+                    var rowDate = dateParts[2] + '-' + months[dateParts[1]] + '-' + dateParts[0].padStart(2, '0');
+                    
+                    if (rowDate >= startDate && rowDate <= endDate) {
+                        $(this).show();
+                        $(this).next('.collapse-content').show();
+                    } else {
+                        $(this).hide();
+                        $(this).next('.collapse-content').hide();
+                    }
+                }
+            }
+        });
+    });
+
+    $('#dateRangePicker').on('cancel.daterangepicker', function(ev, picker) {
+        $(this).val('');
+        $('tbody tr').show();
+    });
+
+    $('#yearPicker').on('change', function() {
+        var year = $(this).val();
+        if (year) {
+            window.location.href = '?year=' + year;
+        }
+    });
+});
+</script>
+{% endblock %}

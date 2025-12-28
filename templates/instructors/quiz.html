@@ -1,0 +1,224 @@
+{% extends 'instructors/base.html' %}
+{% load static %}
+
+{% block title %}Quiz | Levchary{% endblock %}
+
+{% block page_title %}Quiz{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item"><a href="{% url 'main:home' %}">Home</a></li>
+<li class="breadcrumb-item active" aria-current="page">Quiz</li>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<div class="page-title d-flex align-items-center justify-content-between mb-3">
+    <h5 class="fw-bold">Quiz</h5>
+    <div>
+        <a href="#" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#add_quiz">Add Quiz</a>
+    </div>
+</div>
+
+{% if quizzes %}
+    {% for quiz in quizzes %}
+    <div class="border rounded-2 p-3 mb-3">
+        <div class="row align-items-center gy-3">
+            <div class="col-md-8">
+                <div>
+                    <h6 class="mb-2">
+                        <a href="{% url 'instructors:quiz_questions' quiz.id %}">{{ quiz.title }}</a>
+                    </h6>
+                    <div class="question-info d-flex align-items-center">
+                        <p class="d-flex align-items-center fs-14 me-2 pe-2 border-end mb-0">
+                            <i class="isax isax-message-question5 text-primary-soft me-2"></i>
+                            {{ quiz.questions_count }} Question{{ quiz.questions_count|pluralize }}
+                        </p>
+                        <p class="d-flex align-items-center fs-14 mb-0">
+                            <i class="isax isax-clock5 text-secondary-soft me-2"></i>
+                            {{ quiz.duration_minutes }} Minutes
+                        </p>
+                    </div>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="d-flex align-items-center justify-content-end mt-2 mt-md-0">
+                    <a href="{% url 'instructors:quiz_results_detail' quiz.id %}" class="text-info text-decoration-underline fs-12 fw-medium me-3">View Results</a>
+                    <a href="#" class="d-inline-flex fs-14 me-1 action-icon" data-bs-toggle="modal" data-bs-target="#edit_quiz_{{ quiz.id }}">
+                        <i class="isax isax-edit-2"></i>
+                    </a>
+                    <a href="#" class="d-inline-flex fs-14 action-icon" data-bs-toggle="modal" data-bs-target="#delete_modal_{{ quiz.id }}">
+                        <i class="isax isax-trash"></i>
+                    </a>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit Quiz Modal -->
+    <div class="modal fade" id="edit_quiz_{{ quiz.id }}">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="fw-bold">Edit Quiz</h5>
+                    <button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close">
+                        <i class="isax isax-close-circle5"></i>
+                    </button>
+                </div>
+                <form action="{% url 'instructors:edit_quiz' quiz.id %}" method="post">
+                    {% csrf_token %}
+                    <div class="modal-body pb-0">
+                        <div class="mb-3">
+                            <label class="form-label">Session</label>
+                            <select name="session" class="form-select">
+                                <option value="">All Sessions</option>
+                                {% for session in sessions %}
+                                <option value="{{ session.id }}" {% if quiz.session.id == session.id %}selected{% endif %}>
+                                    {{ session.subject }}
+                                </option>
+                                {% endfor %}
+                            </select>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Quiz Title <span class="text-danger">*</span></label>
+                            <input type="text" name="title" class="form-control" value="{{ quiz.title }}" required>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Total Marks <span class="text-danger">*</span></label>
+                                    <input type="number" name="total_marks" class="form-control" value="{{ quiz.total_marks }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Pass Marks <span class="text-danger">*</span></label>
+                                    <input type="number" name="pass_marks" class="form-control" value="{{ quiz.pass_marks }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Duration (Minutes) <span class="text-danger">*</span></label>
+                                    <input type="number" name="duration_minutes" class="form-control" value="{{ quiz.duration_minutes }}" required>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">Status <span class="text-danger">*</span></label>
+                                    <select name="status" class="form-select" required>
+                                        <option value="draft" {% if quiz.status == 'draft' %}selected{% endif %}>Draft</option>
+                                        <option value="published" {% if quiz.status == 'published' %}selected{% endif %}>Published</option>
+                                    </select>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                    <div class="modal-footer">
+                        <button class="btn bg-gray-100 rounded-pill me-2" type="button" data-bs-dismiss="modal">Cancel</button>
+                        <button class="btn btn-secondary rounded-pill" type="submit">Save Changes</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <!-- Delete Modal -->
+    <div class="modal fade" id="delete_modal_{{ quiz.id }}">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body text-center custom-modal-body">
+                    <span class="avatar avatar-lg bg-danger-transparent rounded-circle mb-2">
+                        <i class="isax isax-trash fs-24 text-danger"></i>
+                    </span>
+                    <div>
+                        <h4 class="mb-2">Delete Quiz</h4>
+                        <p class="mb-3">Are you sure you want to delete "{{ quiz.title }}"?</p>
+                        <form action="{% url 'instructors:delete_quiz' quiz.id %}" method="post" class="d-inline">
+                            {% csrf_token %}
+                            <div class="d-flex align-items-center justify-content-center">
+                                <a href="javascript:void(0);" class="btn bg-gray-100 rounded-pill me-2" data-bs-dismiss="modal">Cancel</a>
+                                <button type="submit" class="btn btn-secondary rounded-pill">Yes, Delete</button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <i class="isax isax-award fs-1 text-muted mb-3 d-block"></i>
+            <h6 class="fw-bold">No Quizzes Found</h6>
+            <p class="text-muted">Create your first quiz to test your students' knowledge.</p>
+            <a href="#" class="btn btn-secondary" data-bs-toggle="modal" data-bs-target="#add_quiz">Add Quiz</a>
+        </div>
+    </div>
+{% endif %}
+
+<!-- Add Quiz Modal -->
+<div class="modal fade" id="add_quiz">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="fw-bold">Add New Quiz</h5>
+                <button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="isax isax-close-circle5"></i>
+                </button>
+            </div>
+            <form action="{% url 'instructors:add_quiz' %}" method="post">
+                {% csrf_token %}
+                <div class="modal-body pb-0">
+                    <div class="mb-3">
+                        <label class="form-label">Session</label>
+                        <select name="session" class="form-select">
+                            <option value="">All Sessions</option>
+                            {% for session in sessions %}
+                            <option value="{{ session.id }}">{{ session.subject }}</option>
+                            {% endfor %}
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Quiz Title <span class="text-danger">*</span></label>
+                        <input type="text" name="title" class="form-control" required>
+                    </div>
+                    <div class="row">
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Total Marks <span class="text-danger">*</span></label>
+                                <input type="number" name="total_marks" class="form-control" value="100" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Pass Marks <span class="text-danger">*</span></label>
+                                <input type="number" name="pass_marks" class="form-control" value="50" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Duration (Minutes) <span class="text-danger">*</span></label>
+                                <input type="number" name="duration_minutes" class="form-control" value="30" required>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div class="mb-3">
+                                <label class="form-label">Status <span class="text-danger">*</span></label>
+                                <select name="status" class="form-select" required>
+                                    <option value="draft">Draft</option>
+                                    <option value="published">Published</option>
+                                </select>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn bg-gray-100 rounded-pill me-2" type="button" data-bs-dismiss="modal">Cancel</button>
+                    <button class="btn btn-secondary rounded-pill" type="submit">Add Quiz</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

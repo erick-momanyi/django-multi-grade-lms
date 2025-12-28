@@ -1,0 +1,141 @@
+{% extends 'students/base.html' %}
+{% load static %}
+
+{% block title %}Favorite Tutors | Levchary{% endblock %}
+
+{% block page_title %}Favorite Tutors{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item"><a href="{% url 'students:dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">Favorite Tutors</li>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<div class="page-title d-flex align-items-center justify-content-between">
+    <h5 class="fw-bold">Favorite Tutors</h5>
+</div>
+
+<div class="row justify-content-end">
+    <div class="col-md-4">
+        <div class="input-icon mb-3">
+            <span class="input-icon-addon">
+                <i class="isax isax-search-normal-14"></i>
+            </span>
+            <input type="text" class="form-control form-control-md" placeholder="Search tutors..." id="searchTutors">
+        </div>
+    </div>
+</div>
+
+<div class="row">
+    {% for tutor in favorite_tutors %}
+    <div class="col-xl-4 col-md-6">
+        <div class="card">
+            <div class="card-body">
+                <div class="mb-3">
+                    <a href="#"><img src="{{ tutor.get_avatar }}" class="rounded-3 w-100" alt="{{ tutor.get_full_name }}"></a>
+                </div>
+                <div class="d-flex align-items-center justify-content-between border-bottom mb-3 pb-3">
+                    <div>
+                        <h5 class="mb-2 fw-bold"><a href="#">{{ tutor.get_full_name }}</a></h5>
+                        <span class="text-info d-inline-flex align-items-center">
+                            <i class="isax isax-location me-1"></i>
+                            <a href="#" class="text-info text-decoration-underline stu-loc">{{ tutor.location|default:"Not specified" }}</a>
+                        </span>
+                    </div>
+                    <a href="{% url 'students:messages' %}" class="avatar avatar-md avatar-rounded border">
+                        <i class="isax isax-messages text-gray-9 fs-14"></i>
+                    </a>
+                </div>
+                <div class="mb-3">
+                    <p class="text-muted mb-2"><strong>Subjects:</strong></p>
+                    <div class="d-flex flex-wrap gap-2">
+                        {% for subject in tutor.subjects.all|slice:":3" %}
+                        <span class="badge bg-light text-dark">{{ subject.name }}</span>
+                        {% empty %}
+                        <span class="text-muted">No subjects listed</span>
+                        {% endfor %}
+                    </div>
+                </div>
+                <div class="d-flex align-items-center justify-content-between fs-14 mb-3">
+                    <span class="d-inline-flex align-items-center">
+                        <i class="fa-solid fa-star text-warning me-1"></i>
+                        {{ tutor.rating|default:"N/A" }} ({{ tutor.reviews_count|default:0 }} reviews)
+                    </span>
+                    <span class="d-inline-flex align-items-center">
+                        <i class="isax isax-teacher5 text-secondary me-1"></i>
+                        {{ tutor.total_sessions|default:0 }} Sessions
+                    </span>
+                </div>
+                <div class="d-flex gap-2">
+                    <a href="#" class="btn btn-primary btn-sm flex-fill">Book Session</a>
+                    <button type="button" class="btn btn-outline-danger btn-sm" onclick="removeFavorite({{ tutor.id }})">
+                        <i class="isax isax-heart-slash"></i>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12">
+        <div class="alert alert-info">
+            You haven't added any favorite tutors yet. <a href="#">Browse tutors</a> to add some!
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+{% if favorite_tutors.has_other_pages %}
+<div class="row align-items-center mt-4">
+    <div class="col-md-2">
+        <p class="pagination-text">Page {{ favorite_tutors.number }} of {{ favorite_tutors.paginator.num_pages }}</p>
+    </div>
+    <div class="col-md-10">
+        <ul class="pagination lms-page justify-content-center justify-content-md-end mt-2 mt-md-0">
+            {% if favorite_tutors.has_previous %}
+            <li class="page-item prev">
+                <a class="page-link" href="?page={{ favorite_tutors.previous_page_number }}"><i class="fas fa-angle-left"></i></a>
+            </li>
+            {% else %}
+            <li class="page-item prev disabled">
+                <a class="page-link" href="javascript:void(0)" tabindex="-1"><i class="fas fa-angle-left"></i></a>
+            </li>
+            {% endif %}
+
+            {% for num in favorite_tutors.paginator.page_range %}
+                {% if favorite_tutors.number == num %}
+                <li class="page-item active">
+                    <a class="page-link" href="javascript:void(0)">{{ num }}</a>
+                </li>
+                {% elif num > favorite_tutors.number|add:'-3' and num < favorite_tutors.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                </li>
+                {% endif %}
+            {% endfor %}
+
+            {% if favorite_tutors.has_next %}
+            <li class="page-item next">
+                <a class="page-link" href="?page={{ favorite_tutors.next_page_number }}"><i class="fas fa-angle-right"></i></a>
+            </li>
+            {% else %}
+            <li class="page-item next disabled">
+                <a class="page-link" href="javascript:void(0)"><i class="fas fa-angle-right"></i></a>
+            </li>
+            {% endif %}
+        </ul>
+    </div>
+</div>
+{% endif %}
+
+<script>
+function removeFavorite(tutorId) {
+    if (confirm('Are you sure you want to remove this tutor from your favorites?')) {
+        // AJAX call to remove favorite
+        console.log('Removing tutor:', tutorId);
+        // Implement actual removal logic here
+    }
+}
+</script>
+
+{% endblock %}

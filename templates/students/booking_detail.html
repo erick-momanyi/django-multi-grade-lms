@@ -1,0 +1,1005 @@
+{% extends 'students/base.html' %}
+{% load static %}
+
+{% block title %}Booking Details | Levchary{% endblock %}
+
+{% block page_title %}Booking Details{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item"><a href="{% url 'students:dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'students:sessions' %}">My Sessions</a></li>
+<li class="breadcrumb-item active" aria-current="page">{{ booking.booking_id }}</li>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #2563eb;
+        --primary-light: #dbeafe;
+        --success: #10b981;
+        --success-light: #d1fae5;
+        --warning: #f59e0b;
+        --warning-light: #fef3c7;
+        --gray-50: #f9fafb;
+        --gray-100: #f3f4f6;
+        --gray-200: #e5e7eb;
+        --gray-300: #d1d5db;
+        --gray-600: #4b5563;
+        --gray-700: #374151;
+        --gray-900: #111827;
+    }
+    
+    .booking-container {
+        max-width: 900px;
+        margin: 0 auto;
+    }
+    
+    .booking-details-card {
+        background: white;
+        border-radius: 12px;
+        padding: 30px;
+        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+        margin-bottom: 20px;
+    }
+    
+    .card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-bottom: 20px;
+        margin-bottom: 25px;
+        border-bottom: 2px solid var(--gray-100);
+    }
+    
+    .card-title {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--gray-900);
+    }
+    
+    .booking-id-badge {
+        background: var(--primary-light);
+        color: var(--primary);
+        padding: 8px 16px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        font-family: 'Courier New', monospace;
+    }
+    
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .status-badge.confirmed {
+        background: var(--primary-light);
+        color: var(--primary);
+    }
+    
+    .status-badge.completed {
+        background: var(--success-light);
+        color: var(--success);
+    }
+    
+    .status-badge.cancelled {
+        background: #fee2e2;
+        color: #dc2626;
+    }
+    
+    .status-badge.pending {
+        background: var(--warning-light);
+        color: var(--warning);
+    }
+    
+    .session-info-section {
+        display: flex;
+        gap: 20px;
+        margin-bottom: 30px;
+        padding-bottom: 30px;
+        border-bottom: 1px solid var(--gray-200);
+    }
+    
+    .instructor-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 12px;
+        object-fit: cover;
+        border: 3px solid var(--gray-100);
+    }
+    
+    .session-details {
+        flex: 1;
+    }
+    
+    .session-subject {
+        font-size: 20px;
+        font-weight: 600;
+        color: var(--gray-900);
+        margin-bottom: 8px;
+    }
+    
+    .instructor-name {
+        font-size: 16px;
+        color: var(--gray-600);
+        margin-bottom: 12px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .instructor-name i {
+        color: var(--primary);
+    }
+    
+    .session-meta {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 15px;
+        font-size: 14px;
+        color: var(--gray-600);
+    }
+    
+    .session-meta span {
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .session-meta i {
+        color: var(--primary);
+    }
+    
+    .meeting-link-section {
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        border-radius: 12px;
+        padding: 25px;
+        margin-bottom: 30px;
+        color: white;
+    }
+    
+    .meeting-link-section.no-link {
+        background: linear-gradient(135deg, #fbbf24 0%, #f59e0b 100%);
+    }
+    
+    .meeting-title {
+        font-size: 18px;
+        font-weight: 600;
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+    
+    .meeting-title i {
+        font-size: 24px;
+    }
+    
+    .meeting-link-box {
+        background: rgba(255, 255, 255, 0.2);
+        backdrop-filter: blur(10px);
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 15px;
+    }
+    
+    .meeting-link {
+        color: white;
+        font-weight: 600;
+        text-decoration: none;
+        word-break: break-all;
+        display: block;
+        margin-bottom: 10px;
+    }
+    
+    .meeting-link:hover {
+        text-decoration: underline;
+    }
+    
+    .meeting-password {
+        background: rgba(255, 255, 255, 0.3);
+        padding: 10px 15px;
+        border-radius: 6px;
+        font-family: 'Courier New', monospace;
+        font-weight: 600;
+        letter-spacing: 1px;
+    }
+    
+    .meeting-password-label {
+        font-size: 13px;
+        opacity: 0.9;
+        margin-bottom: 5px;
+    }
+    
+    .join-meeting-btn {
+        background: white;
+        color: #667eea;
+        padding: 12px 24px;
+        border-radius: 8px;
+        text-decoration: none;
+        font-weight: 600;
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        transition: all 0.2s ease;
+    }
+    
+    .join-meeting-btn:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+    }
+    
+    .no-link-message {
+        font-size: 14px;
+        opacity: 0.95;
+        line-height: 1.6;
+    }
+    
+    .info-grid {
+        display: grid;
+        grid-template-columns: repeat(2, 1fr);
+        gap: 20px;
+        margin-bottom: 30px;
+    }
+    
+    .info-item {
+        background: var(--gray-50);
+        padding: 16px;
+        border-radius: 8px;
+        border-left: 3px solid var(--primary);
+    }
+    
+    .info-label {
+        font-size: 13px;
+        color: var(--gray-600);
+        margin-bottom: 6px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .info-label i {
+        font-size: 12px;
+    }
+    
+    .info-value {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--gray-900);
+    }
+    
+    .pricing-section {
+        background: var(--gray-50);
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+    }
+    
+    .pricing-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--gray-900);
+        margin-bottom: 15px;
+    }
+    
+    .pricing-row {
+        display: flex;
+        justify-content: space-between;
+        padding: 10px 0;
+        font-size: 14px;
+        color: var(--gray-600);
+    }
+    
+    .pricing-row.subtotal {
+        padding-top: 8px;
+        font-weight: 500;
+    }
+    
+    .pricing-row.total {
+        border-top: 2px solid var(--gray-300);
+        padding-top: 15px;
+        margin-top: 10px;
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--gray-900);
+    }
+    
+    .pricing-row.total .amount {
+        color: var(--success);
+        font-size: 24px;
+    }
+    
+    .pricing-row.discount .amount {
+        color: var(--success);
+    }
+    
+    .pricing-row .amount {
+        font-weight: 600;
+        color: var(--gray-900);
+    }
+    
+    .students-list {
+        background: var(--gray-50);
+        padding: 20px;
+        border-radius: 8px;
+        margin-bottom: 30px;
+    }
+    
+    .students-title {
+        font-size: 16px;
+        font-weight: 600;
+        color: var(--gray-900);
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .student-item {
+        background: white;
+        padding: 12px 16px;
+        border-radius: 6px;
+        margin-bottom: 10px;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        font-size: 14px;
+    }
+    
+    .student-item:last-child {
+        margin-bottom: 0;
+    }
+    
+    .student-number {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        background: var(--primary-light);
+        color: var(--primary);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-weight: 600;
+        font-size: 13px;
+    }
+    
+    .student-info {
+        flex: 1;
+    }
+    
+    .student-name {
+        font-weight: 600;
+        color: var(--gray-900);
+        margin-bottom: 2px;
+    }
+    
+    .student-contact {
+        font-size: 12px;
+        color: var(--gray-600);
+    }
+    
+    .notes-section {
+        background: var(--warning-light);
+        border-left: 3px solid var(--warning);
+        padding: 16px;
+        border-radius: 6px;
+        margin-bottom: 30px;
+    }
+    
+    .notes-title {
+        font-size: 14px;
+        font-weight: 600;
+        color: #92400e;
+        margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .notes-content {
+        font-size: 14px;
+        color: #78350f;
+        line-height: 1.6;
+    }
+    
+    .review-section {
+        background: var(--gray-50);
+        padding: 25px;
+        border-radius: 12px;
+        margin-bottom: 30px;
+    }
+    
+    .review-header {
+        display: flex;
+        align-items: center;
+        justify-content: between;
+        margin-bottom: 20px;
+    }
+    
+    .review-header h3 {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--gray-900);
+        margin: 0;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .review-header i {
+        color: #fbbf24;
+    }
+    
+    .existing-review {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid var(--gray-200);
+    }
+    
+    .review-rating {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+    }
+    
+    .review-stars {
+        display: flex;
+        gap: 4px;
+    }
+    
+    .review-stars i {
+        color: #fbbf24;
+        font-size: 18px;
+    }
+    
+    .review-date {
+        font-size: 13px;
+        color: var(--gray-600);
+    }
+    
+    .review-comment {
+        font-size: 14px;
+        color: var(--gray-700);
+        line-height: 1.6;
+        margin-bottom: 15px;
+    }
+    
+    .review-actions {
+        display: flex;
+        gap: 10px;
+    }
+    
+    .review-form {
+        background: white;
+        padding: 20px;
+        border-radius: 8px;
+        border: 1px solid var(--gray-200);
+    }
+    
+    .rating-input {
+        margin-bottom: 20px;
+    }
+    
+    .rating-input label {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--gray-900);
+        margin-bottom: 10px;
+        display: block;
+    }
+    
+    .rating-selction {
+        direction: rtl;
+        display: inline-flex;
+        gap: 4px;
+    }
+    
+    .rating-selction input[type="radio"] {
+        display: none;
+    }
+    
+    .rating-selction label {
+        cursor: pointer;
+        font-size: 32px;
+        color: var(--gray-300);
+        transition: all 0.2s ease;
+    }
+    
+    .rating-selction input[type="radio"]:checked ~ label,
+    .rating-selction label:hover,
+    .rating-selction label:hover ~ label {
+        color: #fbbf24;
+    }
+    
+    .comment-input {
+        margin-bottom: 20px;
+    }
+    
+    .comment-input label {
+        font-size: 14px;
+        font-weight: 600;
+        color: var(--gray-900);
+        margin-bottom: 8px;
+        display: block;
+    }
+    
+    .comment-input textarea {
+        width: 100%;
+        padding: 12px;
+        border: 1px solid var(--gray-300);
+        border-radius: 8px;
+        font-size: 14px;
+        line-height: 1.6;
+        resize: vertical;
+        min-height: 100px;
+    }
+    
+    .comment-input textarea:focus {
+        outline: none;
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px var(--primary-light);
+    }
+    
+    .review-prompt {
+        text-align: center;
+        padding: 30px;
+        color: var(--gray-600);
+    }
+    
+    .review-prompt i {
+        font-size: 48px;
+        color: var(--gray-400);
+        margin-bottom: 15px;
+    }
+    
+    .review-prompt p {
+        font-size: 14px;
+        margin-bottom: 0;
+    }
+    
+    .action-buttons {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 15px;
+        margin-bottom: 30px;
+    }
+    
+    .action-btn {
+        padding: 14px 20px;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+        text-align: center;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        border: none;
+        cursor: pointer;
+    }
+    
+    .action-btn.primary {
+        background: var(--primary);
+        color: white;
+    }
+    
+    .action-btn.primary:hover {
+        background: #1d4ed8;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(37, 99, 235, 0.3);
+    }
+    
+    .action-btn.secondary {
+        background: white;
+        color: var(--gray-900);
+        border: 1px solid var(--gray-300);
+    }
+    
+    .action-btn.secondary:hover {
+        background: var(--gray-50);
+        border-color: var(--gray-900);
+    }
+    
+    .action-btn.success {
+        background: var(--success);
+        color: white;
+    }
+    
+    .action-btn.success:hover {
+        background: #059669;
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(16, 185, 129, 0.3);
+    }
+    
+    .action-btn.warning {
+        background: var(--warning);
+        color: white;
+    }
+    
+    .action-btn.warning:hover {
+        background: #d97706;
+    }
+    
+    .action-btn.danger {
+        background: #dc2626;
+        color: white;
+    }
+    
+    .action-btn.danger:hover {
+        background: #b91c1c;
+    }
+    
+    .next-steps-card {
+        background: var(--primary-light);
+        border: 1px solid var(--primary);
+        border-radius: 12px;
+        padding: 25px;
+    }
+    
+    .next-steps-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--gray-900);
+        margin-bottom: 15px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+    
+    .next-steps-title i {
+        color: var(--primary);
+    }
+    
+    .steps-list {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .steps-list li {
+        padding: 12px 0;
+        padding-left: 30px;
+        position: relative;
+        font-size: 14px;
+        color: var(--gray-700);
+        line-height: 1.6;
+    }
+    
+    .steps-list li:before {
+        content: '✓';
+        position: absolute;
+        left: 0;
+        width: 20px;
+        height: 20px;
+        background: var(--success);
+        color: white;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 12px;
+        font-weight: 700;
+    }
+    
+    .contact-support {
+        text-align: center;
+        padding: 20px;
+        background: var(--gray-50);
+        border-radius: 8px;
+        margin-top: 30px;
+        font-size: 14px;
+        color: var(--gray-600);
+    }
+    
+    .contact-support a {
+        color: var(--primary);
+        font-weight: 600;
+        text-decoration: none;
+    }
+    
+    .contact-support a:hover {
+        text-decoration: underline;
+    }
+    
+    @media (max-width: 768px) {
+        .info-grid {
+            grid-template-columns: 1fr;
+        }
+        
+        .action-buttons {
+            grid-template-columns: 1fr;
+        }
+        
+        .session-info-section {
+            flex-direction: column;
+        }
+        
+        .card-header {
+            flex-direction: column;
+            gap: 15px;
+            align-items: flex-start;
+        }
+        
+        .booking-details-card {
+            padding: 20px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<div class="booking-container">
+    <div class="booking-details-card">
+        <div class="card-header">
+            <div>
+                <h2 class="card-title">Booking Details</h2>
+                <div class="mt-2">
+                    <span class="status-badge {{ booking.status }}">
+                        {{ booking.get_status_display }}
+                    </span>
+                </div>
+            </div>
+            <div class="booking-id-badge">
+                <i class="fas fa-hashtag"></i> {{ booking.booking_id }}
+            </div>
+        </div>
+        
+        <div class="session-info-section">
+            <img src="{{ booking.session.instructor.get_avatar }}" alt="{{ booking.session.instructor.get_full_name }}" class="instructor-avatar">
+            <div class="session-details">
+                <div class="session-subject">{{ booking.session.subject }}</div>
+                <div class="instructor-name">
+                    <i class="fas fa-chalkboard-teacher"></i>
+                    with {{ booking.session.instructor.get_full_name }}
+                </div>
+                <div class="session-meta">
+                    <span><i class="fas fa-clock"></i> {{ booking.session.duration }} minutes</span>
+                    <span><i class="fas fa-users"></i> {{ pricing.num_students }} student{{ pricing.num_students|pluralize }}</span>
+                    <span><i class="fas fa-calendar-check"></i> Booked on {{ booking.created_at|date:"M d, Y" }}</span>
+                </div>
+            </div>
+        </div>
+        
+        {% if booking.status in 'confirmed,pending' %}
+            {% if booking.meeting_link %}
+            <div class="meeting-link-section">
+                <div class="meeting-title">
+                    <i class="fas fa-video"></i>
+                    Join Your Session
+                </div>
+                <div class="meeting-link-box">
+                    <a href="{{ booking.meeting_link }}" target="_blank" class="meeting-link">
+                        <i class="fas fa-external-link-alt"></i> {{ booking.meeting_link }}
+                    </a>
+                    {% if booking.meeting_password %}
+                    <div class="meeting-password-label">Meeting Password:</div>
+                    <div class="meeting-password">{{ booking.meeting_password }}</div>
+                    {% endif %}
+                </div>
+                <a href="{{ booking.meeting_link }}" target="_blank" class="join-meeting-btn">
+                    <i class="fas fa-video"></i> Join Meeting Now
+                </a>
+            </div>
+            {% else %}
+            <div class="meeting-link-section no-link">
+                <div class="meeting-title">
+                    <i class="fas fa-info-circle"></i>
+                    Meeting Link Coming Soon
+                </div>
+                <div class="no-link-message">
+                    Your instructor will share the meeting link 24 hours before the session starts. You'll receive an email notification when it's available.
+                </div>
+            </div>
+            {% endif %}
+        {% endif %}
+        
+        <div class="info-grid">
+            <div class="info-item">
+                <div class="info-label">
+                    <i class="fas fa-calendar-alt"></i> Date
+                </div>
+                <div class="info-value">{{ booking.scheduled_date|date:"l, F j, Y" }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">
+                    <i class="fas fa-clock"></i> Time
+                </div>
+                <div class="info-value">{{ booking.scheduled_time|time:"g:i A" }} - {{ booking.end_time|time:"g:i A" }}</div>
+            </div>
+        </div>
+        
+        {% if pricing.is_group %}
+        <div class="students-list">
+            <div class="students-title">
+                <i class="fas fa-users"></i>
+                Students ({{ pricing.num_students }})
+            </div>
+            <div class="student-item">
+                <div class="student-number">1</div>
+                <div class="student-info">
+                    <div class="student-name">{{ booking.student_first_name }} {{ booking.student_last_name }}</div>
+                    <div class="student-contact">{{ booking.student_email }}{% if booking.student_phone %} • {{ booking.student_phone }}{% endif %}</div>
+                </div>
+            </div>
+            {% if booking.additional_students_info.students %}
+                {% for student in booking.additional_students_info.students %}
+                <div class="student-item">
+                    <div class="student-number">{{ forloop.counter|add:1 }}</div>
+                    <div class="student-info">
+                        <div class="student-name">{{ student.first_name }} {{ student.last_name }}</div>
+                        <div class="student-contact">
+                            {% if student.email %}{{ student.email }}{% else %}No email{% endif %}
+                            {% if student.phone %} • {{ student.phone }}{% endif %}
+                        </div>
+                    </div>
+                </div>
+                {% endfor %}
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        <div class="pricing-section">
+            <div class="pricing-title">Payment Summary</div>
+            <div class="pricing-row">
+                <span>Base Price ({{ pricing.num_students }} × ${{ pricing.base_price_per_student|floatformat:2 }})</span>
+                <span class="amount">${{ pricing.base_total|floatformat:2 }}</span>
+            </div>
+            {% if pricing.group_discount_amount > 0 %}
+            <div class="pricing-row discount">
+                <span>Group Discount ({{ pricing.group_discount_percentage|floatformat:0 }}%)</span>
+                <span class="amount">−${{ pricing.group_discount_amount|floatformat:2 }}</span>
+            </div>
+            {% endif %}
+            {% if pricing.total_savings > 0 %}
+            <div class="pricing-row subtotal">
+                <span>Subtotal after Group Discount</span>
+                <span class="amount">${{ pricing.subtotal_after_group_discount|floatformat:2 }}</span>
+            </div>
+            {% endif %}
+            {% if pricing.coupon_discount > 0 %}
+            <div class="pricing-row discount">
+                <span>Coupon Discount{% if booking.coupon %} ({{ booking.coupon.code }}){% endif %}</span>
+                <span class="amount">−${{ pricing.coupon_discount|floatformat:2 }}</span>
+            </div>
+            {% endif %}
+            <div class="pricing-row">
+                <span>Platform Fee ({{ pricing.num_students }} student{{ pricing.num_students|pluralize }})</span>
+                <span class="amount">${{ pricing.platform_fee|floatformat:2 }}</span>
+            </div>
+            {% if pricing.tax_amount > 0 %}
+            <div class="pricing-row">
+                <span>Tax</span>
+                <span class="amount">${{ pricing.tax_amount|floatformat:2 }}</span>
+            </div>
+            {% endif %}
+            <div class="pricing-row total">
+                <span>Total Paid</span>
+                <span class="amount">${{ pricing.final_amount|floatformat:2 }}</span>
+            </div>
+            {% if pricing.total_savings > 0 %}
+            <div class="pricing-row" style="color: var(--success); font-weight: 500; margin-top: 10px;">
+                <span><i class="fas fa-tag"></i> Total Savings</span>
+                <span class="amount">${{ pricing.total_savings|floatformat:2 }}</span>
+            </div>
+            {% endif %}
+        </div>
+        
+        {% if booking.notes %}
+        <div class="notes-section">
+            <div class="notes-title">
+                <i class="fas fa-sticky-note"></i> Your Notes
+            </div>
+            <div class="notes-content">{{ booking.notes|linebreaks }}</div>
+        </div>
+        {% endif %}
+        
+        {% if booking.status == 'completed' %}
+        <div class="review-section">
+            <div class="review-header">
+                <h3><i class="fas fa-star"></i> {% if review %}Your Review{% else %}Leave a Review{% endif %}</h3>
+            </div>
+            
+            {% if review %}
+            <div class="existing-review">
+                <div class="review-rating">
+                    <div class="review-stars">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= review.rating %}
+                                <i class="fas fa-star"></i>
+                            {% else %}
+                                <i class="far fa-star"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                    <span class="review-date">{{ review.created_at|date:"F d, Y" }}</span>
+                </div>
+                <p class="review-comment">{{ review.comment }}</p>
+                <div class="review-actions">
+                    <a href="{% url 'students:reviews' %}" class="action-btn secondary">
+                        <i class="fas fa-edit"></i> Edit Review
+                    </a>
+                </div>
+            </div>
+            {% elif can_review %}
+            <form method="post" class="review-form">
+                {% csrf_token %}
+                <input type="hidden" name="submit_review" value="1">
+                
+                <div class="rating-input">
+                    <label>Your Rating <span class="text-danger">*</span></label>
+                    <div class="rating-selction">
+                        {% for i in "54321" %}
+                        <input type="radio" name="rating" value="{{ i }}" id="rating{{ i }}" required>
+                        <label for="rating{{ i }}"><i class="fas fa-star"></i></label>
+                        {% endfor %}
+                    </div>
+                </div>
+                
+                <div class="comment-input">
+                    <label>Your Review <span class="text-danger">*</span></label>
+                    <textarea name="comment" placeholder="Share your experience with this session..." required></textarea>
+                </div>
+                
+                <button type="submit" class="action-btn success">
+                    <i class="fas fa-paper-plane"></i> Submit Review
+                </button>
+            </form>
+            {% else %}
+            <div class="review-prompt">
+                <i class="fas fa-clock"></i>
+                <p>Reviews can only be submitted for completed sessions.</p>
+            </div>
+            {% endif %}
+        </div>
+        {% endif %}
+        
+        <div class="action-buttons">
+            <a href="{% url 'students:sessions' %}" class="action-btn secondary">
+                <i class="fas fa-list"></i> All My Sessions
+            </a>
+            <a href="{% url 'students:booking' booking.session.id %}" class="action-btn success">
+                <i class="fas fa-redo"></i> Book Again
+            </a>
+            {% if booking.status in 'pending,confirmed' %}         
+            <a href="{% url 'main:contact' %}?reason=cancel/reschedule" class="action-btn warning">
+                <i class="fas fa-times"></i> Cancel/Reschedule
+            </a>
+            {% else %}
+            <a href="{% url 'students:dashboard' %}" class="action-btn primary">
+                <i class="fas fa-home"></i> Go to Dashboard
+            </a>
+            {% endif %}
+        </div>
+        
+        {% if booking.status in 'pending,confirmed' %}
+        <div class="next-steps-card">
+            <div class="next-steps-title">
+                <i class="fas fa-list-check"></i> What's Next?
+            </div>
+            <ul class="steps-list">
+                <li>You'll receive a confirmation email at <strong>{{ booking.student_email }}</strong> with all booking details</li>
+                <li>The instructor will send you the meeting link some time before the session</li>
+                <li>Make sure to join the session 5 minutes early to test your connection</li>
+                <li>You can cancel or reschedule up to 24 hours before the session starts</li>
+                <li>After the session, you'll be able to leave a review for your instructor</li>
+            </ul>
+        </div>
+        {% endif %}
+        
+        <div class="contact-support">
+            <i class="fas fa-headset"></i> Need help? 
+            <a href="{% url 'students:tickets' %}">Contact Support</a> or email us at support@levchary.com
+        </div>
+    </div>
+</div>
+
+{% endblock %}

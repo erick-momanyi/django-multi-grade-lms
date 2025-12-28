@@ -1,0 +1,598 @@
+{% extends 'students/base.html' %}
+{% load static %}
+
+{% block title %}Support Tickets | Levchary{% endblock %}
+
+{% block page_title %}Support Tickets{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item"><a href="{% url 'students:dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">Support Tickets</li>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .ticket-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 20px;
+        margin-bottom: 16px;
+        transition: all 0.2s ease;
+    }
+    
+    .ticket-card:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        border-color: #667eea;
+    }
+    
+    .ticket-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: flex-start;
+        margin-bottom: 12px;
+    }
+    
+    .ticket-id {
+        font-size: 16px;
+        font-weight: 600;
+        color: #667eea;
+        margin-bottom: 4px;
+    }
+    
+    .ticket-date {
+        font-size: 12px;
+        color: #6b7280;
+    }
+    
+    .ticket-badges {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+    
+    .ticket-subject {
+        font-size: 15px;
+        font-weight: 600;
+        color: #111827;
+        margin-bottom: 8px;
+    }
+    
+    .ticket-description {
+        font-size: 14px;
+        color: #6b7280;
+        line-height: 1.5;
+        margin-bottom: 12px;
+        display: -webkit-box;
+        -webkit-line-clamp: 2;
+        -webkit-box-orient: vertical;
+        overflow: hidden;
+    }
+    
+    .ticket-meta {
+        display: flex;
+        gap: 16px;
+        font-size: 13px;
+        color: #6b7280;
+        padding-top: 12px;
+        border-top: 1px solid #f3f4f6;
+    }
+    
+    .ticket-actions {
+        display: flex;
+        gap: 8px;
+    }
+    
+    .badge-minimal {
+        padding: 4px 10px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+    
+    .badge-priority-high { background: #fee2e2; color: #991b1b; }
+    .badge-priority-medium { background: #dbeafe; color: #1e40af; }
+    .badge-priority-low { background: #d1fae5; color: #065f46; }
+    
+    .badge-status-opened { background: #e0e7ff; color: #4338ca; }
+    .badge-status-inprogress { background: #fef3c7; color: #92400e; }
+    .badge-status-closed { background: #d1fae5; color: #065f46; }
+    
+    .stats-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+        gap: 16px;
+        margin-bottom: 24px;
+    }
+    
+    .stat-card {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 20px;
+        display: flex;
+        align-items: center;
+        gap: 16px;
+    }
+    
+    .stat-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 10px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+    }
+    
+    .stat-icon.primary { background: #ede9fe; color: #7c3aed; }
+    .stat-icon.warning { background: #fef3c7; color: #f59e0b; }
+    .stat-icon.success { background: #d1fae5; color: #10b981; }
+    
+    .stat-content h6 {
+        font-size: 13px;
+        color: #6b7280;
+        margin-bottom: 4px;
+    }
+    
+    .stat-content .stat-value {
+        font-size: 28px;
+        font-weight: 700;
+        color: #111827;
+    }
+    
+    .filter-bar {
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+        padding: 16px;
+        margin-bottom: 24px;
+        display: flex;
+        gap: 12px;
+        flex-wrap: wrap;
+        align-items: center;
+    }
+    
+    .filter-dropdown {
+        position: relative;
+    }
+    
+    .filter-btn {
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        border: 1px solid #e5e7eb;
+        background: white;
+        color: #6b7280;
+        cursor: pointer;
+        display: flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .filter-btn:hover {
+        border-color: #667eea;
+        color: #667eea;
+    }
+    
+    .search-box {
+        flex: 1;
+        min-width: 250px;
+        position: relative;
+    }
+    
+    .search-box input {
+        width: 100%;
+        padding: 8px 12px 8px 36px;
+        border: 1px solid #e5e7eb;
+        border-radius: 6px;
+        font-size: 14px;
+    }
+    
+    .search-box i {
+        position: absolute;
+        left: 12px;
+        top: 50%;
+        transform: translateY(-50%);
+        color: #9ca3af;
+    }
+    
+    .btn-minimal {
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 500;
+        border: 1px solid #e5e7eb;
+        background: white;
+        color: #374151;
+        transition: all 0.2s ease;
+        text-decoration: none;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+    
+    .btn-minimal:hover {
+        border-color: #667eea;
+        color: #667eea;
+        background: #f5f7ff;
+    }
+    
+    .btn-minimal.btn-danger:hover {
+        border-color: #dc2626;
+        color: #dc2626;
+        background: #fee2e2;
+    }
+    
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: white;
+        border: 1px solid #e5e7eb;
+        border-radius: 12px;
+    }
+    
+    .empty-state i {
+        color: #d1d5db;
+        margin-bottom: 16px;
+    }
+
+    .empty-state i.isax-ticket{
+        font-size: 64px;
+    }
+    
+    .modal-content {
+        border-radius: 12px;
+        border: none;
+    }
+    
+    .modal-header {
+        border-bottom: 1px solid #e5e7eb;
+    }
+    
+    .modal-footer {
+        border-top: 1px solid #e5e7eb;
+    }
+    
+    @media (max-width: 768px) {
+        .ticket-header {
+            flex-direction: column;
+            gap: 12px;
+        }
+        
+        .ticket-meta {
+            flex-direction: column;
+            gap: 8px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<div class="d-flex align-items-center justify-content-between mb-4">
+    <h5 class="mb-0">Support Tickets</h5>
+    <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#add_ticket">
+        <i class="isax isax-add-circle me-2"></i>Create Ticket
+    </button>
+</div>
+
+<div class="stats-grid">
+    <div class="stat-card">
+        <div class="stat-icon primary">
+            <i class="isax isax-ticket"></i>
+        </div>
+        <div class="stat-content">
+            <h6>Total Tickets</h6>
+            <div class="stat-value">{{ total_tickets }}</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon warning">
+            <i class="isax isax-clock"></i>
+        </div>
+        <div class="stat-content">
+            <h6>Open Tickets</h6>
+            <div class="stat-value">{{ opened_tickets }}</div>
+        </div>
+    </div>
+    
+    <div class="stat-card">
+        <div class="stat-icon success">
+            <i class="isax isax-tick-circle"></i>
+        </div>
+        <div class="stat-content">
+            <h6>Closed Tickets</h6>
+            <div class="stat-value">{{ closed_tickets }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="filter-bar">
+    <div class="dropdown">
+        <button class="filter-btn dropdown-toggle" type="button" data-bs-toggle="dropdown">
+            <i class="isax isax-category"></i> Category
+        </button>
+        <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="?category=all">All Categories</a></li>
+            <li><a class="dropdown-item" href="?category=technical">Technical Issues</a></li>
+            <li><a class="dropdown-item" href="?category=payment">Payment Issues</a></li>
+            <li><a class="dropdown-item" href="?category=session">Session Issues</a></li>
+            <li><a class="dropdown-item" href="?category=account">Account Issues</a></li>
+            <li><a class="dropdown-item" href="?category=other">Other</a></li>
+        </ul>
+    </div>
+    
+    <div class="dropdown">
+        <button class="filter-btn dropdown-toggle" type="button" data-bs-toggle="dropdown">
+            <i class="isax isax-flag"></i> Priority
+        </button>
+        <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="?priority=all">All Priorities</a></li>
+            <li><a class="dropdown-item" href="?priority=high">High</a></li>
+            <li><a class="dropdown-item" href="?priority=medium">Medium</a></li>
+            <li><a class="dropdown-item" href="?priority=low">Low</a></li>
+        </ul>
+    </div>
+    
+    <div class="dropdown">
+        <button class="filter-btn dropdown-toggle" type="button" data-bs-toggle="dropdown">
+            <i class="isax isax-status"></i> Status
+        </button>
+        <ul class="dropdown-menu">
+            <li><a class="dropdown-item" href="?status=all">All Status</a></li>
+            <li><a class="dropdown-item" href="?status=opened">Opened</a></li>
+            <li><a class="dropdown-item" href="?status=inprogress">In Progress</a></li>
+            <li><a class="dropdown-item" href="?status=closed">Closed</a></li>
+        </ul>
+    </div>
+    
+    <div class="search-box">
+        <i class="isax isax-search-normal-1"></i>
+        <input type="text" placeholder="Search tickets..." id="searchTickets">
+    </div>
+</div>
+
+<div id="ticketsContainer">
+    {% for ticket in tickets %}
+    <div class="ticket-card">
+        <div class="ticket-header">
+            <div>
+                <div class="ticket-id">#{{ ticket.ticket_id }}</div>
+                <div class="ticket-date">{{ ticket.created_at|date:"F d, Y" }} at {{ ticket.created_at|time:"g:i A" }}</div>
+            </div>
+            <div class="ticket-badges">
+                <span class="badge-minimal badge-priority-{{ ticket.priority }}">
+                    {{ ticket.get_priority_display }}
+                </span>
+                <span class="badge-minimal badge-status-{{ ticket.status }}">
+                    {{ ticket.get_status_display }}
+                </span>
+            </div>
+        </div>
+        
+        <div class="ticket-subject">{{ ticket.subject }}</div>
+        <div class="ticket-description">{{ ticket.description|truncatewords:20 }}</div>
+        
+        <div class="ticket-meta">
+            <span><i class="isax isax-category me-1"></i>{{ ticket.get_category_display }}</span>
+            {% if ticket.attachment %}
+            <span><i class="isax isax-paperclip me-1"></i>Has Attachment</span>
+            {% endif %}
+            {% if ticket.admin_response %}
+            <span><i class="isax isax-message-text me-1"></i>Admin Responded</span>
+            {% endif %}
+        </div>
+        
+        <div class="ticket-actions mt-3">
+            <button class="btn-minimal" data-bs-toggle="modal" data-bs-target="#ticket_details_{{ ticket.id }}">
+                <i class="isax isax-eye"></i> View Details
+            </button>
+            <button class="btn-minimal btn-danger" data-bs-toggle="modal" data-bs-target="#delete_modal_{{ ticket.id }}">
+                <i class="isax isax-trash"></i> Delete
+            </button>
+        </div>
+    </div>
+    
+    <!-- Ticket Details Modal -->
+    <div class="modal fade" id="ticket_details_{{ ticket.id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <h5 class="mb-1">Ticket #{{ ticket.ticket_id }}</h5>
+                        <small class="text-muted">Created on {{ ticket.created_at|date:"F d, Y" }} at {{ ticket.created_at|time:"g:i A" }}</small>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row mb-3">
+                        <div class="col-md-4">
+                            <small class="text-muted d-block mb-1">Category</small>
+                            <strong>{{ ticket.get_category_display }}</strong>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted d-block mb-1">Priority</small>
+                            <span class="badge-minimal badge-priority-{{ ticket.priority }}">
+                                {{ ticket.get_priority_display }}
+                            </span>
+                        </div>
+                        <div class="col-md-4">
+                            <small class="text-muted d-block mb-1">Status</small>
+                            <span class="badge-minimal badge-status-{{ ticket.status }}">
+                                {{ ticket.get_status_display }}
+                            </span>
+                        </div>
+                    </div>
+                    
+                    <hr>
+                    
+                    <div class="mb-3">
+                        <h6 class="mb-2">Subject</h6>
+                        <p>{{ ticket.subject }}</p>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <h6 class="mb-2">Description</h6>
+                        <p style="white-space: pre-wrap;">{{ ticket.description }}</p>
+                    </div>
+                    
+                    {% if ticket.attachment %}
+                    <div class="mb-3">
+                        <h6 class="mb-2">Attachment</h6>
+                        <a href="{{ ticket.attachment.url }}" target="_blank" class="btn btn-sm btn-outline-primary">
+                            <i class="isax isax-document-download me-1"></i> Download Attachment
+                        </a>
+                    </div>
+                    {% endif %}
+                    
+                    {% if ticket.admin_response %}
+                    <div class="alert alert-info">
+                        <h6 class="mb-2"><i class="isax isax-message-text me-2"></i>Admin Response</h6>
+                        <p class="mb-2" style="white-space: pre-wrap;">{{ ticket.admin_response }}</p>
+                        <small class="text-muted">Responded on {{ ticket.updated_at|date:"F d, Y" }} at {{ ticket.updated_at|time:"g:i A" }}</small>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Delete Modal -->
+    <div class="modal fade" id="delete_modal_{{ ticket.id }}" tabindex="-1" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-body text-center p-4">
+                    <div class="mb-3">
+                        <i class="isax isax-trash" style="font-size: 48px; color: #dc2626;"></i>
+                    </div>
+                    <h5 class="mb-2">Delete Ticket?</h5>
+                    <p class="text-muted mb-4">Are you sure you want to delete this ticket? This action cannot be undone.</p>
+                    <div class="d-flex gap-2 justify-content-center">
+                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                        <form method="post" action="{% url 'students:delete_ticket' ticket.ticket_id %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="btn btn-danger">Yes, Delete</button>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="empty-state">
+        <i class="isax isax-ticket"></i>
+        <h6>No Support Tickets</h6>
+        <p class="text-muted">You haven't created any support tickets yet</p>
+        <button class="btn btn-primary mt-2" data-bs-toggle="modal" data-bs-target="#add_ticket">
+            <i class="isax isax-add-circle me-2"></i>Create Your First Ticket
+        </button>
+    </div>
+    {% endfor %}
+</div>
+
+{% if tickets.has_other_pages %}
+<div class="pagination-minimal mt-4">
+    {% if tickets.has_previous %}
+    <a href="?page={{ tickets.previous_page_number }}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.priority %}&priority={{ request.GET.priority }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">
+        <i class="fas fa-chevron-left"></i>
+    </a>
+    {% else %}
+    <span class="disabled"><i class="fas fa-chevron-left"></i></span>
+    {% endif %}
+    
+    {% for num in tickets.paginator.page_range %}
+        {% if tickets.number == num %}
+        <span class="active">{{ num }}</span>
+        {% elif num > tickets.number|add:'-3' and num < tickets.number|add:'3' %}
+        <a href="?page={{ num }}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.priority %}&priority={{ request.GET.priority }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">{{ num }}</a>
+        {% endif %}
+    {% endfor %}
+    
+    {% if tickets.has_next %}
+    <a href="?page={{ tickets.next_page_number }}{% if request.GET.category %}&category={{ request.GET.category }}{% endif %}{% if request.GET.priority %}&priority={{ request.GET.priority }}{% endif %}{% if request.GET.status %}&status={{ request.GET.status }}{% endif %}">
+        <i class="fas fa-chevron-right"></i>
+    </a>
+    {% else %}
+    <span class="disabled"><i class="fas fa-chevron-right"></i></span>
+    {% endif %}
+</div>
+{% endif %}
+
+<!-- Add Ticket Modal -->
+<div class="modal fade" id="add_ticket" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5>Create Support Ticket</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Subject <span class="text-danger">*</span></label>
+                        <input type="text" class="form-control" name="subject" required placeholder="Brief description of your issue">
+                    </div>
+                    
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Category <span class="text-danger">*</span></label>
+                            <select class="form-select" name="category" required>
+                                <option value="">Select Category</option>
+                                <option value="technical">Technical Issues</option>
+                                <option value="payment">Payment Issues</option>
+                                <option value="session">Session Issues</option>
+                                <option value="account">Account Issues</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        
+                        <div class="col-md-6 mb-3">
+                            <label class="form-label">Priority <span class="text-danger">*</span></label>
+                            <select class="form-select" name="priority" required>
+                                <option value="">Select Priority</option>
+                                <option value="low">Low</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="high">High</option>
+                            </select>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Description <span class="text-danger">*</span></label>
+                        <textarea class="form-control" name="description" rows="5" required placeholder="Provide detailed information about your issue..."></textarea>
+                    </div>
+                    
+                    <div class="mb-3">
+                        <label class="form-label">Attachment (Optional)</label>
+                        <input type="file" class="form-control" name="attachment" accept=".jpg,.jpeg,.png,.pdf,.doc,.docx,.txt">
+                        <small class="text-muted">Accepted formats: JPG, PNG, PDF, DOC, DOCX, TXT (Max 5MB)</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary">Submit Ticket</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+<script>
+document.getElementById('searchTickets').addEventListener('input', function(e) {
+    const search = e.target.value.toLowerCase();
+    const cards = document.querySelectorAll('.ticket-card');
+    
+    cards.forEach(card => {
+        const text = card.textContent.toLowerCase();
+        card.style.display = text.includes(search) ? 'block' : 'none';
+    });
+});
+</script>
+
+{% endblock %}

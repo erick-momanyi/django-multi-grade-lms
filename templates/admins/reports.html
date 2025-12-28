@@ -1,0 +1,799 @@
+{% extends 'admins/base.html' %}
+{% load static %}
+
+{% block title %}Reports & Analytics | Levchary{% endblock %}
+
+{% block page_title %}Reports & Analytics{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item"><a href="{% url 'admins:dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">Reports</li>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stats-card {
+        background: #fff;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .stats-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.12);
+    }
+
+    .stats-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+    }
+
+    .stats-card.primary::before {
+        background: linear-gradient(180deg, #FF6B35 0%, #E85A2A 100%);
+    }
+
+    .stats-card.success::before {
+        background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+    }
+
+    .stats-card.info::before {
+        background: linear-gradient(180deg, #0dcaf0 0%, #0891b2 100%);
+    }
+
+    .stats-card.warning::before {
+        background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+    }
+
+    .stats-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+    }
+
+    .stats-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+    }
+
+    .stats-icon.primary {
+        background: rgba(255, 107, 53, 0.1);
+        color: #FF6B35;
+    }
+
+    .stats-icon.success {
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+    }
+
+    .stats-icon.info {
+        background: rgba(13, 202, 240, 0.1);
+        color: #0dcaf0;
+    }
+
+    .stats-icon.warning {
+        background: rgba(245, 158, 11, 0.1);
+        color: #f59e0b;
+    }
+
+    .stats-label {
+        font-size: 14px;
+        color: #6c757d;
+        font-weight: 500;
+        margin-bottom: 8px;
+    }
+
+    .stats-value {
+        font-size: 32px;
+        font-weight: 700;
+        color: #212529;
+        line-height: 1;
+    }
+
+    .filter-section {
+        background: #fff;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 2rem;
+    }
+
+    .chart-card {
+        background: #fff;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 2rem;
+    }
+
+    .chart-card-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 24px;
+        padding-bottom: 16px;
+        border-bottom: 2px solid #f1f1f1;
+    }
+
+    .chart-card-title {
+        font-size: 18px;
+        font-weight: 600;
+        color: #212529;
+        margin: 0;
+    }
+
+    .table-card {
+        background: #fff;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        overflow: hidden;
+        margin-bottom: 2rem;
+        height: 100%;
+    }
+
+    .table-card-header {
+        padding: 20px 24px;
+        border-bottom: 2px solid #f1f1f1;
+    }
+
+    .table-card-header h5 {
+        font-size: 18px;
+        font-weight: 600;
+        color: #212529;
+        margin: 0;
+    }
+
+    .table {
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .table thead th {
+        background: #f8f9fa;
+        border-bottom: 2px solid #e9ecef;
+        font-weight: 600;
+        color: #495057;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 16px 24px;
+        white-space: nowrap;
+    }
+
+    .table tbody td {
+        padding: 16px 24px;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f1f1;
+    }
+
+    .table tbody tr:hover {
+        background: #f8f9fa;
+    }
+
+    .user-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .user-avatar {
+        width: 40px;
+        height: 40px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .user-name {
+        font-weight: 600;
+        color: #212529;
+        margin: 0;
+    }
+
+    .user-email {
+        font-size: 12px;
+        color: #6c757d;
+        margin: 0;
+    }
+
+    .amount-badge {
+        display: inline-block;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 14px;
+        font-weight: 700;
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+    }
+
+    .rating-stars {
+        display: flex;
+        gap: 2px;
+    }
+
+    .rating-stars i {
+        color: #fbbf24;
+        font-size: 14px;
+    }
+
+    .rating-stars i.empty {
+        color: #d1d5db;
+    }
+
+    .progress-bar-custom {
+        height: 8px;
+        border-radius: 4px;
+        background: #e5e7eb;
+        overflow: hidden;
+    }
+
+    .progress-fill {
+        height: 100%;
+        background: linear-gradient(90deg, #FF6B35 0%, #E85A2A 100%);
+        transition: width 0.3s ease;
+    }
+
+    .date-range-badge {
+        display: inline-block;
+        padding: 8px 16px;
+        background: rgba(255, 107, 53, 0.1);
+        color: #FF6B35;
+        border-radius: 8px;
+        font-size: 14px;
+        font-weight: 600;
+    }
+
+    @media (max-width: 768px) {
+        .stats-value {
+            font-size: 24px;
+        }
+
+        .table thead th,
+        .table tbody td {
+            padding: 12px;
+            font-size: 12px;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<div class="page-title d-flex align-items-center justify-content-between mb-4">
+    <h5 class="fw-bold mb-0">Reports & Analytics</h5>
+    <span class="date-range-badge">
+        {{ start_date|date:"M d, Y" }} - {{ end_date|date:"M d, Y" }}
+    </span>
+</div>
+
+<div class="filter-section">
+    <form method="get" action="{% url 'admins:reports' %}">
+        <div class="row g-3 align-items-end">
+            <div class="col-lg-3">
+                <label class="form-label">Date Range</label>
+                <select name="range" class="form-select" id="dateRangeSelect">
+                    <option value="7" {% if date_range == '7' %}selected{% endif %}>Last 7 Days</option>
+                    <option value="30" {% if date_range == '30' %}selected{% endif %}>Last 30 Days</option>
+                    <option value="90" {% if date_range == '90' %}selected{% endif %}>Last 90 Days</option>
+                    <option value="365" {% if date_range == '365' %}selected{% endif %}>Last Year</option>
+                    <option value="custom" {% if date_range == 'custom' %}selected{% endif %}>Custom Range</option>
+                </select>
+            </div>
+            <div class="col-lg-3" id="startDateDiv" style="display: {% if date_range == 'custom' %}block{% else %}none{% endif %};">
+                <label class="form-label">Start Date</label>
+                <input type="date" name="start_date" class="form-control" value="{{ start_date|date:'Y-m-d' }}">
+            </div>
+            <div class="col-lg-3" id="endDateDiv" style="display: {% if date_range == 'custom' %}block{% else %}none{% endif %};">
+                <label class="form-label">End Date</label>
+                <input type="date" name="end_date" class="form-control" value="{{ end_date|date:'Y-m-d' }}">
+            </div>
+            <div class="col-lg-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="isax isax-filter-search me-1"></i>Apply
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<!-- Revenue Statistics -->
+<h6 class="fw-bold mb-3">Revenue Overview</h6>
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="stats-card primary">
+            <div class="stats-header">
+                <div class="stats-icon primary">
+                    <i class="isax isax-wallet-money"></i>
+                </div>
+            </div>
+            <div class="stats-label">Total Revenue</div>
+            <div class="stats-value">${{ total_revenue|floatformat:2 }}</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="stats-card success">
+            <div class="stats-header">
+                <div class="stats-icon success">
+                    <i class="isax isax-chart-success"></i>
+                </div>
+            </div>
+            <div class="stats-label">Platform Earnings</div>
+            <div class="stats-value">${{ platform_earnings|floatformat:2 }}</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="stats-card info">
+            <div class="stats-header">
+                <div class="stats-icon info">
+                    <i class="isax isax-teacher"></i>
+                </div>
+            </div>
+            <div class="stats-label">Instructor Earnings</div>
+            <div class="stats-value">${{ instructor_earnings|floatformat:2 }}</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="stats-card warning">
+            <div class="stats-header">
+                <div class="stats-icon warning">
+                    <i class="isax isax-receipt-item"></i>
+                </div>
+            </div>
+            <div class="stats-label">Avg Booking Value</div>
+            <div class="stats-value">${{ avg_booking_value|floatformat:2 }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- User Statistics -->
+<h6 class="fw-bold mb-3">User Statistics</h6>
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="stats-card primary">
+            <div class="stats-header">
+                <div class="stats-icon primary">
+                    <i class="isax isax-profile-2user"></i>
+                </div>
+            </div>
+            <div class="stats-label">Total New Users</div>
+            <div class="stats-value">{{ user_stats.total_users }}</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="stats-card info">
+            <div class="stats-header">
+                <div class="stats-icon info">
+                    <i class="isax isax-user"></i>
+                </div>
+            </div>
+            <div class="stats-label">New Students</div>
+            <div class="stats-value">{{ user_stats.new_students }}</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="stats-card success">
+            <div class="stats-header">
+                <div class="stats-icon success">
+                    <i class="isax isax-teacher"></i>
+                </div>
+            </div>
+            <div class="stats-label">New Instructors</div>
+            <div class="stats-value">{{ user_stats.new_instructors }}</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="stats-card warning">
+            <div class="stats-header">
+                <div class="stats-icon warning">
+                    <i class="isax isax-user-tick"></i>
+                </div>
+            </div>
+            <div class="stats-label">Active Users</div>
+            <div class="stats-value">{{ user_stats.active_users }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Booking & Session Statistics -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <h6 class="fw-bold mb-3">Booking Statistics</h6>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="stats-card primary">
+                    <div class="stats-header">
+                        <div class="stats-icon primary">
+                            <i class="isax isax-book"></i>
+                        </div>
+                    </div>
+                    <div class="stats-label">Total Bookings</div>
+                    <div class="stats-value">{{ booking_stats.total_bookings }}</div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="stats-card success">
+                    <div class="stats-header">
+                        <div class="stats-icon success">
+                            <i class="isax isax-tick-circle"></i>
+                        </div>
+                    </div>
+                    <div class="stats-label">Completed</div>
+                    <div class="stats-value">{{ booking_stats.completed }}</div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="stats-card warning">
+                    <div class="stats-header">
+                        <div class="stats-icon warning">
+                            <i class="isax isax-clock"></i>
+                        </div>
+                    </div>
+                    <div class="stats-label">Pending</div>
+                    <div class="stats-value">{{ booking_stats.pending }}</div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="stats-card info">
+                    <div class="stats-header">
+                        <div class="stats-icon info">
+                            <i class="isax isax-close-circle"></i>
+                        </div>
+                    </div>
+                    <div class="stats-label">Cancelled</div>
+                    <div class="stats-value">{{ booking_stats.cancelled }}</div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <h6 class="fw-bold mb-3">Session Statistics</h6>
+        <div class="row g-3">
+            <div class="col-md-6">
+                <div class="stats-card primary">
+                    <div class="stats-header">
+                        <div class="stats-icon primary">
+                            <i class="isax isax-video-play"></i>
+                        </div>
+                    </div>
+                    <div class="stats-label">Total Sessions</div>
+                    <div class="stats-value">{{ session_stats.total_sessions }}</div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="stats-card success">
+                    <div class="stats-header">
+                        <div class="stats-icon success">
+                            <i class="isax isax-play-circle"></i>
+                        </div>
+                    </div>
+                    <div class="stats-label">Active Sessions</div>
+                    <div class="stats-value">{{ session_stats.active_sessions }}</div>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div class="stats-card info">
+                    <div class="stats-header">
+                        <div class="stats-icon info">
+                            <i class="isax isax-timer"></i>
+                        </div>
+                    </div>
+                    <div class="stats-label">Total Hours Taught</div>
+                    <div class="stats-value">{{ session_stats.total_hours|floatformat:1 }}h</div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Revenue Chart -->
+<div class="chart-card">
+    <div class="chart-card-header">
+        <h5 class="chart-card-title">Revenue Trend</h5>
+    </div>
+    <canvas id="revenueChart" height="80"></canvas>
+</div>
+
+<!-- Review Statistics -->
+<h6 class="fw-bold mb-3">Review Statistics</h6>
+<div class="row g-3 mb-4">
+    <div class="col-lg-3 col-md-6">
+        <div class="stats-card primary">
+            <div class="stats-header">
+                <div class="stats-icon primary">
+                    <i class="isax isax-star"></i>
+                </div>
+            </div>
+            <div class="stats-label">Total Reviews</div>
+            <div class="stats-value">{{ review_stats.total_reviews }}</div>
+        </div>
+    </div>
+    <div class="col-lg-3 col-md-6">
+        <div class="stats-card warning">
+            <div class="stats-header">
+                <div class="stats-icon warning">
+                    <i class="isax isax-star-1"></i>
+                </div>
+            </div>
+            <div class="stats-label">Average Rating</div>
+            <div class="stats-value">{{ review_stats.average_rating|floatformat:1 }}</div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="stats-card">
+            <div class="stats-label mb-3">Rating Distribution</div>
+            <div class="mb-2">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="text-sm">5 Stars</span>
+                    <span class="text-sm fw-bold">{{ review_stats.five_star }}</span>
+                </div>
+                <div class="progress-bar-custom">
+                    <div class="progress-fill" style="width: {% if review_stats.total_reviews > 0 %}{% widthratio review_stats.five_star review_stats.total_reviews 100 %}{% else %}0{% endif %}%"></div>
+                </div>
+            </div>
+            <div class="mb-2">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="text-sm">4 Stars</span>
+                    <span class="text-sm fw-bold">{{ review_stats.four_star }}</span>
+                </div>
+                <div class="progress-bar-custom">
+                    <div class="progress-fill" style="width: {% if review_stats.total_reviews > 0 %}{% widthratio review_stats.four_star review_stats.total_reviews 100 %}{% else %}0{% endif %}%"></div>
+                </div>
+            </div>
+            <div class="mb-2">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="text-sm">3 Stars</span>
+                    <span class="text-sm fw-bold">{{ review_stats.three_star }}</span>
+                </div>
+                <div class="progress-bar-custom">
+                    <div class="progress-fill" style="width: {% if review_stats.total_reviews > 0 %}{% widthratio review_stats.three_star review_stats.total_reviews 100 %}{% else %}0{% endif %}%"></div>
+                </div>
+            </div>
+            <div class="mb-2">
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="text-sm">2 Stars</span>
+                    <span class="text-sm fw-bold">{{ review_stats.two_star }}</span>
+                </div>
+                <div class="progress-bar-custom">
+                    <div class="progress-fill" style="width: {% if review_stats.total_reviews > 0 %}{% widthratio review_stats.two_star review_stats.total_reviews 100 %}{% else %}0{% endif %}%"></div>
+                </div>
+            </div>
+            <div>
+                <div class="d-flex justify-content-between align-items-center mb-1">
+                    <span class="text-sm">1 Star</span>
+                    <span class="text-sm fw-bold">{{ review_stats.one_star }}</span>
+                </div>
+                <div class="progress-bar-custom">
+                    <div class="progress-fill" style="width: {% if review_stats.total_reviews > 0 %}{% widthratio review_stats.one_star review_stats.total_reviews 100 %}{% else %}0{% endif %}%"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Top Performers -->
+<div class="row g-3 mb-4">
+    <div class="col-lg-6">
+        <div class="table-card">
+            <div class="table-card-header">
+                <h5>Top Instructors</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Instructor</th>
+                            <th>Bookings</th>
+                            <th>Earnings</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for instructor in top_instructors %}
+                        <tr>
+                            <td>
+                                <div class="user-info">
+                                    <img src="{{ instructor.profile.user.get_avatar }}" alt="{{ instructor.profile.user.get_full_name }}" class="user-avatar">
+                                    <div>
+                                        <p class="user-name">{{ instructor.profile.user.get_full_name }}</p>
+                                        <div class="rating-stars">
+                                            {% for i in "12345" %}
+                                                {% if forloop.counter <= instructor.profile.rating %}
+                                                    <i class="fas fa-star"></i>
+                                                {% else %}
+                                                    <i class="fas fa-star empty"></i>
+                                                {% endif %}
+                                            {% endfor %}
+                                        </div>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ instructor.total_bookings }}</td>
+                            <td><span class="amount-badge">${{ instructor.total_earnings|floatformat:2 }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">No data available</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-6">
+        <div class="table-card">
+            <div class="table-card-header">
+                <h5>Top Students</h5>
+            </div>
+            <div class="table-responsive">
+                <table class="table">
+                    <thead>
+                        <tr>
+                            <th>Student</th>
+                            <th>Bookings</th>
+                            <th>Total Spent</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for student in top_students %}
+                        <tr>
+                            <td>
+                                <div class="user-info">
+                                    <img src="{{ student.get_avatar }}" alt="{{ student.get_full_name }}" class="user-avatar">
+                                    <div>
+                                        <p class="user-name">{{ student.get_full_name }}</p>
+                                        <p class="user-email">{{ student.email }}</p>
+                                    </div>
+                                </div>
+                            </td>
+                            <td>{{ student.total_bookings }}</td>
+                            <td><span class="amount-badge">${{ student.total_spent|floatformat:2 }}</span></td>
+                        </tr>
+                        {% empty %}
+                        <tr>
+                            <td colspan="4" class="text-center text-muted">No data available</td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Popular Sessions -->
+<div class="table-card">
+    <div class="table-card-header">
+        <h5>Most Popular Sessions</h5>
+    </div>
+    <div class="table-responsive">
+        <table class="table">
+            <thead>
+                <tr>
+                    <th>Rank</th>
+                    <th>Session</th>
+                    <th>Instructor</th>
+                    <th>Bookings</th>
+                    <th>Revenue</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for session in popular_sessions %}
+                <tr>
+                    <td><strong>#{{ forloop.counter }}</strong></td>
+                    <td>
+                        <strong>{{ session.subject }}</strong>
+                        <div class="text-muted small">{{ session.duration }} min • ${{ session.base_price }}</div>
+                    </td>
+                    <td>
+                        <div class="user-info">
+                            <img src="{{ session.instructor.get_avatar }}" alt="{{ session.instructor.get_full_name }}" class="user-avatar">
+                            <div>
+                                <p class="user-name">{{ session.instructor.get_full_name }}</p>
+                            </div>
+                        </div>
+                    </td>
+                    <td>{{ session.bookings_count }}</td>
+                    <td><span class="amount-badge">${{ session.total_revenue|floatformat:2 }}</span></td>
+                </tr>
+                {% empty %}
+                <tr>
+                    <td colspan="5" class="text-center text-muted">No data available</td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+<script>
+$(document).ready(function() {
+    // Date range selector
+    $('#dateRangeSelect').on('change', function() {
+        if ($(this).val() === 'custom') {
+            $('#startDateDiv, #endDateDiv').show();
+        } else {
+            $('#startDateDiv, #endDateDiv').hide();
+        }
+    });
+
+    // Revenue Chart
+    const ctx = document.getElementById('revenueChart').getContext('2d');
+    const revenueChart = new Chart(ctx, {
+        type: 'line',
+        data: {
+            labels: {{ revenue_chart_labels|safe }},
+            datasets: [{
+                label: 'Revenue',
+                data: {{ revenue_chart_data|safe }},
+                borderColor: '#FF6B35',
+                backgroundColor: 'rgba(255, 107, 53, 0.1)',
+                borderWidth: 3,
+                fill: true,
+                tension: 0.4,
+                pointRadius: 4,
+                pointBackgroundColor: '#FF6B35',
+                pointBorderColor: '#fff',
+                pointBorderWidth: 2,
+                pointHoverRadius: 6
+            }]
+        },
+        options: {
+            responsive: true,
+            maintainAspectRatio: true,
+            plugins: {
+                legend: {
+                    display: false
+                },
+                tooltip: {
+                    backgroundColor: '#212529',
+                    titleColor: '#fff',
+                    bodyColor: '#fff',
+                    padding: 12,
+                    displayColors: false,
+                    callbacks: {
+                        label: function(context) {
+                            return '$' + context.parsed.y.toFixed(2);
+                        }
+                    }
+                }
+            },
+            scales: {
+                y: {
+                    beginAtZero: true,
+                    ticks: {
+                        callback: function(value) {
+                            return '$' + value;
+                        }
+                    },
+                    grid: {
+                        color: '#f1f1f1'
+                    }
+                },
+                x: {
+                    grid: {
+                        display: false
+                    }
+                }
+            }
+        }
+    });
+});
+</script>
+{% endblock %}

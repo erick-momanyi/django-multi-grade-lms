@@ -1,0 +1,435 @@
+{% extends 'instructors/base.html' %}
+{% load static %}
+
+{% block title %}{{ page_title }} | Levchary{% endblock %}
+
+{% block page_title %}{{ page_title }}{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item"><a href="{% url 'instructors:dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'instructors:sessions' %}">Sessions</a></li>
+<li class="breadcrumb-item active" aria-current="page">{{ page_title }}</li>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .image-upload-wrapper {
+        position: relative;
+        border: 2px dashed #d1d5db;
+        border-radius: 12px;
+        padding: 40px;
+        text-align: center;
+        background: #f9fafb;
+        transition: all 0.3s ease;
+        cursor: pointer;
+    }
+
+    .image-upload-wrapper:hover {
+        border-color: #667eea;
+        background: rgba(102, 126, 234, 0.05);
+    }
+
+    .image-upload-wrapper.has-image {
+        border-style: solid;
+        border-color: #10b981;
+        background: rgba(16, 185, 129, 0.05);
+        padding: 0;
+    }
+
+    .image-preview-container {
+        position: relative;
+        width: 100%;
+        height: 300px;
+        border-radius: 8px;
+        overflow: hidden;
+    }
+
+    .image-preview {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+
+    .image-preview-overlay {
+        position: absolute;
+        top: 0;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        background: rgba(0, 0, 0, 0.5);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        opacity: 0;
+        transition: opacity 0.3s ease;
+    }
+
+    .image-preview-container:hover .image-preview-overlay {
+        opacity: 1;
+    }
+
+    .image-preview-overlay button {
+        margin: 0 8px;
+    }
+
+    .upload-icon {
+        font-size: 48px;
+        color: #667eea;
+        margin-bottom: 16px;
+    }
+
+    .upload-text {
+        color: #6b7280;
+        font-size: 14px;
+        margin-bottom: 8px;
+    }
+
+    .upload-hint {
+        color: #9ca3af;
+        font-size: 12px;
+    }
+
+    #coverImageInput {
+        display: none;
+    }
+
+    .section-header {
+        display: flex;
+        align-items: center;
+        margin-bottom: 1rem;
+        padding-bottom: 0.5rem;
+        border-bottom: 2px solid #e5e7eb;
+    }
+
+    .section-header i {
+        font-size: 24px;
+        color: #667eea;
+        margin-right: 12px;
+    }
+
+    .section-header h6 {
+        margin: 0;
+        font-weight: 600;
+        color: #212529;
+    }
+
+    .form-section {
+        margin-bottom: 2rem;
+        padding-bottom: 2rem;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .form-section:last-of-type {
+        border-bottom: none;
+    }
+
+    .info-box {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+        border-left: 4px solid #667eea;
+        padding: 16px;
+        border-radius: 8px;
+        margin-top: 16px;
+    }
+
+    .info-box i {
+        color: #667eea;
+    }
+
+    .info-box strong {
+        color: #212529;
+        display: block;
+        margin-bottom: 8px;
+    }
+
+    .info-box p {
+        color: #6b7280;
+        font-size: 14px;
+        margin-bottom: 0;
+    }
+</style>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<div class="row">
+    <div class="col-lg-12 mx-auto">
+        <div class="card">
+            <div class="card-header">
+                <h5 class="mb-0">{{ page_title }}</h5>
+            </div>
+            <div class="card-body">
+                <form method="post" enctype="multipart/form-data" id="sessionForm">
+                    {% csrf_token %}
+                    
+                    <!-- Cover Image Section -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <i class="isax isax-gallery"></i>
+                            <h6>Session Cover Image</h6>
+                        </div>
+                        
+                        <div class="image-upload-wrapper" id="imageUploadWrapper" onclick="document.getElementById('coverImageInput').click()">
+                            {% if session.cover_image %}
+                            <div class="image-preview-container">
+                                <img src="{{ session.cover_image.url }}" alt="Session cover" class="image-preview" id="imagePreview">
+                                <div class="image-preview-overlay">
+                                    <button type="button" class="btn btn-light btn-sm" onclick="event.stopPropagation(); document.getElementById('coverImageInput').click()">
+                                        <i class="isax isax-edit-2 me-1"></i>Change
+                                    </button>
+                                    <button type="button" class="btn btn-danger btn-sm" onclick="event.stopPropagation(); removeImage()">
+                                        <i class="isax isax-trash me-1"></i>Remove
+                                    </button>
+                                </div>
+                            </div>
+                            {% else %}
+                            <div id="uploadPlaceholder">
+                                <i class="isax isax-gallery upload-icon"></i>
+                                <p class="upload-text mb-2"><strong>Click to upload</strong> or drag and drop</p>
+                                <p class="upload-hint">PNG, JPG or WEBP (recommended: 800x400px, max 5MB)</p>
+                            </div>
+                            <div id="imagePreviewContainer" style="display: none;">
+                                <div class="image-preview-container">
+                                    <img src="" alt="Preview" class="image-preview" id="imagePreview">
+                                    <div class="image-preview-overlay">
+                                        <button type="button" class="btn btn-light btn-sm" onclick="event.stopPropagation(); document.getElementById('coverImageInput').click()">
+                                            <i class="isax isax-edit-2 me-1"></i>Change
+                                        </button>
+                                        <button type="button" class="btn btn-danger btn-sm" onclick="event.stopPropagation(); removeImage()">
+                                            <i class="isax isax-trash me-1"></i>Remove
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <input type="file" id="coverImageInput" name="cover_image" accept="image/*" onchange="previewImage(event)">
+                        <input type="hidden" id="removeImageFlag" name="remove_image" value="false">
+                        <small class="text-muted d-block mt-2">
+                            <i class="isax isax-info-circle me-1"></i>
+                            A compelling cover image helps attract more students. Use high-quality images related to your session topic.
+                        </small>
+                    </div>
+                    
+                    <!-- Basic Information Section -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <i class="isax isax-document-text"></i>
+                            <h6>Basic Information</h6>
+                        </div>
+                        
+                        <div class="row">
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">Session Title<span class="text-danger ms-1">*</span></label>
+                                <input type="text" name="subject" class="form-control" placeholder="e.g., Introduction to Python Programming" value="{{ session.subject|default:'' }}" required>
+                                <small class="text-muted">Choose a clear, descriptive title that tells students what they'll learn</small>
+                            </div>
+                            
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">Session Description<span class="text-danger ms-1">*</span></label>
+                                <textarea name="description" class="form-control" rows="5" placeholder="Describe what students will learn in this session..." required>{{ session.description|default:'' }}</textarea>
+                                <small class="text-muted">Provide a detailed description including learning objectives, prerequisites, and what students can expect</small>
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Duration (Minutes)<span class="text-danger ms-1">*</span></label>
+                                <input type="number" name="duration" class="form-control" placeholder="e.g., 60" min="15" step="15" value="{{ session.duration|default:'60' }}" required>
+                                <small class="text-muted">Minimum 15 minutes, increments of 15</small>
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Base Price per Student ($)<span class="text-danger ms-1">*</span></label>
+                                <input type="number" name="base_price" class="form-control" placeholder="e.g., 50.00" min="0" step="0.01" value="{{ session.base_price|default:'0.00' }}" required>
+                                <small class="text-muted">Price for individual bookings</small>
+                            </div>
+                            
+                            <div class="col-md-4 mb-3">
+                                <label class="form-label">Status<span class="text-danger ms-1">*</span></label>
+                                <select name="status" class="form-select" required>
+                                    <option value="active" {% if session.status == 'active' or not session %}selected{% endif %}>Active</option>
+                                    <option value="inactive" {% if session.status == 'inactive' %}selected{% endif %}>Inactive</option>
+                                    <option value="archived" {% if session.status == 'archived' %}selected{% endif %}>Archived</option>
+                                </select>
+                                <small class="text-muted">Only active sessions are visible to students</small>
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <!-- Group Discount Settings Section -->
+                    <div class="form-section">
+                        <div class="section-header">
+                            <i class="isax isax-percentage-circle"></i>
+                            <h6>Group Discount Settings</h6>
+                        </div>
+                        <p class="text-muted small mb-3">Configure discounts for group bookings to encourage multiple students</p>
+                        
+                        <div class="row">
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Discount Per Additional Student (%)</label>
+                                <input type="number" name="group_discount_per_student" class="form-control" placeholder="e.g., 5" min="0" max="100" step="0.01" value="{{ session.group_discount_per_student|default:'0.00' }}">
+                                <small class="text-muted">Percentage discount per additional student (e.g., 5% off per student)</small>
+                            </div>
+                            
+                            <div class="col-md-6 mb-3">
+                                <label class="form-label">Maximum Group Discount (%)</label>
+                                <input type="number" name="max_group_discount" class="form-control" placeholder="e.g., 25" min="0" max="100" step="0.01" value="{{ session.max_group_discount|default:'0.00' }}">
+                                <small class="text-muted">Maximum total discount cap (e.g., max 25% off total)</small>
+                            </div>
+                        </div>
+                        
+                        <div class="info-box">
+                            <i class="isax isax-info-circle me-2 fs-20"></i>
+                            <strong>How it works:</strong>
+                            <p>If you set 5% per student with a 25% max: 2 students = 5% off, 3 students = 10% off, 4 students = 15% off, 5 students = 20% off, 6+ students = 25% off (capped)</p>
+                        </div>
+                    </div>
+                    
+                    <div class="d-flex justify-content-between">
+                        <a href="{% url 'instructors:sessions' %}" class="btn btn-light">
+                            <i class="isax isax-arrow-left-2 me-1"></i>Cancel
+                        </a>
+                        <button type="submit" class="btn btn-secondary">
+                            <i class="isax isax-tick-circle me-1"></i>{% if session %}Update Session{% else %}Create Session{% endif %}
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function previewImage(event) {
+    const file = event.target.files[0];
+    if (file) {
+        // Validate file size (5MB max)
+        if (file.size > 5 * 1024 * 1024) {
+            alert('File size must be less than 5MB');
+            event.target.value = '';
+            return;
+        }
+        
+        // Validate file type
+        if (!file.type.match('image.*')) {
+            alert('Please select an image file');
+            event.target.value = '';
+            return;
+        }
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const wrapper = document.getElementById('imageUploadWrapper');
+            const placeholder = document.getElementById('uploadPlaceholder');
+            const previewContainer = document.getElementById('imagePreviewContainer');
+            const preview = document.getElementById('imagePreview');
+            
+            preview.src = e.target.result;
+            
+            if (placeholder) {
+                placeholder.style.display = 'none';
+            }
+            if (previewContainer) {
+                previewContainer.style.display = 'block';
+            }
+            
+            wrapper.classList.add('has-image');
+            document.getElementById('removeImageFlag').value = 'false';
+        };
+        reader.readAsDataURL(file);
+    }
+}
+
+function removeImage() {
+    const wrapper = document.getElementById('imageUploadWrapper');
+    const placeholder = document.getElementById('uploadPlaceholder');
+    const previewContainer = document.getElementById('imagePreviewContainer');
+    const input = document.getElementById('coverImageInput');
+    const preview = document.getElementById('imagePreview');
+    
+    // Clear the file input
+    input.value = '';
+    
+    // Reset preview
+    preview.src = '';
+    
+    // Show placeholder, hide preview
+    if (placeholder) {
+        placeholder.style.display = 'block';
+    }
+    if (previewContainer) {
+        previewContainer.style.display = 'none';
+    }
+    
+    wrapper.classList.remove('has-image');
+    
+    // Set flag to remove image on server
+    document.getElementById('removeImageFlag').value = 'true';
+}
+
+// Drag and drop functionality
+document.addEventListener('DOMContentLoaded', function() {
+    const wrapper = document.getElementById('imageUploadWrapper');
+    const input = document.getElementById('coverImageInput');
+    
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
+        wrapper.addEventListener(eventName, preventDefaults, false);
+    });
+    
+    function preventDefaults(e) {
+        e.preventDefault();
+        e.stopPropagation();
+    }
+    
+    ['dragenter', 'dragover'].forEach(eventName => {
+        wrapper.addEventListener(eventName, highlight, false);
+    });
+    
+    ['dragleave', 'drop'].forEach(eventName => {
+        wrapper.addEventListener(eventName, unhighlight, false);
+    });
+    
+    function highlight(e) {
+        wrapper.style.borderColor = '#667eea';
+        wrapper.style.background = 'rgba(102, 126, 234, 0.1)';
+    }
+    
+    function unhighlight(e) {
+        wrapper.style.borderColor = '#d1d5db';
+        wrapper.style.background = '#f9fafb';
+    }
+    
+    wrapper.addEventListener('drop', handleDrop, false);
+    
+    function handleDrop(e) {
+        const dt = e.dataTransfer;
+        const files = dt.files;
+        
+        if (files.length > 0) {
+            input.files = files;
+            previewImage({ target: input });
+        }
+    }
+    
+    // Pricing calculator
+    const basePriceInput = $('input[name="base_price"]');
+    const discountPerStudentInput = $('input[name="group_discount_per_student"]');
+    const maxDiscountInput = $('input[name="max_group_discount"]');
+    
+    function calculatePreview() {
+        const basePrice = parseFloat(basePriceInput.val()) || 0;
+        const discountPerStudent = parseFloat(discountPerStudentInput.val()) || 0;
+        const maxDiscount = parseFloat(maxDiscountInput.val()) || 0;
+        
+        if (basePrice > 0 && discountPerStudent > 0) {
+            console.log('Preview calculation:', {basePrice, discountPerStudent, maxDiscount});
+        }
+    }
+    
+    basePriceInput.on('input', calculatePreview);
+    discountPerStudentInput.on('input', calculatePreview);
+    maxDiscountInput.on('input', calculatePreview);
+});
+</script>
+{% endblock %}

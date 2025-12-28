@@ -1,0 +1,216 @@
+{% load static %}
+
+<div class="settings-sidebar">
+    <div>
+        <h6 class="mb-3">Main Menu</h6>
+        <ul class="mb-3 pb-1">
+            <li>
+                <a href="{% url 'instructors:dashboard' %}" class="d-inline-flex align-items-center {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
+                    <i class="isax isax-grid-35 me-2"></i>Dashboard
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'instructors:bookings' %}" class="d-inline-flex align-items-center {% if 'bookings' in request.path %}active{% endif %}">
+                    <i class="isax isax-calendar-15 me-2"></i>Bookings
+                    {% if pending_bookings_count %}
+                    <span class="badge bg-primary rounded-pill ms-auto">{{ pending_bookings_count }}</span>
+                    {% endif %}
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'instructors:profile' %}" class="d-inline-flex align-items-center {% if 'profile' in request.path %}active{% endif %}">
+                    <i class="fa-solid fa-user me-2"></i>My Profile
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'instructors:sessions' %}" class="d-inline-flex align-items-center {% if 'sessions' in request.path %}active{% endif %}">
+                    <i class="isax isax-teacher5 me-2"></i>Sessions
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'instructors:students' %}" class="d-inline-flex align-items-center {% if 'students' in request.path %}active{% endif %}">
+                    <i class="isax isax-profile-2user5 me-2"></i>Students
+                </a>
+            </li>
+        </ul>
+        {% comment %} <hr>
+        <h6 class="mb-3">Course Management</h6>
+        <ul class="mb-3 pb-1">
+            <li>
+                <a href="{% url 'instructors:announcements' %}" class="d-inline-flex align-items-center {% if 'announcements' in request.path %}active{% endif %}">
+                    <i class="isax isax-volume-high5 me-2"></i>Announcements
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'instructors:assignments' %}" class="d-inline-flex align-items-center {% if 'assignments' in request.path %}active{% endif %}">
+                    <i class="isax isax-clipboard-text5 me-2"></i>Assignments
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'instructors:grade_scales' %}" class="d-inline-flex align-items-center {% if 'grade' in request.path %}active{% endif %}">
+                    <i class="isax isax-chart5 me-2"></i>Grade Scales
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'instructors:quiz' %}" class="d-inline-flex align-items-center {% if 'quiz' in request.path and 'results' not in request.path %}active{% endif %}">
+                    <i class="isax isax-award5 me-2"></i>Quiz
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'instructors:quiz_results' %}" class="d-inline-flex align-items-center {% if 'quiz/results' in request.path %}active{% endif %}">
+                    <i class="isax isax-medal-star5 me-2"></i>Quiz Results
+                </a>
+            </li>
+        </ul> {% endcomment %}
+        <hr>
+        <h6 class="mb-3">Finance & Support</h6>
+        <ul class="mb-3 pb-1">
+            <li>
+                <a href="{% url 'instructors:earnings' %}" class="d-inline-flex align-items-center {% if 'earnings' in request.path %}active{% endif %}">
+                    <i class="isax isax-wallet-add5 me-2"></i>Earnings
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'instructors:payout' %}" class="d-inline-flex align-items-center {% if 'payout' in request.path %}active{% endif %}">
+                    <i class="isax isax-coin-15 me-2"></i>Payout
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'instructors:statements' %}" class="d-inline-flex align-items-center {% if 'statements' in request.path %}active{% endif %}">
+                    <i class="isax isax-shopping-cart5 me-2"></i>Statements
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'instructors:tickets' %}" class="d-inline-flex align-items-center {% if 'tickets' in request.path %}active{% endif %}">
+                    <i class="isax isax-ticket5 me-2"></i>Support Tickets
+                    {% if open_tickets_count %}
+                    <span class="badge bg-warning rounded-pill ms-auto">{{ open_tickets_count }}</span>
+                    {% endif %}
+                </a>
+            </li>
+        </ul>
+        <hr>
+        <h6 class="mb-3">Account Settings</h6>
+        <ul>
+            <li>
+                <a href="{% url 'instructors:settings' %}" class="d-inline-flex align-items-center {% if 'settings' in request.path and 'security' not in request.path and 'notifications' not in request.path and 'availability' not in request.path %}active{% endif %}">
+                    <i class="isax isax-setting-25 me-2"></i>General Settings
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'instructors:settings_availability' %}" class="d-inline-flex align-items-center {% if 'availability' in request.path %}active{% endif %}">
+                    <i class="isax isax-clock5 me-2"></i>Availability
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'instructors:settings_security' %}" class="d-inline-flex align-items-center {% if 'security' in request.path %}active{% endif %}">
+                    <i class="isax isax-lock-15 me-2"></i>Security
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'instructors:settings_notifications' %}" class="d-inline-flex align-items-center {% if 'notifications' in request.path %}active{% endif %}">
+                    <i class="isax isax-notification5 me-2"></i>Notifications
+                </a>
+            </li>
+            <li>
+                <a href="{% url 'users:logout' %}" class="d-inline-flex align-items-center text-danger">
+                    <i class="isax isax-logout5 me-2"></i>Logout
+                </a>
+            </li>
+        </ul>
+    </div>
+</div>
+
+<style>
+.settings-sidebar {
+    background: #fff;
+    border-radius: 8px;
+    padding: 20px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+}
+
+.settings-sidebar h6 {
+    font-size: 12px;
+    text-transform: uppercase;
+    color: #6c757d;
+    font-weight: 600;
+    letter-spacing: 0.5px;
+}
+
+.settings-sidebar ul {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.settings-sidebar ul li {
+    margin-bottom: 4px;
+}
+
+.settings-sidebar ul li a {
+    padding: 10px 12px;
+    border-radius: 6px;
+    color: #495057;
+    text-decoration: none;
+    transition: all 0.3s ease;
+    font-size: 14px;
+    width: 100%;
+    position: relative;
+}
+
+.settings-sidebar ul li a:hover {
+    background: #f8f9fa;
+    color: #667eea;
+    padding-left: 16px;
+}
+
+.settings-sidebar ul li a.active {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    color: #fff;
+    font-weight: 500;
+}
+
+.settings-sidebar ul li a.active i {
+    color: #fff;
+}
+
+.settings-sidebar ul li a i {
+    font-size: 18px;
+    width: 24px;
+    color: #6c757d;
+}
+
+.settings-sidebar ul li a.active i {
+    color: #fff;
+}
+
+.settings-sidebar ul li a:hover i {
+    color: #667eea;
+}
+
+.settings-sidebar ul li a.text-danger:hover {
+    background: #fff5f5;
+    color: #dc3545;
+}
+
+.settings-sidebar ul li a.text-danger:hover i {
+    color: #dc3545;
+}
+
+.settings-sidebar hr {
+    margin: 16px 0;
+    opacity: 0.1;
+}
+
+.settings-sidebar .badge {
+    font-size: 10px;
+    padding: 3px 6px;
+    font-weight: 600;
+}
+
+@media (max-width: 991px) {
+    .settings-sidebar {
+        margin-bottom: 20px;
+    }
+}
+</style>

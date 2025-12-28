@@ -1,0 +1,1209 @@
+{% extends 'instructors/base.html' %}
+{% load static %}
+
+{% block title %}Settings | Levchary{% endblock %}
+
+{% block page_title %}Settings{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item"><a href="{% url 'instructors:dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">Settings</li>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #667eea;
+        --primary-light: rgba(102, 126, 234, 0.1);
+        --success: #10b981;
+        --danger: #dc2626;
+        --gray-50: #f9fafb;
+        --gray-100: #f3f4f6;
+        --gray-600: #6c757d;
+        --gray-900: #212529;
+    }
+
+    .settings-nav {
+        list-style: none;
+        padding: 0;
+        margin: 0;
+    }
+    
+    .settings-nav li {
+        display: inline-block;
+    }
+    
+    .settings-nav a {
+        display: inline-block;
+        padding: 12px 24px;
+        color: var(--gray-600);
+        text-decoration: none;
+        font-weight: 500;
+        border-radius: 6px;
+        transition: all 0.3s ease;
+        margin-right: 8px;
+    }
+    
+    .settings-nav a:hover {
+        color: #495057;
+        background: rgba(0, 0, 0, 0.05);
+    }
+    
+    .settings-nav a.active {
+        color: var(--primary);
+        background: var(--primary-light);
+        font-weight: 600;
+    }
+    
+    .profile-upload-group {
+        background: var(--gray-50);
+        padding: 20px;
+        border-radius: 8px;
+    }
+    
+    .image-upload input[type="file"] {
+        display: none;
+    }
+    
+    .image-uploads {
+        cursor: pointer;
+    }
+    
+    .edit-profile-info h5 {
+        font-size: 18px;
+        font-weight: 600;
+        color: var(--gray-900);
+    }
+    
+    .edit-profile-info p {
+        font-size: 14px;
+        color: var(--gray-600);
+        margin-bottom: 0;
+    }
+    
+    .form-check-label strong {
+        display: block;
+        color: var(--gray-900);
+        font-size: 15px;
+        font-weight: 600;
+        margin-bottom: 4px;
+    }
+    
+    .form-check-label p {
+        font-size: 13px;
+        color: var(--gray-600);
+        margin-bottom: 0;
+    }
+    
+    .form-check {
+        padding-left: 2.5rem;
+    }
+    
+    .form-check-input {
+        width: 1.25rem;
+        height: 1.25rem;
+        margin-top: 0.25rem;
+    }
+    
+    .form-switch .form-check-input {
+        width: 3rem;
+        height: 1.5rem;
+    }
+    
+    .avatar-xxxl {
+        width: 120px;
+        height: 120px;
+    }
+    
+    .avatar-rounded {
+        border-radius: 12px;
+        overflow: hidden;
+    }
+    
+    .avatar img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+    }
+    
+    .bg-light-900 {
+        background-color: var(--gray-50) !important;
+    }
+    
+    .text-gray-9 {
+        color: var(--gray-900);
+    }
+    
+    .bg-gray-100 {
+        background-color: var(--gray-100);
+        color: #495057;
+    }
+    
+    .bg-gray-100:hover {
+        background-color: #e9ecef;
+        color: #495057;
+    }
+    
+    .custom-btn-close {
+        background: transparent;
+        border: none;
+        font-size: 24px;
+        color: var(--gray-600);
+        opacity: 1;
+        padding: 0;
+    }
+    
+    .custom-btn-close:hover {
+        color: #495057;
+    }
+    
+    .modal-header {
+        border-bottom: 1px solid #dee2e6;
+        padding: 1.5rem;
+    }
+    
+    .modal-footer {
+        border-top: 1px solid #dee2e6;
+        padding: 1.5rem;
+    }
+    
+    .modal-body {
+        padding: 1.5rem;
+    }
+
+    .education-item, .experience-item {
+        background: var(--gray-50);
+        padding: 15px;
+        border-radius: 8px;
+        margin-bottom: 15px;
+        border-left: 3px solid var(--primary);
+    }
+
+    .remove-item-btn {
+        color: var(--danger);
+        cursor: pointer;
+        font-size: 18px;
+    }
+
+    .remove-item-btn:hover {
+        color: #b91c1c;
+    }
+
+    .subject-tag {
+    background: var(--gray-100);
+    border: 1px solid #dee2e6;
+    transition: all 0.3s ease;
+}
+
+.subject-tag:hover {
+    background: #e9ecef;
+}
+
+.subject-tag i {
+    cursor: pointer;
+    color: var(--gray-600);
+    font-size: 14px;
+}
+
+.subject-tag i:hover {
+    color: var(--danger);
+}
+
+.cursor-pointer {
+    cursor: pointer;
+}
+
+    
+    @media (max-width: 768px) {
+        .settings-nav {
+            flex-direction: column;
+        }
+        
+        .settings-nav a {
+            display: block;
+            margin-right: 0;
+            margin-bottom: 8px;
+            text-align: center;
+        }
+        
+        .profile-upload-group .d-flex {
+            flex-direction: column;
+            text-align: center;
+        }
+        
+        .profile-upload-group .avatar {
+            margin: 0 auto 1rem auto;
+        }
+    }
+    .availability-day-section {
+    border-bottom: 1px solid #e5e7eb;
+    padding-bottom: 1.5rem;
+}
+
+.availability-day-section:last-child {
+    border-bottom: none;
+}
+
+.time-slot-item {
+    background: var(--gray-50);
+    border: 1px solid #e5e7eb;
+    transition: all 0.3s ease;
+}
+
+.time-slot-item:hover {
+    border-color: var(--primary);
+    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
+}
+
+.remove-slot-btn {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.add-slot-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+}
+
+.day-toggle {
+    cursor: pointer;
+}
+
+.no-slots-message {
+    font-size: 14px;
+    background: var(--gray-50);
+    border-radius: 8px;
+}
+
+.time-slots-container {
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(-10px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+</style>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<div class="mb-3">
+    <h5>Settings</h5>
+</div>
+
+<ul class="settings-nav d-flex align-items-center flex-wrap border bg-light-900 rounded mb-4">
+    <li><a href="{% url 'instructors:settings' %}" class="{% if active_tab == 'profile' %}active{% endif %}">Edit Profile</a></li>
+    <li><a href="{% url 'instructors:settings_availability' %}" class="{% if active_tab == 'availability' %}active{% endif %}">Availability</a></li>
+    <li><a href="{% url 'instructors:settings_security' %}" class="{% if active_tab == 'security' %}active{% endif %}">Security</a></li>
+    <li><a href="{% url 'instructors:settings_notifications' %}" class="{% if active_tab == 'notifications' %}active{% endif %}">Notifications</a></li>
+</ul>
+
+{% if active_tab == 'profile' %}
+<div class="card">
+    <div class="card-body">
+        <form method="post" enctype="multipart/form-data">
+            {% csrf_token %}
+            <div class="profile-upload-group mb-4">
+                <div class="d-flex align-items-center">
+                    <a href="{% url 'instructors:profile' %}" class="avatar flex-shrink-0 avatar-xxxl avatar-rounded border me-3">
+                        <img id="profilePhotoPreview" src="{{ user.get_avatar }}" alt="{{ user.get_full_name }}" class="img-fluid">
+                    </a>
+                    <div class="profile-upload-head">
+                        <h6><a href="{% url 'instructors:profile' %}">Profile Photo</a></h6>
+                        <p class="fs-14 mb-0">PNG or JPG no bigger than 800px width and height</p>
+                        <div class="new-employee-field">
+                            <div class="d-flex justify-content-between align-items-center mt-2">
+                                <div class="image-upload position-relative mb-0 me-2">
+                                    <input type="file" name="profile_photo" accept="image/*" id="profilePhotoInput">
+                                    <a href="javascript:void(0);" class="btn bg-gray-100 btn-sm rounded-pill image-uploads" onclick="document.getElementById('profilePhotoInput').click()">Upload</a>
+                                </div>
+                                {% if user.profile_picture %}
+                                <div class="img-delete">
+                                    <button type="button" class="btn btn-secondary btn-sm rounded-pill" onclick="deletePhoto()">Delete</button>
+                                </div>
+                                {% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <div class="edit-profile-info mb-3">
+                    <h5 class="mb-1">Personal Details</h5>
+                    <p>Edit your personal information</p>
+                </div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">First Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="first_name" value="{{ user.first_name }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Last Name <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="last_name" value="{{ user.last_name }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Email <span class="text-danger">*</span></label>
+                            <input type="email" class="form-control" name="email" value="{{ user.email }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Phone Number <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" name="phone" value="{{ user.phone|default:'' }}" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Gender</label>
+                            <select class="form-select" name="gender">
+                                <option value="">Select</option>
+                                <option value="1" {% if user.gender == 1 %}selected{% endif %}>Male</option>
+                                <option value="2" {% if user.gender == 2 %}selected{% endif %}>Female</option>
+                                <option value="3" {% if user.gender == 3 %}selected{% endif %}>Other</option>
+                                <option value="4" {% if user.gender == 4 %}selected{% endif %}>Prefer not to say</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Date of Birth</label>
+                            <input type="date" class="form-control" name="date_of_birth" value="{% if user.date_of_birth %}{{ user.date_of_birth|date:'Y-m-d' }}{% endif %}">
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="mb-3">
+                            <label class="form-label">Location</label>
+                            <input type="text" class="form-control" name="location" value="{{ user.location|default:'' }}" placeholder="City, Country">
+                        </div>
+                    </div>
+                    <div class="col-md-12">
+                        <div class="mb-3">
+                            <label class="form-label">Bio</label>
+                            <textarea rows="4" class="form-control" name="bio" placeholder="Tell us about yourself...">{{ user.bio|default:'' }}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="col-md-12">
+                        <div class="edit-profile-info mb-3 mt-3">
+                            <h5 class="mb-1">Professional Details</h5>
+                            <p>Edit your teaching subjects and specialization</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Specialization</label>
+                            <input type="text" class="form-control" name="specialization" value="{{ instructor_profile.specialization|default:'' }}" placeholder="e.g., Mathematics Teacher">
+                            <small class="text-muted">Your primary area of expertise</small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Hourly Rate ($) <span class="text-danger">*</span></label>
+                            <input type="number" step="0.01" class="form-control" name="hourly_rate" value="{{ instructor_profile.hourly_rate|default:'' }}" required>
+                            <small class="text-muted">Your base hourly teaching rate</small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Years of Experience</label>
+                            <input type="number" class="form-control" name="experience_years" value="{{ instructor_profile.experience_years|default:'0' }}" min="0">
+                        </div>
+                    </div>
+
+                    <div class="col-md-6">
+                        <div class="mb-3">
+                            <label class="form-label">Languages</label>
+                            <input type="text" class="form-control" name="languages" value="{{ instructor_profile.languages|default:'' }}" placeholder="e.g., English, Spanish, French">
+                            <small class="text-muted">Comma-separated list of languages you speak</small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-12">
+                        <div class="mb-3">
+                            <label class="form-label">Teaching Subjects <span class="text-danger">*</span></label>
+                            <div id="subjects-container" class="mb-2">
+                                {% if instructor_profile.subjects %}
+                                    {% for subject in instructor_profile.get_subjects_list %}
+                                    <div class="subject-tag d-inline-flex align-items-center bg-light rounded-pill px-3 py-2 me-2 mb-2">
+                                        <span>{{ subject }}</span>
+                                        <i class="fas fa-times ms-2 cursor-pointer" onclick="removeSubject(this)"></i>
+                                        <input type="hidden" name="subjects[]" value="{{ subject }}">
+                                    </div>
+                                    {% endfor %}
+                                {% endif %}
+                            </div>
+                            <div class="input-group">
+                                <input type="text" class="form-control" id="subjectInput" placeholder="Add a subject (e.g., Mathematics, Physics)">
+                                <button class="btn btn-secondary" type="button" onclick="addSubject()">
+                                    <i class="isax isax-add"></i> Add
+                                </button>
+                            </div>
+                            <small class="text-muted">Add subjects you can teach. Press Enter or click Add button.</small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-12">
+                        <div class="mb-3">
+                            <label class="form-label">Certifications</label>
+                            <textarea rows="3" class="form-control" name="certifications" placeholder="List your certifications (comma-separated)">{{ instructor_profile.certifications|default:'' }}</textarea>
+                            <small class="text-muted">e.g., TEFL Certificate, PhD in Mathematics</small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-12">
+                        <div class="mb-3">
+                            <label class="form-label">Availability Description</label>
+                            <textarea rows="3" class="form-control" name="availability" placeholder="Describe your general availability...">{{ instructor_profile.availability|default:'' }}</textarea>
+                            <small class="text-muted">e.g., Available weekdays 9 AM - 5 PM EST</small>
+                        </div>
+                    </div>
+
+
+                    <div class="col-md-12">
+                        <div class="edit-profile-info mb-3 mt-3">
+                            <h5 class="mb-1">Educational Details</h5>
+                            <p>Edit your educational information</p>
+                        </div>
+                        <div id="education-container">
+                            {% for edu in user.education.all %}
+                            <div class="education-item">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="mb-0">Education {{ forloop.counter }}</h6>
+                                    <i class="fas fa-times remove-item-btn" onclick="removeEducation(this)"></i>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Degree</label>
+                                            <input type="text" class="form-control" name="education_degree[]" value="{{ edu.degree }}">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">University</label>
+                                            <input type="text" class="form-control" name="education_university[]" value="{{ edu.university }}">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">From Date</label>
+                                            <input type="date" class="form-control" name="education_from[]" value="{{ edu.from_date|date:'Y-m-d' }}">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">To Date</label>
+                                            <input type="date" class="form-control" name="education_to[]" value="{{ edu.to_date|date:'Y-m-d' }}">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <a href="javascript:void(0);" class="d-inline-flex align-items-center text-secondary fw-medium mb-3" onclick="addEducation()">
+                            <i class="isax isax-add me-1"></i> Add Education
+                        </a>
+                    </div>
+
+                    <div class="col-md-12">
+                        <div class="edit-profile-info mb-3 mt-3">
+                            <h5 class="mb-1">Experience</h5>
+                            <p>Edit your work experience</p>
+                        </div>
+                        <div id="experience-container">
+                            {% for exp in user.experience.all %}
+                            <div class="experience-item">
+                                <div class="d-flex justify-content-between align-items-start mb-2">
+                                    <h6 class="mb-0">Experience {{ forloop.counter }}</h6>
+                                    <i class="fas fa-times remove-item-btn" onclick="removeExperience(this)"></i>
+                                </div>
+                                <div class="row">
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Company</label>
+                                            <input type="text" class="form-control" name="experience_company[]" value="{{ exp.company }}">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">Position</label>
+                                            <input type="text" class="form-control" name="experience_position[]" value="{{ exp.position }}">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">From Date</label>
+                                            <input type="date" class="form-control" name="experience_from[]" value="{{ exp.from_date|date:'Y-m-d' }}">
+                                        </div>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <div class="mb-3">
+                                            <label class="form-label">To Date</label>
+                                            <input type="date" class="form-control" name="experience_to[]" value="{{ exp.to_date|date:'Y-m-d' }}">
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            {% endfor %}
+                        </div>
+                        <a href="javascript:void(0);" class="d-inline-flex align-items-center text-secondary fw-medium mb-3" onclick="addExperience()">
+                            <i class="isax isax-add me-1"></i> Add Experience
+                        </a>
+                    </div>
+
+                    <div class="col-md-12">
+                        <button class="btn btn-secondary rounded-pill" type="submit">Update Profile</button>
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card mb-0 mt-4">
+    <div class="card-body">
+        <h5 class="fs-18 mb-3">Delete Account</h5>
+        <h6 class="mb-1">Are you sure you want to delete your account?</h6>
+        <p class="mb-3">This action will permanently remove your account and all associated data from our system. This cannot be undone.</p>
+        <a href="javascript:void(0);" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#delete_account">Delete Account</a>
+    </div>
+</div>
+
+
+{% elif active_tab == 'availability' %}
+<div class="card">
+    <div class="card-body">
+        <div class="edit-profile-info mb-4">
+            <h5 class="mb-1">Weekly Availability</h5>
+            <p>Set your available time slots for each day of the week</p>
+        </div>
+
+        <form method="post" id="availabilityForm">
+            {% csrf_token %}
+            
+            {% for day_num, day_name in days_of_week %}
+            <div class="availability-day-section mb-4">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <div class="d-flex align-items-center">
+                        <div class="form-check form-switch me-3">
+                            <input class="form-check-input day-toggle" type="checkbox" id="day_{{ day_num }}" 
+                                   data-day="{{ day_num }}" {% if day_num in active_days %}checked{% endif %}>
+                        </div>
+                        <h6 class="mb-0 fw-semibold">{{ day_name }}</h6>
+                    </div>
+                    <button type="button" class="btn btn-sm btn-secondary rounded-pill add-slot-btn" 
+                            data-day="{{ day_num }}" {% if day_num not in active_days %}disabled{% endif %}>
+                        <i class="isax isax-add me-1"></i> Add Time Slot
+                    </button>
+                </div>
+
+                <div class="time-slots-container" id="slots_{{ day_num }}" 
+                     {% if day_num not in active_days %}style="display: none;"{% endif %}>
+                    {% for slot in availabilities %}
+                        {% if slot.day_of_week == day_num %}
+                        <div class="time-slot-item bg-light rounded p-3 mb-2">
+                            <div class="row align-items-center">
+                                <div class="col-md-5">
+                                    <div class="mb-2 mb-md-0">
+                                        <label class="form-label small">Start Time</label>
+                                        <input type="time" class="form-control" name="start_time_{{ day_num }}[]" 
+                                               value="{{ slot.start_time|time:'H:i' }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-5">
+                                    <div class="mb-2 mb-md-0">
+                                        <label class="form-label small">End Time</label>
+                                        <input type="time" class="form-control" name="end_time_{{ day_num }}[]" 
+                                               value="{{ slot.end_time|time:'H:i' }}" required>
+                                    </div>
+                                </div>
+                                <div class="col-md-2 text-end">
+                                    <button type="button" class="btn btn-sm btn-danger rounded-circle remove-slot-btn" 
+                                            onclick="removeSlot(this)">
+                                        <i class="fas fa-times"></i>
+                                    </button>
+                                </div>
+                            </div>
+                            <input type="hidden" name="slot_id_{{ day_num }}[]" value="{{ slot.id }}">
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+                <div class="no-slots-message text-muted text-center py-3" id="no_slots_{{ day_num }}" 
+                     {% if day_num in active_days %}style="display: none;"{% endif %}>
+                    <i class="isax isax-calendar-remove me-2"></i>Not available on this day
+                </div>
+            </div>
+            {% endfor %}
+
+            <div class="mt-4">
+                <button type="submit" class="btn btn-secondary rounded-pill">
+                    <i class="isax isax-tick-circle me-2"></i>Save Availability
+                </button>
+                <button type="button" class="btn btn-light rounded-pill ms-2" onclick="resetAvailability()">
+                    <i class="isax isax-refresh me-2"></i>Reset
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-body">
+        <div class="d-flex align-items-start">
+            <div class="flex-shrink-0 me-3">
+                <i class="isax isax-info-circle fs-24 text-primary"></i>
+            </div>
+            <div>
+                <h6 class="mb-2">Availability Tips</h6>
+                <ul class="mb-0 ps-3">
+                    <li>Set realistic time slots that you can consistently maintain</li>
+                    <li>Consider time zones when setting your availability</li>
+                    <li>You can add multiple time slots per day (e.g., morning and evening)</li>
+                    <li>Students will only see available slots when booking sessions</li>
+                    <li>You can update your availability anytime</li>
+                </ul>
+            </div>
+        </div>
+    </div>
+</div>
+
+
+{% elif active_tab == 'security' %}
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="edit-profile-info mb-3">
+                <h5 class="mb-1">Change Password</h5>
+                <p>Update your password to keep your account secure</p>
+            </div>
+            <div class="row">
+                <div class="col-md-12">
+                    <div class="mb-3">
+                        <label class="form-label">Current Password <span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" name="current_password" required>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">New Password <span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" name="new_password" required>
+                        <small class="text-muted">Must be at least 8 characters</small>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">Confirm New Password <span class="text-danger">*</span></label>
+                        <input type="password" class="form-control" name="confirm_password" required>
+                    </div>
+                </div>
+                <div class="col-md-12">
+                    <button class="btn btn-secondary rounded-pill" type="submit">Change Password</button>
+                </div>
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="card mt-4">
+    <div class="card-body">
+        <div class="edit-profile-info mb-3">
+            <h5 class="mb-1">Two-Factor Authentication</h5>
+            <p>Add an extra layer of security to your account</p>
+        </div>
+        <div class="d-flex align-items-center justify-content-between">
+            <div>
+                <h6 class="mb-1">Enable Two-Factor Authentication</h6>
+                <p class="mb-0 text-muted">Secure your account with 2FA via SMS or email</p>
+            </div>
+            <div class="form-check form-switch">
+                <input class="form-check-input" type="checkbox" id="twoFactorSwitch" {% if user.two_factor_enabled %}checked{% endif %}>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% elif active_tab == 'notifications' %}
+<div class="card">
+    <div class="card-body">
+        <form method="post">
+            {% csrf_token %}
+            <div class="edit-profile-info mb-3">
+                <h5 class="mb-1">Notification Preferences</h5>
+                <p>Manage how you receive notifications</p>
+            </div>
+
+            <div class="mb-4">
+                <h6 class="mb-3">Email Notifications</h6>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" name="email_booking_notifications" id="emailBooking" {% if user.email_booking_notifications %}checked{% endif %}>
+                    <label class="form-check-label" for="emailBooking">
+                        <strong>Booking Notifications</strong>
+                        <p class="mb-0 text-muted">Get notified about new bookings and cancellations</p>
+                    </label>
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" name="email_payment_updates" id="emailPayment" {% if user.email_payment_updates %}checked{% endif %}>
+                    <label class="form-check-label" for="emailPayment">
+                        <strong>Payment Updates</strong>
+                        <p class="mb-0 text-muted">Receive notifications about payments and earnings</p>
+                    </label>
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" name="email_new_messages" id="emailMessages" {% if user.email_new_messages %}checked{% endif %}>
+                    <label class="form-check-label" for="emailMessages">
+                        <strong>New Messages</strong>
+                        <p class="mb-0 text-muted">Get notified when you receive new messages</p>
+                    </label>
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" name="email_promotions" id="emailPromo" {% if user.email_promotions %}checked{% endif %}>
+                    <label class="form-check-label" for="emailPromo">
+                        <strong>Promotions & Updates</strong>
+                        <p class="mb-0 text-muted">Receive news, offers, and platform updates</p>
+                    </label>
+                </div>
+            </div>
+
+            <div class="mb-4">
+                <h6 class="mb-3">SMS Notifications</h6>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" name="sms_booking_reminders" id="smsBooking" {% if user.sms_booking_reminders %}checked{% endif %}>
+                    <label class="form-check-label" for="smsBooking">
+                        <strong>Booking Reminders</strong>
+                        <p class="mb-0 text-muted">Get SMS reminders for upcoming sessions</p>
+                    </label>
+                </div>
+                <div class="form-check mb-3">
+                    <input class="form-check-input" type="checkbox" name="sms_urgent_updates" id="smsUrgent" {% if user.sms_urgent_updates %}checked{% endif %}>
+                    <label class="form-check-label" for="smsUrgent">
+                        <strong>Urgent Updates</strong>
+                        <p class="mb-0 text-muted">Receive SMS for urgent account or session updates</p>
+                    </label>
+                </div>
+            </div>
+
+            <div>
+                <button class="btn btn-secondary rounded-pill" type="submit">Save Preferences</button>
+            </div>
+        </form>
+    </div>
+</div>
+{% endif %}
+
+<div class="modal fade" id="delete_account">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5>Delete Account</h5>
+                <button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close">
+                    <i class="isax isax-close-circle5"></i>
+                </button>
+            </div>
+            <form method="post" action="{% url 'instructors:delete_account' %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <h6 class="mb-1">Why Are You Deleting Your Account?</h6>
+                        <p>We're sorry to see you go! To help us improve, please let us know your reason for deleting your account</p>
+                    </div>
+                    <div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="radio" name="reason" value="no_longer_using" id="reason1">
+                            <label class="fw-medium form-check-label text-gray-9" for="reason1">
+                                No longer using the service
+                            </label>
+                            <p>I no longer need this service and won't be using it in the future.</p>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="radio" name="reason" value="privacy_concerns" id="reason2">
+                            <label class="fw-medium form-check-label text-gray-9" for="reason2">
+                                Privacy concerns
+                            </label>
+                            <p>I am concerned about how my data is handled and want to remove my information.</p>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="radio" name="reason" value="too_many_notifications" id="reason3">
+                            <label class="fw-medium form-check-label text-gray-9" for="reason3">
+                                Too many notifications/emails
+                            </label>
+                            <p>I'm overwhelmed by the volume of notifications or emails.</p>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="radio" name="reason" value="poor_experience" id="reason4">
+                            <label class="fw-medium form-check-label text-gray-9" for="reason4">
+                                Poor user experience
+                            </label>
+                            <p>I've had difficulty using the platform, and it didn't meet my expectations.</p>
+                        </div>
+                        <div class="form-check mb-3">
+                            <input class="form-check-input" type="radio" name="reason" value="other" id="reason5">
+                            <label class="fw-medium form-check-label text-gray-9" for="reason5">
+                                Other (Please specify)
+                            </label>
+                        </div>
+                        <div>
+                            <textarea rows="3" class="form-control" name="other_reason" placeholder="Please tell us more..."></textarea>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn bg-gray-100 rounded-pill me-2" type="button" data-bs-dismiss="modal">Keep My Account</button>
+                    <button class="btn btn-danger rounded-pill" type="submit">Delete Account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+function deletePhoto() {
+    if (confirm('Are you sure you want to delete your profile photo?')) {
+        fetch('{% url "instructors:delete_profile_photo" %}', {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                location.reload();
+            } else {
+                alert('Error deleting photo: ' + (data.error || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            alert('Error deleting photo: ' + error.message);
+        });
+    }
+}
+
+document.getElementById('twoFactorSwitch')?.addEventListener('change', function() {
+    const enabled = this.checked;
+    fetch('{% url "instructors:toggle_two_factor" %}', {
+        method: 'POST',
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}',
+            'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ enabled: enabled })
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            alert(enabled ? '2FA has been enabled successfully!' : '2FA has been disabled.');
+        } else {
+            alert('Error: ' + (data.error || 'Unknown error'));
+            this.checked = !enabled;
+        }
+    })
+    .catch(error => {
+        alert('Error: ' + error.message);
+        this.checked = !enabled;
+    });
+});
+
+document.getElementById('profilePhotoInput')?.addEventListener('change', function(e) {
+    const file = e.target.files[0];
+    if (file) {
+        // Validate file type
+        if (!file.type.startsWith('image/')) {
+            alert('Please select an image file');
+            this.value = '';
+            return;
+        }
+        
+        // Validate file size (max 5MB)
+        if (file.size > 5 * 1024 * 1024) {
+            alert('Image size should not exceed 5MB');
+            this.value = '';
+            return;
+        }
+        
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = document.getElementById('profilePhotoPreview');
+            if (img) {
+                img.src = e.target.result;
+                console.log('Image preview updated successfully');
+            } else {
+                console.error('Profile photo preview element not found');
+            }
+        };
+        reader.onerror = function() {
+            alert('Error reading file. Please try again.');
+        };
+        reader.readAsDataURL(file);
+    }
+});
+
+
+function addEducation() {
+    const container = document.getElementById('education-container');
+    const count = container.children.length + 1;
+    const html = `
+        <div class="education-item">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <h6 class="mb-0">Education ${count}</h6>
+                <i class="fas fa-times remove-item-btn" onclick="removeEducation(this)"></i>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">Degree</label>
+                        <input type="text" class="form-control" name="education_degree[]">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">University</label>
+                        <input type="text" class="form-control" name="education_university[]">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">From Date</label>
+                        <input type="date" class="form-control" name="education_from[]">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">To Date</label>
+                        <input type="date" class="form-control" name="education_to[]">
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    container.insertAdjacentHTML('beforeend', html);
+}
+
+function removeEducation(btn) {
+    btn.closest('.education-item').remove();
+}
+
+function addExperience() {
+    const container = document.getElementById('experience-container');
+    const count = container.children.length + 1;
+    const html = `
+        <div class="experience-item">
+            <div class="d-flex justify-content-between align-items-start mb-2">
+                <h6 class="mb-0">Experience ${count}</h6>
+                <i class="fas fa-times remove-item-btn" onclick="removeExperience(this)"></i>
+            </div>
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">Company</label>
+                        <input type="text" class="form-control" name="experience_company[]">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">Position</label>
+                        <input type="text" class="form-control" name="experience_position[]">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">From Date</label>
+                        <input type="date" class="form-control" name="experience_from[]">
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label class="form-label">To Date</label>
+                        <input type="date" class="form-control" name="experience_to[]">
+                    </div>
+                </div>
+            </div>
+        </div>
+    `;
+    container.insertAdjacentHTML('beforeend', html);
+}
+
+function removeExperience(btn) {
+    btn.closest('.experience-item').remove();
+}
+function addSubject() {
+    const input = document.getElementById('subjectInput');
+    const subject = input.value.trim();
+    
+    if (subject) {
+        const container = document.getElementById('subjects-container');
+        const existingSubjects = Array.from(container.querySelectorAll('input[name="subjects[]"]')).map(inp => inp.value);
+        
+        if (existingSubjects.includes(subject)) {
+            alert('This subject has already been added.');
+            return;
+        }
+        
+        const tag = document.createElement('div');
+        tag.className = 'subject-tag d-inline-flex align-items-center bg-light rounded-pill px-3 py-2 me-2 mb-2';
+        tag.innerHTML = `
+            <span>${subject}</span>
+            <i class="fas fa-times ms-2 cursor-pointer" onclick="removeSubject(this)"></i>
+            <input type="hidden" name="subjects[]" value="${subject}">
+        `;
+        
+        container.appendChild(tag);
+        input.value = '';
+    }
+}
+
+function removeSubject(btn) {
+    btn.closest('.subject-tag').remove();
+}
+
+document.getElementById('subjectInput')?.addEventListener('keypress', function(e) {
+    if (e.key === 'Enter') {
+        e.preventDefault();
+        addSubject();
+    }
+});
+
+// Day toggle functionality
+document.querySelectorAll('.day-toggle').forEach(toggle => {
+    toggle.addEventListener('change', function() {
+        const day = this.dataset.day;
+        const slotsContainer = document.getElementById(`slots_${day}`);
+        const noSlotsMessage = document.getElementById(`no_slots_${day}`);
+        const addButton = document.querySelector(`.add-slot-btn[data-day="${day}"]`);
+        
+        if (this.checked) {
+            slotsContainer.style.display = 'block';
+            noSlotsMessage.style.display = 'none';
+            addButton.disabled = false;
+            
+            // Add a default slot if none exists
+            if (slotsContainer.children.length === 0) {
+                addTimeSlot(day);
+            }
+        } else {
+            slotsContainer.style.display = 'none';
+            noSlotsMessage.style.display = 'block';
+            addButton.disabled = true;
+            
+            // Clear all slots for this day
+            slotsContainer.innerHTML = '';
+        }
+    });
+});
+
+// Add time slot
+document.querySelectorAll('.add-slot-btn').forEach(btn => {
+    btn.addEventListener('click', function() {
+        const day = this.dataset.day;
+        addTimeSlot(day);
+    });
+});
+
+function addTimeSlot(day) {
+    const container = document.getElementById(`slots_${day}`);
+    const slotHtml = `
+        <div class="time-slot-item bg-light rounded p-3 mb-2">
+            <div class="row align-items-center">
+                <div class="col-md-5">
+                    <div class="mb-2 mb-md-0">
+                        <label class="form-label small">Start Time</label>
+                        <input type="time" class="form-control" name="start_time_${day}[]" value="09:00" required>
+                    </div>
+                </div>
+                <div class="col-md-5">
+                    <div class="mb-2 mb-md-0">
+                        <label class="form-label small">End Time</label>
+                        <input type="time" class="form-control" name="end_time_${day}[]" value="17:00" required>
+                    </div>
+                </div>
+                <div class="col-md-2 text-end">
+                    <button type="button" class="btn btn-sm btn-danger rounded-circle remove-slot-btn" onclick="removeSlot(this)">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+            </div>
+            <input type="hidden" name="slot_id_${day}[]" value="">
+        </div>
+    `;
+    container.insertAdjacentHTML('beforeend', slotHtml);
+}
+
+function removeSlot(btn) {
+    const slotItem = btn.closest('.time-slot-item');
+    const container = slotItem.parentElement;
+    const day = container.id.replace('slots_', '');
+    
+    slotItem.remove();
+    
+    // If no more slots, show no slots message
+    if (container.children.length === 0) {
+        document.getElementById(`no_slots_${day}`).style.display = 'block';
+        document.getElementById(`day_${day}`).checked = false;
+        document.querySelector(`.add-slot-btn[data-day="${day}"]`).disabled = true;
+    }
+}
+
+function resetAvailability() {
+    if (confirm('Are you sure you want to reset all changes? This will reload the page.')) {
+        location.reload();
+    }
+}
+
+// Form validation
+document.getElementById('availabilityForm')?.addEventListener('submit', function(e) {
+    const activeDays = document.querySelectorAll('.day-toggle:checked');
+    let hasError = false;
+    
+    activeDays.forEach(dayToggle => {
+        const day = dayToggle.dataset.day;
+        const startTimes = document.querySelectorAll(`input[name="start_time_${day}[]"]`);
+        const endTimes = document.querySelectorAll(`input[name="end_time_${day}[]"]`);
+        
+        startTimes.forEach((startInput, index) => {
+            const endInput = endTimes[index];
+            const startTime = startInput.value;
+            const endTime = endInput.value;
+            
+            if (startTime >= endTime) {
+                hasError = true;
+                alert(`Error: End time must be after start time for ${dayToggle.closest('.availability-day-section').querySelector('h6').textContent}`);
+                startInput.focus();
+            }
+        });
+    });
+    
+    if (hasError) {
+        e.preventDefault();
+    }
+});
+
+
+</script>
+{% endblock %}

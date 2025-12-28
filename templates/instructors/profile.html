@@ -1,0 +1,214 @@
+{% extends 'instructors/base.html' %}
+{% load static humanize %}
+
+{% block title %}My Profile | Levchary{% endblock %}
+
+{% block page_title %}My Profile{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item"><a href="{% url 'main:home' %}">Home</a></li>
+<li class="breadcrumb-item active" aria-current="page">My Profile</li>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<div class="page-title d-flex align-items-center justify-content-between mb-3">
+    <h5 class="fw-bold">My Profile</h5>
+    <a href="{% url 'instructors:settings' %}" class="edit-profile-icon">
+        <i class="isax isax-edit-2"></i>
+    </a>
+</div>
+
+<div class="card">
+    <div class="card-body">
+        <h5 class="fs-18 pb-3 border-bottom mb-3">Basic Information</h5>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="mb-3">
+                    <h6>First Name</h6>
+                    <span>{{ user.first_name|default:"Not provided" }}</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-3">
+                    <h6>Last Name</h6>
+                    <span>{{ user.last_name|default:"Not provided" }}</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-3">
+                    <h6>Registration Date</h6>
+                    <span>{{ user.created_at|date:"d M Y, h:i A" }}</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-3">
+                    <h6>User Name</h6>
+                    <span>{{ user.username }}</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-3">
+                    <h6>Phone Number</h6>
+                    <span>{{ user.phone|default:"Not provided" }}</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-3">
+                    <h6>Email</h6>
+                    <span>{{ user.email }}</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-3">
+                    <h6>Gender</h6>
+                    <span>{{ user.get_gender_display_text }}</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-3">
+                    <h6>Date of Birth</h6>
+                    <span>{{ user.date_of_birth|date:"d M Y"|default:"Not provided" }}</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-3">
+                    <h6>Location</h6>
+                    <span>{{ user.location|default:"Not provided" }}</span>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div>
+                    <h6>Bio</h6>
+                    <span>{{ user.bio|default:"No bio provided yet." }}</span>
+                </div>
+            </div>
+        </div>								
+    </div>
+</div>
+
+{% if instructor_profile %}
+<div class="card">
+    <div class="card-body">
+        <h5 class="fs-18 pb-3 border-bottom mb-3">Instructor Information</h5>
+        <div class="row">
+            <div class="col-md-4">
+                <div class="mb-3">
+                    <h6>Hourly Rate</h6>
+                    <span>${{ instructor_profile.hourly_rate }}</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-3">
+                    <h6>Experience</h6>
+                    <span>{{ instructor_profile.experience_years }} year{{ instructor_profile.experience_years|pluralize }}</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-3">
+                    <h6>Rating</h6>
+                    <span>
+                        <i class="fas fa-star text-warning"></i>
+                        {{ instructor_profile.rating }} ({{ instructor_profile.total_reviews }} review{{ instructor_profile.total_reviews|pluralize }})
+                    </span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-3">
+                    <h6>Total Sessions</h6>
+                    <span>{{ instructor_profile.total_sessions }}</span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-3">
+                    <h6>Status</h6>
+                    <span class="badge bg-{% if instructor_profile.is_approved %}success{% else %}warning{% endif %}">
+                        {% if instructor_profile.is_approved %}Approved{% else %}Pending Approval{% endif %}
+                    </span>
+                </div>
+            </div>
+            <div class="col-md-4">
+                <div class="mb-3">
+                    <h6>Languages</h6>
+                    <span>
+                        {% if instructor_profile.get_languages_list %}
+                            {{ instructor_profile.get_languages_list|join:", " }}
+                        {% else %}
+                            Not provided
+                        {% endif %}
+                    </span>
+                </div>
+            </div>
+            <div class="col-md-12">
+                <div class="mb-3">
+                    <h6>Subjects</h6>
+                    <span>
+                        {% for subject in instructor_profile.get_subjects_list %}
+                            <span class="badge bg-primary me-1">{{ subject }}</span>
+                        {% empty %}
+                            Not provided
+                        {% endfor %}
+                    </span>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if instructor_profile.education %}
+<div class="card">
+    <div class="card-body">
+        <h5 class="fs-18 pb-3 border-bottom mb-3">Education</h5>
+        <div class="education-flow">
+            {{ instructor_profile.education|linebreaks }}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% if instructor_profile.certifications %}
+<div class="card">
+    <div class="card-body">
+        <h5 class="fs-18 pb-3 border-bottom mb-3">Certifications</h5>
+        <div>
+            {{ instructor_profile.certifications|linebreaks }}
+        </div>
+    </div>
+</div>
+{% endif %}
+
+{% endif %}
+
+<div class="card mb-0">
+    <div class="card-body">
+        <h5 class="fs-18 pb-3 border-bottom mb-3">Statistics</h5>
+        <div class="row">
+            <div class="col-md-3">
+                <div class="text-center p-3 border rounded">
+                    <h4 class="text-primary mb-1">{{ stats.total_sessions }}</h4>
+                    <p class="mb-0 text-muted">Total Sessions</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center p-3 border rounded">
+                    <h4 class="text-success mb-1">{{ stats.completed_bookings }}</h4>
+                    <p class="mb-0 text-muted">Completed Bookings</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center p-3 border rounded">
+                    <h4 class="text-info mb-1">{{ stats.total_students }}</h4>
+                    <p class="mb-0 text-muted">Total Students</p>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="text-center p-3 border rounded">
+                    <h4 class="text-warning mb-1">${{ stats.total_earnings|floatformat:0|intcomma }}</h4>
+                    <p class="mb-0 text-muted">Total Earnings</p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

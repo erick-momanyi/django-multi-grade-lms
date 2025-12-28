@@ -1,0 +1,212 @@
+{% extends 'instructors/base.html' %}
+{% load static %}
+
+{% block title %}Quiz Results | Levchary{% endblock %}
+
+{% block page_title %}Quiz Results{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item"><a href="{% url 'main:home' %}">Home</a></li>
+<li class="breadcrumb-item"><a href="{% url 'instructors:quiz' %}">Quiz</a></li>
+<li class="breadcrumb-item"><a href="{% url 'instructors:quiz_results' %}">Results</a></li>
+<li class="breadcrumb-item active" aria-current="page">{{ quiz.title }}</li>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<a href="{% url 'instructors:quiz_results' %}" class="d-flex align-items-center mb-3">
+    <i class="isax isax-arrow-left me-1 fw-bold"></i>Back to Results
+</a>
+
+<h5 class="page-title mb-4">Quiz Results</h5>
+
+<div class="card mb-4">
+    <div class="card-body">
+        <div class="d-sm-flex align-items-center">
+            <div class="quiz-img me-3 mb-2 mb-sm-0">
+                <div class="bg-secondary-soft rounded p-3 d-flex align-items-center justify-content-center" style="width: 80px; height: 80px;">
+                    <i class="isax isax-award text-secondary" style="font-size: 40px;"></i>
+                </div>
+            </div>
+            <div>
+                <h5 class="mb-2">{{ quiz.title }}</h5>
+                <div class="question-info d-flex align-items-center">
+                    <p class="d-flex align-items-center fs-14 me-2 pe-2 border-end mb-0">
+                        <i class="isax isax-message-question5 text-primary-soft me-2"></i>
+                        {{ quiz.get_questions_count }} Question{{ quiz.get_questions_count|pluralize }}
+                    </p>
+                    <p class="d-flex align-items-center fs-14 mb-0">
+                        <i class="isax isax-clock5 text-secondary-soft me-2"></i>
+                        {{ quiz.duration_minutes }} Minutes
+                    </p>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="row mb-4">
+    <div class="col-lg-4 col-md-6">
+        <div class="card bg-secondary-transparent border-0">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <h6 class="mb-1 fw-normal text-gray-5">Total Participants</h6>
+                        <span class="fs-20 fw-bold mb-1 d-block text-gray-9">{{ stats.total_participants }}</span>
+                    </div>
+                    <div class="icon-box bg-soft-secondary">
+                        <i class="isax isax-profile-2user text-secondary fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4 col-md-6">
+        <div class="card bg-info-transparent border-0">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <h6 class="mb-1 fw-normal text-gray-5">Total Attempts</h6>
+                        <span class="fs-20 fw-bold mb-1 d-block text-gray-9">{{ stats.total_attempts }}</span>
+                    </div>
+                    <div class="icon-box bg-soft-info">
+                        <i class="isax isax-document-text text-info fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <div class="col-lg-4 col-md-6">
+        <div class="card bg-purple-transparent border-0">
+            <div class="card-body">
+                <div class="d-flex align-items-center justify-content-between">
+                    <div>
+                        <h6 class="mb-1 fw-normal text-gray-5">Average Score</h6>
+                        <span class="fs-20 fw-bold mb-1 d-block text-gray-9">{{ stats.average_score }}%</span>
+                    </div>
+                    <div class="icon-box bg-soft-purple">
+                        <i class="isax isax-medal-star text-purple fs-3"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% if attempts %}
+<div class="table-responsive custom-table">
+    <table class="table">
+        <thead class="thead-light">
+            <tr>
+                <th>Student Name</th>
+                <th>Score</th>
+                <th>Percentage</th>
+                <th>Attempt</th>
+                <th>Time Taken</th>
+                <th>Status</th>
+                <th>Completed</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for attempt in attempts %}
+            <tr>
+                <td>
+                    <div class="d-flex align-items-center">
+                        <a href="{% url 'instructors:student_detail' attempt.student.id %}" class="avatar avatar-md avatar-rounded flex-shrink-0 me-2">
+                            {% if attempt.student.profile_picture %}
+                                <img src="{{ attempt.student.profile_picture.url }}" alt="{{ attempt.student.get_full_name }}">
+                            {% else %}
+                                <span class="avatar-title bg-secondary text-white">
+                                    {{ attempt.student.first_name|first|upper }}{{ attempt.student.last_name|first|upper }}
+                                </span>
+                            {% endif %}
+                        </a>
+                        <a href="{% url 'instructors:student_detail' attempt.student.id %}" class="fs-14">
+                            {{ attempt.student.get_full_name }}
+                        </a>
+                    </div>
+                </td>
+                <td><strong>{{ attempt.score }}/{{ attempt.total_marks }}</strong></td>
+                <td>
+                    <span class="badge bg-{% if attempt.percentage >= 80 %}success{% elif attempt.percentage >= 60 %}info{% elif attempt.percentage >= 40 %}warning{% else %}danger{% endif %}">
+                        {{ attempt.percentage }}%
+                    </span>
+                </td>
+                <td>{{ attempt.get_attempt_number }}</td>
+                <td>{{ attempt.get_time_taken_display }}</td>
+                <td>
+                    {% if attempt.passed %}
+                        <span class="badge bg-success">Passed</span>
+                    {% else %}
+                        <span class="badge bg-danger">Failed</span>
+                    {% endif %}
+                </td>
+                <td>{{ attempt.completed_at|date:"d M Y, h:i A" }}</td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+
+<!-- Pagination -->
+{% if attempts.has_other_pages %}
+<div class="row align-items-center mt-4">
+    <div class="col-md-2">
+        <p class="pagination-text">Page {{ attempts.number }} of {{ attempts.paginator.num_pages }}</p>
+    </div>
+    <div class="col-md-10">
+        <ul class="pagination lms-page justify-content-center justify-content-md-end mt-2 mt-md-0">
+            {% if attempts.has_previous %}
+            <li class="page-item prev">
+                <a class="page-link" href="?page={{ attempts.previous_page_number }}">
+                    <i class="fas fa-angle-left"></i>
+                </a>
+            </li>
+            {% else %}
+            <li class="page-item prev disabled">
+                <a class="page-link" href="javascript:void(0)" tabindex="-1">
+                    <i class="fas fa-angle-left"></i>
+                </a>
+            </li>
+            {% endif %}
+
+            {% for num in attempts.paginator.page_range %}
+                {% if attempts.number == num %}
+                <li class="page-item active">
+                    <a class="page-link" href="javascript:void(0)">{{ num }}</a>
+                </li>
+                {% elif num > attempts.number|add:'-3' and num < attempts.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ num }}">{{ num }}</a>
+                </li>
+                {% endif %}
+            {% endfor %}
+
+            {% if attempts.has_next %}
+            <li class="page-item next">
+                <a class="page-link" href="?page={{ attempts.next_page_number }}">
+                    <i class="fas fa-angle-right"></i>
+                </a>
+            </li>
+            {% else %}
+            <li class="page-item next disabled">
+                <a class="page-link" href="javascript:void(0)">
+                    <i class="fas fa-angle-right"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </div>
+</div>
+{% endif %}
+{% else %}
+<div class="card">
+    <div class="card-body text-center py-5">
+        <i class="isax isax-medal-star fs-1 text-muted mb-3 d-block"></i>
+        <h6 class="fw-bold">No Results Found</h6>
+        <p class="text-muted">No students have attempted this quiz yet.</p>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

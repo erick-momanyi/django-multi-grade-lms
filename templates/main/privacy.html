@@ -1,0 +1,104 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}Privacy Policy | Levchary{% endblock %}
+
+{% block header_wrapper %}
+{% endblock %}
+
+{% block header_wrapper_close %}
+{% endblock %}
+
+{% block content %}
+
+<div class="breadcrumb-bar text-center">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12 col-12">
+                <h2 class="breadcrumb-title mb-2">Privacy Policy</h2>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb justify-content-center mb-0">
+                        <li class="breadcrumb-item"><a href="{% url 'main:home' %}">Home</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">Privacy Policy</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content">
+    <div class="container">
+        <div class="row">
+            <div class="col-xl-8 mx-auto">
+                {% if content %}
+                    <div class="mb-4">
+                        <p class="text-muted">Last Updated: {{ content.last_updated|date:"F d, Y" }}</p>
+                    </div>
+                    {{ content.content|safe }}
+                {% else %}
+                    <div class="mb-3">
+                        <h5 class="mb-3">Introduction</h5>
+                        <p class="mb-0">At Levchary, we are committed to protecting your privacy. This Privacy Policy explains how we collect, use, disclose, and safeguard your information when you use our tutoring platform.</p>
+                    </div>
+                    <div class="mb-3">
+                        <h5 class="mb-3">Information We Collect</h5>
+                        <p class="mb-2 d-flex align-items-center">Personal information such as name, email address, phone number, and contact details</p>
+                        <p class="mb-2 d-flex align-items-center">Payment information for processing transactions securely</p>
+                        <p class="mb-2 d-flex align-items-center">Profile information including education, expertise, and professional background</p>
+                        <p class="mb-0 d-flex align-items-center">Usage data including IP address, browser type, device information, and access times</p>
+                    </div>
+                    <div class="mb-3">
+                        <h5 class="mb-3">How We Use Your Information</h5>
+                        <p class="mb-2 d-flex align-items-center">To provide and maintain our tutoring services and platform functionality</p>
+                        <p class="mb-2 d-flex align-items-center">To process payments and manage bookings between students and tutors</p>
+                        <p class="mb-2 d-flex align-items-center">To communicate with you about your account, sessions, and platform updates</p>
+                        <p class="mb-2 d-flex align-items-center">To improve our services and develop new features</p>
+                        <p class="mb-0 d-flex align-items-center">To send promotional materials and marketing communications (with your consent)</p>
+                    </div>
+                    <div class="mb-3">
+                        <h5 class="mb-3">Information Sharing and Disclosure</h5>
+                        <p class="mb-2 d-flex align-items-center">We share information with tutors and students to facilitate tutoring sessions</p>
+                        <p class="mb-2 d-flex align-items-center">We use trusted third-party service providers for payment processing and platform hosting</p>
+                        <p class="mb-2 d-flex align-items-center">We may disclose information when required by law or to protect our rights</p>
+                        <p class="mb-0 d-flex align-items-center">We do not sell your personal information to third parties</p>
+                    </div>
+                    <div class="mb-3">
+                        <h5 class="mb-3">Data Security</h5>
+                        <p class="mb-2 d-flex align-items-center">We implement appropriate technical and organizational measures to protect your personal information</p>
+                        <p class="mb-2 d-flex align-items-center">All payment information is encrypted and processed through secure payment gateways</p>
+                        <p class="mb-0 d-flex align-items-center">We regularly review and update our security practices to ensure data protection</p>
+                    </div>
+                    <div class="mb-3">
+                        <h5 class="mb-3">Cookies and Tracking Technologies</h5>
+                        <p class="mb-2 d-flex align-items-center">We use cookies to enhance your experience and analyze platform usage</p>
+                        <p class="mb-2 d-flex align-items-center">You can control cookie settings through your browser preferences</p>
+                        <p class="mb-0 d-flex align-items-center">Some features may not function properly if cookies are disabled</p>
+                    </div>
+                    <div class="mb-3">
+                        <h5 class="mb-3">Your Rights</h5>
+                        <p class="mb-2 d-flex align-items-center">Access and update your personal information through your account settings</p>
+                        <p class="mb-2 d-flex align-items-center">Request deletion of your data (subject to legal retention requirements)</p>
+                        <p class="mb-2 d-flex align-items-center">Opt-out of marketing communications at any time</p>
+                        <p class="mb-2 d-flex align-items-center">Request a copy of your personal data</p>
+                        <p class="mb-0 d-flex align-items-center">Object to processing of your data in certain circumstances</p>
+                    </div>
+                    <div class="mb-3">
+                        <h5 class="mb-3">Children's Privacy</h5>
+                        <p class="mb-0">Our platform is not intended for users under the age of 18 without parental consent. We do not knowingly collect personal information from children. If you believe we have collected information from a child, please contact us immediately.</p>
+                    </div>
+                    <div class="mb-3">
+                        <h5 class="mb-3">International Data Transfers</h5>
+                        <p class="mb-0">Your information may be transferred to and processed in countries other than your own. We ensure appropriate safeguards are in place to protect your data in accordance with this Privacy Policy.</p>
+                    </div>
+                    <div class="mb-0">
+                        <h5 class="mb-3">Changes to Privacy Policy</h5>
+                        <p class="mb-0">Levchary may update this Privacy Policy periodically. We will notify you of any material changes by posting the new Privacy Policy on this page and updating the "Last Updated" date. Your continued use of the platform after changes are posted constitutes acceptance of the updated policy.</p>
+                    </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

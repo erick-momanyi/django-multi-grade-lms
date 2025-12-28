@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% load static %}
+
+{% block title %}FAQ | Levchary - Frequently Asked Questions{% endblock %}
+
+{% block header_wrapper %}
+{% endblock %}
+
+{% block header_wrapper_close %}
+{% endblock %}
+
+{% block content %}
+
+<div class="breadcrumb-bar text-center">
+    <div class="container">
+        <div class="row">
+            <div class="col-md-12 col-12">
+                <h2 class="breadcrumb-title mb-2">FAQ</h2>
+                <nav aria-label="breadcrumb">
+                    <ol class="breadcrumb justify-content-center mb-0">
+                        <li class="breadcrumb-item"><a href="{% url 'main:home' %}">Home</a></li>
+                        <li class="breadcrumb-item active" aria-current="page">FAQ</li>
+                    </ol>
+                </nav>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="content">
+    <div class="container">
+        <h2 class="main-title mb-1">Most frequently asked questions</h2>
+        <p class="mb-4">Here are the most frequently asked questions you may check before getting started</p>
+        
+        {% if faqs %}
+            <div class="row">
+                <div class="col-lg-6">
+                    {% for faq in faqs %}
+                        {% if forloop.counter0|divisibleby:2 %}
+                            <div class="faq-card">
+                                <h6 class="faq-title">
+                                    <a class="collapsed" data-bs-toggle="collapse" href="#faq{{ faq.id }}" aria-expanded="false">{{ faq.question }}</a>
+                                </h6>
+                                <div id="faq{{ faq.id }}" class="collapse">
+                                    <div class="faq-detail">
+                                        <p>{{ faq.answer }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>	
+                
+                <div class="col-lg-6">
+                    {% for faq in faqs %}
+                        {% if not forloop.counter0|divisibleby:2 %}
+                            <div class="faq-card">
+                                <h6 class="faq-title">
+                                    <a class="collapsed" data-bs-toggle="collapse" href="#faq{{ faq.id }}" aria-expanded="false">{{ faq.question }}</a>
+                                </h6>
+                                <div id="faq{{ faq.id }}" class="collapse">
+                                    <div class="faq-detail">
+                                        <p>{{ faq.answer }}</p>
+                                    </div>
+                                </div>
+                            </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>	
+            </div>
+        {% else %}
+            <div class="alert alert-info text-center">
+                <p class="mb-0">No FAQs available at the moment. Please check back later.</p>
+            </div>
+        {% endif %}
+
+        <div class="bg-light border rounded p-4 p-sm-5 mt-4">
+            <div class="row">
+                <div class="col-lg-7 text-center mx-auto">
+                    <h4 class="mb-2">Still have a question?</h4>
+                    <p class="mb-4">We'd be happy to help you with any questions you have! Please let us know what you're looking for, and we'll do our best to assist you.</p>
+                    <a href="{% url 'main:contact' %}" class="btn btn-lg btn-dark mb-0">Contact us</a>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+{% endblock %}

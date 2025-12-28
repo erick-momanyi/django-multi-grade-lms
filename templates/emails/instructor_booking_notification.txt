@@ -1,0 +1,60 @@
+NEW BOOKING RECEIVED!
+=====================
+
+You have a new student booking.
+
+Booking ID: {{ booking.booking_id }}
+
+YOUR EARNINGS: ${{ pricing.instructor_earnings|floatformat:2 }}
+
+SESSION DETAILS
+---------------
+Subject: {{ booking.session.subject }}
+Date: {{ booking.scheduled_date|date:"l, F j, Y" }}
+Time: {{ booking.scheduled_time|time:"g:i A" }} - {{ booking.end_time|time:"g:i A" }}
+Duration: {{ booking.session.duration }} minutes
+Students: {{ pricing.num_students }}
+
+STUDENT INFORMATION
+-------------------
+Name: {{ booking.student_first_name }} {{ booking.student_last_name }}
+Email: {{ booking.student_email }}
+{% if booking.student_phone %}Phone: {{ booking.student_phone }}{% endif %}
+
+{% if pricing.is_group %}
+ALL STUDENTS
+------------
+1. {{ booking.student_first_name }} {{ booking.student_last_name }} ({{ booking.student_email }})
+{% if booking.additional_students_info.students %}{% for student in booking.additional_students_info.students %}{{ forloop.counter|add:1 }}. {{ student.first_name }} {{ student.last_name }} ({{ student.email|default:"No email" }})
+{% endfor %}{% endif %}
+{% endif %}
+
+{% if booking.notes %}
+STUDENT NOTES
+-------------
+{{ booking.notes }}
+
+{% endif %}
+PAYMENT BREAKDOWN
+-----------------
+Student Paid (Total): ${{ pricing.final_amount|floatformat:2 }}
+Base Amount ({{ pricing.num_students }} × ${{ pricing.base_price_per_student|floatformat:2 }}): ${{ pricing.base_total|floatformat:2 }}
+{% if pricing.group_discount_amount > 0 %}Group Discount ({{ pricing.group_discount_percentage|floatformat:0 }}%): -${{ pricing.group_discount_amount|floatformat:2 }}
+{% endif %}{% if pricing.coupon_discount > 0 %}Coupon Discount: -${{ pricing.coupon_discount|floatformat:2 }}
+{% endif %}Platform Fee: -${{ pricing.platform_fee|floatformat:2 }}
+----------------------------------------
+YOUR EARNINGS: ${{ pricing.instructor_earnings|floatformat:2 }}
+
+ACTION REQUIRED
+---------------
+- Review the booking details and student information
+- Add the meeting link in your instructor dashboard
+- Contact the student if you have any questions
+- Prepare your session materials in advance
+- Join the session 5 minutes early
+
+Go to your dashboard: {{ dashboard_url }}
+
+Need help? Contact us at support@levchary.com
+
+© {{ current_year }} Levchary. All rights reserved.

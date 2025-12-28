@@ -1,0 +1,85 @@
+{% load static %}
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Levchary - Learning Management System">
+    <meta name="keywords" content="LMS, e-learning, online courses">
+    <meta name="author" content="Levchary">
+    
+    <title>Lock Screen | Levchary</title>
+
+    <link rel="shortcut icon" href="{% static 'img/favicon.png' %}"> 
+    <link rel="apple-touch-icon" href="{% static 'img/apple-icon.png' %}">
+    
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'plugins/fontawesome/css/fontawesome.min.css' %}">
+    <link rel="stylesheet" href="{% static 'plugins/fontawesome/css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'plugins/select2/css/select2.min.css' %}">
+    <link rel="stylesheet" href="{% static 'plugins/feather/feather.css' %}">
+    <link rel="stylesheet" href="{% static 'plugins/tabler-icons/tabler-icons.css' %}">
+    <link rel="stylesheet" href="{% static 'css/iconsax.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+    <div class="main-wrapper">
+        <div class="lock-screen">
+            <div class="lock-wrapper">
+                <div class="d-flex align-items-center justify-content-center lock-header">
+                    <img src="{% static 'img/logo.svg' %}" class="img-fluid" alt="Logo">
+                </div>
+                <div class="topic">
+                    <h1 class="fs-32 fw-bold mb-3 text-center">Welcome Back</h1>
+                </div>
+                <div class="d-flex align-items-center justify-content-center mb-4">
+                    <div class="text-center">
+                        <div class="user-profile rounded-circle mb-3">
+                            <img src="{{ user.get_avatar }}" alt="{{ user.get_full_name }}" class="img-fluid rounded-circle">
+                        </div>
+                        <h6 class="mb-0">{{ user.get_full_name }}</h6>
+                        <small class="text-muted">{{ user.email }}</small>
+                    </div>
+                </div>
+
+                {% if messages %}
+                    {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+                    </div>
+                    {% endfor %}
+                {% endif %}
+
+                <form method="post" class="mb-3 pb-3">
+                    {% csrf_token %}
+                    <div class="mb-3 position-relative">
+                        <label class="form-label">Password <span class="text-danger">*</span></label>
+                        <div class="position-relative">
+                            <input type="password" name="password" class="pass-inputa form-control" required autofocus>
+                            <span class="isax toggle-passworda isax-eye-slash text-gray-7 fs-14"></span>
+                        </div>
+                    </div>
+                    <div class="d-grid mb-3">
+                        <button class="btn btn-secondary btn-lg" type="submit">
+                            Sign In<i class="isax isax-arrow-right-3 ms-1"></i>
+                        </button>
+                    </div>
+                    <div class="text-center">
+                        <a href="{% url 'users:logout' %}" class="text-muted">
+                            <i class="isax isax-logout me-1"></i>Sign in as different user
+                        </a>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'js/jquery-3.7.1.min.js' %}"></script>
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'plugins/select2/js/select2.min.js' %}"></script>
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>
+    

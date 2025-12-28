@@ -1,0 +1,624 @@
+{% extends 'students/base.html' %}
+{% load static %}
+
+{% block title %}My Sessions | Levchary{% endblock %}
+
+{% block page_title %}My Sessions{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item"><a href="{% url 'students:dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">My Sessions</li>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    :root {
+        --primary: #667eea;
+        --primary-light: rgba(102, 126, 234, 0.1);
+        --success: #10b981;
+        --success-light: rgba(16, 185, 129, 0.1);
+        --warning: #f59e0b;
+        --warning-light: rgba(245, 158, 11, 0.1);
+        --danger: #dc2626;
+        --danger-light: rgba(220, 38, 38, 0.1);
+        --info: #0dcaf0;
+        --info-light: rgba(13, 202, 240, 0.1);
+    }
+
+    /* Stats Cards */
+    .stats-row {
+        margin-bottom: 30px;
+    }
+
+    .stat-card {
+        cursor: pointer;
+        transition: all 0.3s ease;
+        border: 2px solid transparent;
+        position: relative;
+        overflow: hidden;
+        text-decoration: none;
+        display: block;
+        height: 100%;
+    }
+
+    .stat-card .card-body {
+        position: relative;
+        z-index: 1;
+        padding: 20px;
+    }
+
+    .stat-card-all {
+        background: linear-gradient(135deg, var(--primary-light) 0%, rgba(118, 75, 162, 0.1) 100%);
+    }
+
+    .stat-card-upcoming {
+        background: linear-gradient(135deg, var(--info-light) 0%, rgba(0, 123, 255, 0.1) 100%);
+    }
+
+    .stat-card-completed {
+        background: linear-gradient(135deg, var(--success-light) 0%, rgba(40, 167, 69, 0.1) 100%);
+    }
+
+    .stat-card-cancelled {
+        background: linear-gradient(135deg, var(--danger-light) 0%, rgba(255, 82, 82, 0.1) 100%);
+    }
+
+    .stat-card-pending {
+        background: linear-gradient(135deg, var(--warning-light) 0%, rgba(255, 152, 0, 0.1) 100%);
+    }
+
+    .stat-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+    }
+
+    .stat-card.active {
+        box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+    }
+
+    .stat-card-all.active {
+        background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+        border-color: var(--primary);
+    }
+
+    .stat-card-upcoming.active {
+        background: linear-gradient(135deg, rgba(13, 202, 240, 0.2) 0%, rgba(0, 123, 255, 0.2) 100%);
+        border-color: var(--info);
+    }
+
+    .stat-card-completed.active {
+        background: linear-gradient(135deg, rgba(25, 135, 84, 0.2) 0%, rgba(40, 167, 69, 0.2) 100%);
+        border-color: var(--success);
+    }
+
+    .stat-card-cancelled.active {
+        background: linear-gradient(135deg, rgba(220, 53, 69, 0.2) 0%, rgba(255, 82, 82, 0.2) 100%);
+        border-color: var(--danger);
+    }
+
+    .stat-card-pending.active {
+        background: linear-gradient(135deg, rgba(245, 158, 11, 0.2) 0%, rgba(255, 152, 0, 0.2) 100%);
+        border-color: var(--warning);
+    }
+
+    .stat-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+        border-radius: 4px 0 0 4px;
+    }
+
+    .stat-card-all::before {
+        background: linear-gradient(135deg, var(--primary) 0%, #764ba2 100%);
+    }
+
+    .stat-card-upcoming::before {
+        background: linear-gradient(135deg, var(--info) 0%, #007bff 100%);
+    }
+
+    .stat-card-completed::before {
+        background: linear-gradient(135deg, var(--success) 0%, #28a745 100%);
+    }
+
+    .stat-card-cancelled::before {
+        background: linear-gradient(135deg, var(--danger) 0%, #ff5252 100%);
+    }
+
+    .stat-card-pending::before {
+        background: linear-gradient(135deg, var(--warning) 0%, #ff9800 100%);
+    }
+
+    .stat-icon-box {
+        width: 48px;
+        height: 48px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        border-radius: 10px;
+        transition: all 0.3s ease;
+    }
+
+    .stat-card.active .stat-icon-box {
+        transform: scale(1.1);
+    }
+
+    .stat-card-all .stat-icon-box {
+        background: rgba(102, 126, 234, 0.2);
+        color: var(--primary);
+    }
+
+    .stat-card-all.active .stat-icon-box {
+        background: linear-gradient(135deg, var(--primary) 0%, #764ba2 100%);
+        color: white;
+    }
+
+    .stat-card-upcoming .stat-icon-box {
+        background: rgba(13, 202, 240, 0.2);
+        color: var(--info);
+    }
+
+    .stat-card-upcoming.active .stat-icon-box {
+        background: linear-gradient(135deg, var(--info) 0%, #007bff 100%);
+        color: white;
+    }
+
+    .stat-card-completed .stat-icon-box {
+        background: rgba(16, 185, 129, 0.2);
+        color: var(--success);
+    }
+
+    .stat-card-completed.active .stat-icon-box {
+        background: linear-gradient(135deg, var(--success) 0%, #28a745 100%);
+        color: white;
+    }
+
+    .stat-card-cancelled .stat-icon-box {
+        background: rgba(220, 38, 38, 0.2);
+        color: var(--danger);
+    }
+
+    .stat-card-cancelled.active .stat-icon-box {
+        background: linear-gradient(135deg, var(--danger) 0%, #ff5252 100%);
+        color: white;
+    }
+
+    .stat-card-pending .stat-icon-box {
+        background: rgba(245, 158, 11, 0.2);
+        color: var(--warning);
+    }
+
+    .stat-card-pending.active .stat-icon-box {
+        background: linear-gradient(135deg, var(--warning) 0%, #ff9800 100%);
+        color: white;
+    }
+
+    .stat-label {
+        font-size: 14px;
+        color: #6c757d;
+        font-weight: 500;
+        margin-bottom: 5px;
+    }
+
+    .stat-card.active .stat-label {
+        font-weight: 600;
+    }
+
+    .stat-card-all.active .stat-label {
+        color: var(--primary);
+    }
+
+    .stat-card-upcoming.active .stat-label {
+        color: var(--info);
+    }
+
+    .stat-card-completed.active .stat-label {
+        color: var(--success);
+    }
+
+    .stat-card-cancelled.active .stat-label {
+        color: var(--danger);
+    }
+
+    .stat-card-pending.active .stat-label {
+        color: var(--warning);
+    }
+
+    .stat-value {
+        font-size: 28px;
+        font-weight: 700;
+        color: #212529;
+        margin: 0;
+    }
+
+    .stat-card.active .stat-value {
+        font-weight: 800;
+    }
+
+    .stat-card-all.active .stat-value {
+        color: var(--primary);
+    }
+
+    .stat-card-upcoming.active .stat-value {
+        color: var(--info);
+    }
+
+    .stat-card-completed.active .stat-value {
+        color: var(--success);
+    }
+
+    .stat-card-cancelled.active .stat-value {
+        color: var(--danger);
+    }
+
+    .stat-card-pending.active .stat-value {
+        color: var(--warning);
+    }
+
+    /* Session Cards */
+    .session-card {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        transition: all 0.3s ease;
+        border: 1px solid #e5e7eb;
+    }
+
+    .session-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+    }
+
+    .session-card .card-body {
+        display: flex;
+        flex-direction: column;
+        flex: 1;
+    }
+
+    .session-header {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        margin-bottom: 20px;
+        padding-bottom: 15px;
+        border-bottom: 1px solid #e5e7eb;
+    }
+
+    .instructor-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 10px;
+        object-fit: cover;
+        border: 2px solid #e5e7eb;
+    }
+
+    .instructor-info {
+        flex: 1;
+    }
+
+    .instructor-name {
+        font-size: 16px;
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 4px;
+    }
+
+    .session-subject {
+        font-size: 14px;
+        color: #6c757d;
+        font-weight: 500;
+    }
+
+    .session-details {
+        flex: 1;
+        margin-bottom: 15px;
+    }
+
+    .detail-item {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        margin-bottom: 12px;
+        font-size: 14px;
+        color: #4b5563;
+    }
+
+    .detail-item i {
+        width: 20px;
+        color: var(--primary);
+        font-size: 16px;
+    }
+
+    .detail-item strong {
+        color: #212529;
+        font-weight: 600;
+    }
+
+    .session-footer {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        padding-top: 15px;
+        border-top: 1px solid #e5e7eb;
+        margin-top: auto;
+    }
+
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .status-badge.confirmed,
+    .status-badge.pending {
+        background: var(--primary-light);
+        color: var(--primary);
+    }
+
+    .status-badge.completed {
+        background: var(--success-light);
+        color: var(--success);
+    }
+
+    .status-badge.cancelled {
+        background: var(--danger-light);
+        color: var(--danger);
+    }
+
+    .view-details-btn {
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        background: var(--primary);
+        color: white;
+        transition: all 0.2s ease;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+    }
+
+    .view-details-btn:hover {
+        background: #5568d3;
+        color: white;
+        transform: translateX(3px);
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 60px 20px;
+        background: #f9fafb;
+        border-radius: 12px;
+        border: 2px dashed #d1d5db;
+    }
+
+    .empty-state i {
+        font-size: 64px;
+        color: #d1d5db;
+        margin-bottom: 20px;
+    }
+
+    .empty-state i.isax.isax-search-normal {
+        font-size: initial !important;
+    }
+
+    .empty-state h5 {
+        font-size: 20px;
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 10px;
+    }
+
+    .empty-state p {
+        font-size: 14px;
+        color: #6c757d;
+        margin-bottom: 20px;
+    }
+
+    .empty-state .btn {
+        padding: 10px 24px;
+        font-weight: 600;
+    }
+
+    /* Tab Content */
+    .tab-content {
+        margin-top: 30px;
+    }
+
+    .sessions-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+        gap: 20px;
+    }
+
+    @media (max-width: 768px) {
+        .sessions-grid {
+            grid-template-columns: 1fr;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<!-- Stats Cards -->
+<div class="row stats-row g-3 mb-4">
+    <div class="col-md-6 col-xl-3">
+        <a href="?filter=all" class="stat-card stat-card-all card {% if status_filter == 'all' %}active{% endif %}">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="stat-icon-box me-3">
+                        <i class="isax isax-calendar-1 fs-24"></i>
+                    </div>
+                    <div>
+                        <div class="stat-label">All Sessions</div>
+                        <h4 class="stat-value">{{ all_count }}</h4>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <a href="?filter=upcoming" class="stat-card stat-card-upcoming card {% if status_filter == 'upcoming' %}active{% endif %}">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="stat-icon-box me-3">
+                        <i class="isax isax-calendar-tick fs-24"></i>
+                    </div>
+                    <div>
+                        <div class="stat-label">Upcoming</div>
+                        <h4 class="stat-value">{{ upcoming_count }}</h4>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <a href="?filter=completed" class="stat-card stat-card-completed card {% if status_filter == 'completed' %}active{% endif %}">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="stat-icon-box me-3">
+                        <i class="isax isax-verify fs-24"></i>
+                    </div>
+                    <div>
+                        <div class="stat-label">Completed</div>
+                        <h4 class="stat-value">{{ completed_count }}</h4>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6 col-xl-3">
+        <a href="?filter=cancelled" class="stat-card stat-card-cancelled card {% if status_filter == 'cancelled' %}active{% endif %}">
+            <div class="card-body">
+                <div class="d-flex align-items-center">
+                    <div class="stat-icon-box me-3">
+                        <i class="isax isax-close-circle fs-24"></i>
+                    </div>
+                    <div>
+                        <div class="stat-label">Cancelled</div>
+                        <h4 class="stat-value">{{ cancelled_count }}</h4>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<!-- Sessions Grid -->
+<div class="sessions-grid">
+    {% for booking in bookings %}
+    <div class="card session-card">
+        <div class="card-body">
+            <div class="session-header">
+                <img src="{{ booking.session.instructor.get_avatar }}" class="instructor-avatar" alt="{{ booking.session.instructor.get_full_name }}">
+                <div class="instructor-info">
+                    <div class="instructor-name">{{ booking.session.instructor.get_full_name }}</div>
+                    <div class="session-subject">{{ booking.session.subject }}</div>
+                </div>
+            </div>
+            
+            <div class="session-details">
+                <div class="detail-item">
+                    <i class="isax isax-calendar"></i>
+                    <span>{{ booking.scheduled_date|date:"l, M d, Y" }}</span>
+                </div>
+                <div class="detail-item">
+                    <i class="isax isax-clock"></i>
+                    <span>{{ booking.scheduled_time|time:"g:i A" }} - {{ booking.end_time|time:"g:i A" }}</span>
+                </div>
+                <div class="detail-item">
+                    <i class="isax isax-user"></i>
+                    <span>{{ booking.num_students }} student{{ booking.num_students|pluralize }}</span>
+                </div>
+                <div class="detail-item">
+                    <i class="isax isax-wallet"></i>
+                    <span><strong>${{ booking.final_amount|floatformat:2 }}</strong></span>
+                </div>
+            </div>
+            
+            <div class="session-footer">
+                <span class="status-badge {{ booking.status }}">
+                    {{ booking.get_status_display }}
+                </span>
+                <a href="{% url 'students:booking_detail' booking.booking_id %}" class="view-details-btn">
+                    View Details <i class="fas fa-arrow-right"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    {% empty %}
+    <div class="col-12 w-100">
+        <div class="empty-state">
+            <i class="isax isax-calendar-search"></i>
+            <h5>No Sessions Found</h5>
+            <p>
+                {% if status_filter == 'all' %}
+                    You don't have any bookings yet.
+                {% elif status_filter == 'upcoming' %}
+                    You don't have any upcoming sessions.
+                {% elif status_filter == 'completed' %}
+                    You don't have any completed sessions yet.
+                {% else %}
+                    You don't have any cancelled sessions.
+                {% endif %}
+            </p>
+            <a href="{% url 'main:sessions_list' %}" class="btn btn-primary">
+                <i class="isax isax-search-normal me-2"></i> Find a Tutor
+            </a>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+
+<!-- Pagination -->
+{% if bookings.has_other_pages %}
+<div class="row align-items-center mt-4">
+    <div class="col-md-2">
+        <p class="pagination-text">Page {{ bookings.number }} of {{ bookings.paginator.num_pages }}</p>
+    </div>
+    <div class="col-md-10">
+        <ul class="pagination lms-page justify-content-center justify-content-md-end mt-2 mt-md-0">
+            {% if bookings.has_previous %}
+            <li class="page-item prev">
+                <a class="page-link" href="?filter={{ status_filter }}&page={{ bookings.previous_page_number }}"><i class="fas fa-angle-left"></i></a>
+            </li>
+            {% else %}
+            <li class="page-item prev disabled">
+                <a class="page-link" href="javascript:void(0)" tabindex="-1"><i class="fas fa-angle-left"></i></a>
+            </li>
+            {% endif %}
+
+            {% for num in bookings.paginator.page_range %}
+                {% if bookings.number == num %}
+                <li class="page-item active">
+                    <a class="page-link" href="javascript:void(0)">{{ num }}</a>
+                </li>
+                {% elif num > bookings.number|add:'-3' and num < bookings.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link" href="?filter={{ status_filter }}&page={{ num }}">{{ num }}</a>
+                </li>
+                {% endif %}
+            {% endfor %}
+
+            {% if bookings.has_next %}
+            <li class="page-item next">
+                <a class="page-link" href="?filter={{ status_filter }}&page={{ bookings.next_page_number }}"><i class="fas fa-angle-right"></i></a>
+            </li>
+            {% else %}
+            <li class="page-item next disabled">
+                <a class="page-link" href="javascript:void(0)"><i class="fas fa-angle-right"></i></a>
+            </li>
+            {% endif %}
+        </ul>
+    </div>
+</div>
+{% endif %}
+
+{% endblock %}

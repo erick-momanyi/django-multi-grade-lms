@@ -1,0 +1,478 @@
+{% extends 'instructors/base.html' %}
+{% load static %}
+
+{% block title %}Bookings | Levchary{% endblock %}
+
+{% block page_title %}Bookings{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item"><a href="{% url 'main:home' %}">Home</a></li>
+<li class="breadcrumb-item active" aria-current="page">Bookings</li>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<div class="row mb-4">
+    <div class="col-md-6 col-xl-4">
+        <a href="{% url 'instructors:bookings' %}?status=all" class="text-decoration-none">
+            <div class="card stat-card stat-card-primary {% if status_filter == 'all' %}active{% endif %}">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <span class="icon-box bg-primary-transparent me-2 flex-shrink-0">
+                            <i class="isax isax-calendar-1 fs-24 text-primary"></i>
+                        </span>
+                        <div>
+                            <span class="d-block">Total Bookings</span>
+                            <h4 class="fs-24 mt-1">{{ stats.total }}</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6 col-xl-4">
+        <a href="{% url 'instructors:bookings' %}?status=pending" class="text-decoration-none">
+            <div class="card stat-card stat-card-warning {% if status_filter == 'pending' %}active{% endif %}">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <span class="icon-box bg-warning-transparent me-2 flex-shrink-0">
+                            <i class="isax isax-clock fs-24 text-warning"></i>
+                        </span>
+                        <div>
+                            <span class="d-block">Pending</span>
+                            <h4 class="fs-24 mt-1">{{ stats.pending }}</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6 col-xl-4">
+        <a href="{% url 'instructors:bookings' %}?status=confirmed" class="text-decoration-none">
+            <div class="card stat-card stat-card-info {% if status_filter == 'confirmed' %}active{% endif %}">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <span class="icon-box bg-info-transparent me-2 flex-shrink-0">
+                            <i class="isax isax-tick-circle fs-24 text-info"></i>
+                        </span>
+                        <div>
+                            <span class="d-block">Past Confirmed</span>
+                            <h4 class="fs-24 mt-1">{{ stats.confirmed }}</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6 col-xl-4">
+        <a href="{% url 'instructors:bookings' %}?status=upcoming" class="text-decoration-none">
+            <div class="card stat-card stat-card-blue {% if status_filter == 'upcoming' %}active{% endif %}">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <span class="icon-box bg-blue-transparent me-2 flex-shrink-0">
+                            <i class="isax isax-calendar-tick fs-24 text-primary"></i>
+                        </span>
+                        <div>
+                            <span class="d-block">Upcoming</span>
+                            <h4 class="fs-24 mt-1">{{ stats.upcoming }}</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6 col-xl-4">
+        <a href="{% url 'instructors:bookings' %}?status=completed" class="text-decoration-none">
+            <div class="card stat-card stat-card-success {% if status_filter == 'completed' %}active{% endif %}">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <span class="icon-box bg-success-transparent me-2 flex-shrink-0">
+                            <i class="isax isax-verify fs-24 text-success"></i>
+                        </span>
+                        <div>
+                            <span class="d-block">Completed</span>
+                            <h4 class="fs-24 mt-1">{{ stats.completed }}</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+    <div class="col-md-6 col-xl-4">
+        <a href="{% url 'instructors:bookings' %}?status=cancelled" class="text-decoration-none">
+            <div class="card stat-card stat-card-danger {% if status_filter == 'cancelled' %}active{% endif %}">
+                <div class="card-body">
+                    <div class="d-flex align-items-center">
+                        <span class="icon-box bg-danger-transparent me-2 flex-shrink-0">
+                            <i class="isax isax-close-circle fs-24 text-danger"></i>
+                        </span>
+                        <div>
+                            <span class="d-block">Cancelled</span>
+                            <h4 class="fs-24 mt-1">{{ stats.cancelled }}</h4>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </a>
+    </div>
+</div>
+
+<style>
+.stat-card {
+    cursor: pointer;
+    transition: all 0.3s ease;
+    border: 2px solid transparent;
+    position: relative;
+    overflow: hidden;
+}
+
+.stat-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    opacity: 0.08;
+    z-index: 0;
+}
+
+.stat-card .card-body {
+    position: relative;
+    z-index: 1;
+}
+
+/* Default backgrounds for each card type */
+.stat-card-primary {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+}
+
+.stat-card-warning {
+    background: linear-gradient(135deg, rgba(255, 193, 7, 0.1) 0%, rgba(255, 152, 0, 0.1) 100%);
+}
+
+.stat-card-info {
+    background: linear-gradient(135deg, rgba(13, 202, 240, 0.1) 0%, rgba(0, 123, 255, 0.1) 100%);
+}
+
+.stat-card-blue {
+    background: linear-gradient(135deg, rgba(0, 123, 255, 0.1) 0%, rgba(102, 126, 234, 0.1) 100%);
+}
+
+.stat-card-success {
+    background: linear-gradient(135deg, rgba(25, 135, 84, 0.1) 0%, rgba(40, 167, 69, 0.1) 100%);
+}
+
+.stat-card-danger {
+    background: linear-gradient(135deg, rgba(220, 53, 69, 0.1) 0%, rgba(255, 82, 82, 0.1) 100%);
+}
+
+.stat-card:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+}
+
+.stat-card:hover::before {
+    opacity: 0.15;
+}
+
+/* Active state */
+.stat-card.active {
+    border: 2px solid #667eea;
+    box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+}
+
+.stat-card-primary.active {
+    background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+    border-color: #667eea;
+}
+
+.stat-card-warning.active {
+    background: linear-gradient(135deg, rgba(255, 193, 7, 0.2) 0%, rgba(255, 152, 0, 0.2) 100%);
+    border-color: #ffc107;
+}
+
+.stat-card-info.active {
+    background: linear-gradient(135deg, rgba(13, 202, 240, 0.2) 0%, rgba(0, 123, 255, 0.2) 100%);
+    border-color: #0dcaf0;
+}
+
+.stat-card-blue.active {
+    background: linear-gradient(135deg, rgba(0, 123, 255, 0.2) 0%, rgba(102, 126, 234, 0.2) 100%);
+    border-color: #007bff;
+}
+
+.stat-card-success.active {
+    background: linear-gradient(135deg, rgba(25, 135, 84, 0.2) 0%, rgba(40, 167, 69, 0.2) 100%);
+    border-color: #198754;
+}
+
+.stat-card-danger.active {
+    background: linear-gradient(135deg, rgba(220, 53, 69, 0.2) 0%, rgba(255, 82, 82, 0.2) 100%);
+    border-color: #dc3545;
+}
+
+.stat-card.active .card-body::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 4px 0 0 4px;
+}
+
+.stat-card-warning.active .card-body::before {
+    background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%);
+}
+
+.stat-card-info.active .card-body::before {
+    background: linear-gradient(135deg, #0dcaf0 0%, #007bff 100%);
+}
+
+.stat-card-blue.active .card-body::before {
+    background: linear-gradient(135deg, #007bff 0%, #667eea 100%);
+}
+
+.stat-card-success.active .card-body::before {
+    background: linear-gradient(135deg, #198754 0%, #28a745 100%);
+}
+
+.stat-card-danger.active .card-body::before {
+    background: linear-gradient(135deg, #dc3545 0%, #ff5252 100%);
+}
+
+.stat-card .card-body span.d-block {
+    color: #6c757d;
+    font-size: 14px;
+    font-weight: 500;
+}
+
+.stat-card.active .card-body span.d-block {
+    font-weight: 600;
+}
+
+.stat-card-primary.active .card-body span.d-block {
+    color: #667eea;
+}
+
+.stat-card-warning.active .card-body span.d-block {
+    color: #ff9800;
+}
+
+.stat-card-info.active .card-body span.d-block {
+    color: #0dcaf0;
+}
+
+.stat-card-blue.active .card-body span.d-block {
+    color: #007bff;
+}
+
+.stat-card-success.active .card-body span.d-block {
+    color: #198754;
+}
+
+.stat-card-danger.active .card-body span.d-block {
+    color: #dc3545;
+}
+
+.stat-card .card-body h4 {
+    color: #212529;
+    font-weight: 700;
+}
+
+.stat-card.active .card-body h4 {
+    font-weight: 800;
+}
+
+.stat-card-primary.active .card-body h4 {
+    color: #667eea;
+}
+
+.stat-card-warning.active .card-body h4 {
+    color: #ff9800;
+}
+
+.stat-card-info.active .card-body h4 {
+    color: #0dcaf0;
+}
+
+.stat-card-blue.active .card-body h4 {
+    color: #007bff;
+}
+
+.stat-card-success.active .card-body h4 {
+    color: #198754;
+}
+
+.stat-card-danger.active .card-body h4 {
+    color: #dc3545;
+}
+
+.stat-card .icon-box {
+    width: 48px;
+    height: 48px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 8px;
+    transition: all 0.3s ease;
+}
+
+.stat-card.active .icon-box {
+    transform: scale(1.1);
+}
+
+.stat-card-primary.active .icon-box {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%) !important;
+}
+
+.stat-card-warning.active .icon-box {
+    background: linear-gradient(135deg, #ffc107 0%, #ff9800 100%) !important;
+}
+
+.stat-card-info.active .icon-box {
+    background: linear-gradient(135deg, #0dcaf0 0%, #007bff 100%) !important;
+}
+
+.stat-card-blue.active .icon-box {
+    background: linear-gradient(135deg, #007bff 0%, #667eea 100%) !important;
+}
+
+.stat-card-success.active .icon-box {
+    background: linear-gradient(135deg, #198754 0%, #28a745 100%) !important;
+}
+
+.stat-card-danger.active .icon-box {
+    background: linear-gradient(135deg, #dc3545 0%, #ff5252 100%) !important;
+}
+
+.stat-card.active .icon-box i {
+    color: #fff !important;
+}
+</style>
+
+
+<div class="card">
+    <div class="card-header d-flex flex-wrap gap-2 align-items-center justify-content-between">
+        <h5 class="mb-0">All Bookings</h5>
+        <div class="d-flex gap-2 flex-wrap">
+            <form method="get" class="d-flex gap-2">
+                <div class="input-group">
+                    <input type="text" name="search" class="form-control" placeholder="Search bookings..." value="{{ search_query }}">
+                    <button class="btn btn-primary" type="submit">
+                        <i class="isax isax-search-normal-1"></i>
+                    </button>
+                </div>
+                <select name="status" class="form-select" onchange="this.form.submit()">
+                    <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Status</option>
+                    <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                    <option value="confirmed" {% if status_filter == 'confirmed' %}selected{% endif %}>Confirmed</option>
+                    <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+                    <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
+                </select>
+            </form>
+        </div>
+    </div>
+    <div class="card-body">
+        {% if bookings %}
+        <div class="table-responsive custom-table">
+            <table class="table">
+                <thead class="thead-light">
+                    <tr>
+                        <th>Booking ID</th>
+                        <th>Student</th>
+                        <th>Session</th>
+                        <th>Date & Time</th>
+                        <th>Students</th>
+                        <th>Earning</th>
+                        <th>Status</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for booking in bookings %}
+                    <tr>
+                        <td>
+                            <a href="{% url 'instructors:booking_detail' booking.booking_id %}" class="fw-medium text-primary">
+                                {{ booking.booking_id }}
+                            </a>
+                        </td>
+                        <td>
+                            <div class="d-flex align-items-center">
+                                <img src="{{ booking.student.get_avatar }}" class="avatar avatar-sm rounded-circle me-2" alt="">
+                                <div>
+                                    <p class="mb-0 fw-medium">{{ booking.student.get_full_name }}</p>
+                                    <small class="text-muted">{{ booking.student.email }}</small>
+                                </div>
+                            </div>
+                        </td>
+                        <td>{{ booking.session.subject|truncatewords:5 }}</td>
+                        <td>
+                            <div>
+                                <p class="mb-0">{{ booking.scheduled_date|date:"d M Y" }}</p>
+                                <small class="text-muted">{{ booking.scheduled_time|time:"h:i A" }} - {{ booking.end_time|time:"h:i A" }}</small>
+                            </div>
+                        </td>
+                        <td>
+                            <span class="badge bg-light text-dark">{{ booking.num_students }}</span>
+                        </td>
+                        <td>
+                            {% if booking.status == 'confirmed' %}
+                                <span class="text-warning">${{ booking.get_confirmed_instructor_earnings|floatformat:2 }}</span>
+                            {% else %}
+                                ${{ booking.get_instructor_earnings|floatformat:2 }}
+                            {% endif %}
+                        </td>
+                        <td>
+                            <span class="badge bg-{% if booking.status == 'confirmed' %}info{% elif booking.status == 'completed' %}success{% elif booking.status == 'pending' %}warning{% else %}secondary{% endif %}">
+                                {{ booking.get_status_display }}
+                            </span>
+                        </td>
+                        <td>
+                            <a href="{% url 'instructors:booking_detail' booking.booking_id %}" class="btn btn-sm btn-light">
+                                <i class="isax isax-eye"></i>
+                            </a>
+                        </td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+        
+        {% if bookings.has_other_pages %}
+        <nav aria-label="Page navigation">
+            <ul class="pagination justify-content-center mt-4">
+                {% if bookings.has_previous %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ bookings.previous_page_number }}{% if status_filter != 'all' %}&status={{ status_filter }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}">Previous</a>
+                </li>
+                {% endif %}
+                
+                {% for num in bookings.paginator.page_range %}
+                <li class="page-item {% if bookings.number == num %}active{% endif %}">
+                    <a class="page-link" href="?page={{ num }}{% if status_filter != 'all' %}&status={{ status_filter }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}">{{ num }}</a>
+                </li>
+                {% endfor %}
+                
+                {% if bookings.has_next %}
+                <li class="page-item">
+                    <a class="page-link" href="?page={{ bookings.next_page_number }}{% if status_filter != 'all' %}&status={{ status_filter }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}">Next</a>
+                </li>
+                {% endif %}
+            </ul>
+        </nav>
+        {% endif %}
+        
+        {% else %}
+        <div class="text-center py-5">
+            <i class="isax isax-calendar-1 fs-1 text-muted mb-3 d-block"></i>
+            <h6 class="fw-bold">No Bookings Found</h6>
+            <p class="text-muted">{% if search_query or status_filter != 'all' %}Try adjusting your filters{% else %}You don't have any bookings yet{% endif %}</p>
+        </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

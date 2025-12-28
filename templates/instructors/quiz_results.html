@@ -1,0 +1,83 @@
+{% extends 'instructors/base.html' %}
+{% load static %}
+
+{% block title %}Quiz Results | Levchary{% endblock %}
+
+{% block page_title %}Quiz Results{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item"><a href="{% url 'main:home' %}">Home</a></li>
+<li class="breadcrumb-item"><a href="{% url 'instructors:quiz' %}">Quiz</a></li>
+<li class="breadcrumb-item active" aria-current="page">Results</li>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<h5 class="page-title mb-4">Quiz Results Overview</h5>
+
+{% if quizzes %}
+    {% for quiz in quizzes %}
+    <div class="card mb-3">
+        <div class="card-body">
+            <div class="row align-items-center gy-3">
+                <div class="col-md-6">
+                    <div class="d-sm-flex align-items-center">
+                        <div class="quiz-img me-3 mb-2 mb-sm-0">
+                            <div class="bg-secondary-soft rounded p-3 d-flex align-items-center justify-content-center" style="width: 60px; height: 60px;">
+                                <i class="isax isax-award text-secondary" style="font-size: 30px;"></i>
+                            </div>
+                        </div>
+                        <div>
+                            <h6 class="mb-2">{{ quiz.title }}</h6>
+                            <div class="question-info d-flex align-items-center">
+                                <p class="d-flex align-items-center fs-14 me-2 pe-2 border-end mb-0">
+                                    <i class="isax isax-message-question5 text-primary-soft me-2"></i>
+                                    {{ quiz.get_questions_count }} Question{{ quiz.get_questions_count|pluralize }}
+                                </p>
+                                <p class="d-flex align-items-center fs-14 mb-0">
+                                    <i class="isax isax-clock5 text-secondary-soft me-2"></i>
+                                    {{ quiz.duration_minutes }} Minutes
+                                </p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-center">
+                        <h6 class="mb-1 fw-normal text-gray-5">Total Attempts</h6>
+                        <span class="fs-20 fw-bold text-gray-9">{{ quiz.total_attempts }}</span>
+                    </div>
+                </div>
+                <div class="col-md-3">
+                    <div class="text-center">
+                        <h6 class="mb-1 fw-normal text-gray-5">Average Score</h6>
+                        <span class="fs-20 fw-bold text-gray-9">
+                            {% if quiz.avg_score %}
+                                {{ quiz.avg_score|floatformat:1 }}%
+                            {% else %}
+                                -
+                            {% endif %}
+                        </span>
+                    </div>
+                </div>
+            </div>
+            <div class="mt-3 text-end">
+                <a href="{% url 'instructors:quiz_results_detail' quiz.id %}" class="btn btn-sm btn-secondary">
+                    View Detailed Results <i class="isax isax-arrow-right-3 ms-1"></i>
+                </a>
+            </div>
+        </div>
+    </div>
+    {% endfor %}
+{% else %}
+    <div class="card">
+        <div class="card-body text-center py-5">
+            <i class="isax isax-medal-star fs-1 text-muted mb-3 d-block"></i>
+            <h6 class="fw-bold">No Quiz Results</h6>
+            <p class="text-muted">Create quizzes and wait for students to take them to see results here.</p>
+            <a href="{% url 'instructors:quiz' %}" class="btn btn-secondary">Go to Quizzes</a>
+        </div>
+    </div>
+{% endif %}
+
+{% endblock %}

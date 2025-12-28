@@ -1,0 +1,567 @@
+{% extends 'admins/base.html' %}
+{% load static humanize %}
+
+{% block title %}{{ instructor.user.get_full_name }} - Instructor Details | Levchary{% endblock %}
+
+{% block page_title %}Instructor Details{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item"><a href="{% url 'admins:dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item"><a href="{% url 'admins:instructors' %}">Instructors</a></li>
+<li class="breadcrumb-item active" aria-current="page">{{ instructor.user.get_full_name }}</li>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .profile-header-card {
+        background: #fff;
+        border-bottom: 2px solid #e9ecef;
+        padding: 2rem;
+        margin-bottom: 1.5rem;
+    }
+
+    .profile-avatar {
+        width: 80px;
+        height: 80px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .stat-box {
+        background: #fff;
+        border-radius: 4px;
+        padding: 1rem;
+        border: 1px solid #e9ecef;
+        height: 100%;
+    }
+
+    .stat-box-value {
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #212529;
+        margin: 0.5rem 0 0 0;
+    }
+
+    .stat-box-label {
+        font-size: 0.813rem;
+        color: #6c757d;
+        font-weight: 400;
+    }
+
+    .info-card {
+        background: #fff;
+        border-radius: 4px;
+        padding: 1.5rem;
+        border: 1px solid #e9ecef;
+        margin-bottom: 1.5rem;
+    }
+
+    .info-card h6 {
+        font-size: 0.938rem;
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 1rem;
+        padding-bottom: 0;
+        border-bottom: none;
+    }
+
+    .info-row {
+        display: flex;
+        padding: 0.5rem 0;
+        border-bottom: none;
+    }
+
+    .info-label {
+        font-weight: 600;
+        color: #495057;
+        min-width: 140px;
+        font-size: 0.813rem;
+    }
+
+    .info-value {
+        color: #6c757d;
+        font-size: 0.813rem;
+    }
+
+    .subject-badge {
+        display: inline-block;
+        padding: 0.25rem 0.625rem;
+        background: #f8f9fa;
+        border-radius: 3px;
+        font-size: 0.75rem;
+        margin: 0.25rem;
+        color: #495057;
+        border: 1px solid #e9ecef;
+    }
+
+    .session-card {
+        background: #fff;
+        border-radius: 4px;
+        padding: 1rem;
+        border: 1px solid #e9ecef;
+        margin-bottom: 1rem;
+    }
+
+    .booking-avatar {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .review-card {
+        background: #fff;
+        padding: 1rem;
+        margin-bottom: 1rem;
+        border-radius: 4px;
+        border: 1px solid #e9ecef;
+        border-left: none;
+    }
+
+    .rating-stars {
+        color: #ffc107;
+        font-size: 0.813rem;
+    }
+
+    .action-btn-group {
+        display: flex;
+        gap: 0.5rem;
+        flex-wrap: wrap;
+    }
+
+    .nav-tabs {
+        border-bottom: 1px solid #e9ecef;
+    }
+
+    .nav-tabs .nav-link {
+        border: none;
+        color: #6c757d;
+        font-weight: 500;
+        padding: 0.75rem 1rem;
+        border-bottom: 2px solid transparent;
+        margin-bottom: -1px;
+        font-size: 0.875rem;
+    }
+
+    .nav-tabs .nav-link:hover {
+        color: #212529;
+        border-color: transparent;
+    }
+
+    .nav-tabs .nav-link.active {
+        color: #212529;
+        border-bottom-color: #212529;
+        background: transparent;
+    }
+
+    .table {
+        font-size: 0.813rem;
+    }
+
+    .table thead th {
+        border-bottom: 1px solid #e9ecef;
+        font-weight: 600;
+        color: #495057;
+        font-size: 0.75rem;
+        text-transform: uppercase;
+        letter-spacing: 0.3px;
+        background: #f8f9fa;
+    }
+</style>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<!-- Profile Header -->
+<div class="profile-header-card">
+    <div class="row align-items-center">
+        <div class="col-lg-8">
+            <div class="d-flex align-items-center">
+                <img src="{{ instructor.user.get_avatar }}" alt="{{ instructor.user.get_full_name }}" class="profile-avatar me-3">
+                <div>
+                    <h4 class="mb-1">
+                        {{ instructor.user.get_full_name }}
+                        {% if instructor.user.is_verified %}
+                            <i class="isax isax-verify" title="Verified"></i>
+                        {% endif %}
+                    </h4>
+                    <p class="mb-2">{{ instructor.user.email }}</p>
+                    <div class="d-flex align-items-center gap-2">
+                        {% if instructor.is_approved %}
+                            <span class="badge bg-success">Approved</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">Pending Approval</span>
+                        {% endif %}
+                        <span class="badge bg-light text-dark">Joined {{ instructor.created_at|date:"M d, Y" }}</span>
+                        {% if instructor.user.is_active %}
+                            <span class="badge bg-info">Active</span>
+                        {% else %}
+                            <span class="badge bg-secondary">Inactive</span>
+                        {% endif %}
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+            <div class="action-btn-group justify-content-lg-end">
+                {% if not instructor.is_approved %}
+                <form method="post" action="{% url 'admins:instructor_approve' instructor.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-success">
+                        <i class="isax isax-tick-circle me-1"></i>Approve
+                    </button>
+                </form>
+                {% else %}
+                <form method="post" action="{% url 'admins:instructor_suspend' instructor.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-warning" onclick="return confirm('Are you sure you want to suspend this instructor?')">
+                        <i class="isax isax-close-circle me-1"></i>Suspend
+                    </button>
+                </form>
+                {% endif %}
+                <form method="post" action="{% url 'admins:instructor_delete' instructor.id %}" class="d-inline">
+                    {% csrf_token %}
+                    <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete this instructor? This action cannot be undone.')">
+                        <i class="isax isax-trash me-1"></i>Delete
+                    </button>
+                </form>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Statistics -->
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="stat-box primary">
+            <div class="stat-box-label">Total Bookings</div>
+            <div class="stat-box-value">{{ total_bookings }}</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="stat-box success">
+            <div class="stat-box-label">Total Earnings</div>
+            <div class="stat-box-value">${{ total_earnings|floatformat:0|intcomma }}</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="stat-box info">
+            <div class="stat-box-label">Active Sessions</div>
+            <div class="stat-box-value">{{ active_sessions }}</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="stat-box warning">
+            <div class="stat-box-label">Total Students</div>
+            <div class="stat-box-value">{{ total_students }}</div>
+        </div>
+    </div>
+</div>
+
+<!-- Tabs -->
+<ul class="nav nav-tabs mb-4" id="instructorTabs" role="tablist">
+    <li class="nav-item" role="presentation">
+        <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab">
+            <i class="isax isax-user me-1"></i>Overview
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="sessions-tab" data-bs-toggle="tab" data-bs-target="#sessions" type="button" role="tab">
+            <i class="isax isax-book me-1"></i>Sessions ({{ sessions.count }})
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="bookings-tab" data-bs-toggle="tab" data-bs-target="#bookings" type="button" role="tab">
+            <i class="isax isax-calendar-tick me-1"></i>Bookings ({{ recent_bookings.count }})
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="reviews-tab" data-bs-toggle="tab" data-bs-target="#reviews" type="button" role="tab">
+            <i class="isax isax-star me-1"></i>Reviews ({{ recent_reviews.count }})
+        </button>
+    </li>
+</ul>
+
+<div class="tab-content" id="instructorTabsContent">
+    <!-- Overview Tab -->
+    <div class="tab-pane fade show active" id="overview" role="tabpanel">
+        <div class="row">
+            <div class="col-lg-6">
+                <div class="info-card">
+                    <h6><i class="isax isax-user me-2"></i>Personal Information</h6>
+                    <div class="info-row">
+                        <div class="info-label">Full Name:</div>
+                        <div class="info-value">{{ instructor.user.get_full_name }}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Email:</div>
+                        <div class="info-value">{{ instructor.user.email }}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Phone:</div>
+                        <div class="info-value">{{ instructor.user.phone|default:"Not provided" }}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Gender:</div>
+                        <div class="info-value">{{ instructor.user.get_gender_display_text }}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Location:</div>
+                        <div class="info-value">{{ instructor.user.location|default:"Not provided" }}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Date of Birth:</div>
+                        <div class="info-value">{{ instructor.user.date_of_birth|date:"M d, Y"|default:"Not provided" }}</div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <div class="info-card">
+                    <h6><i class="isax isax-teacher me-2"></i>Professional Information</h6>
+                    <div class="info-row">
+                        <div class="info-label">Hourly Rate:</div>
+                        <div class="info-value">${{ instructor.hourly_rate|floatformat:2 }}/hour</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Experience:</div>
+                        <div class="info-value">{{ instructor.experience_years }} years</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Rating:</div>
+                        <div class="info-value">
+                            <span class="rating-stars">
+                                {% for i in "12345" %}
+                                    {% if forloop.counter <= instructor.rating %}
+                                        <i class="fas fa-star"></i>
+                                    {% else %}
+                                        <i class="far fa-star"></i>
+                                    {% endif %}
+                                {% endfor %}
+                            </span>
+                            {{ instructor.rating|floatformat:1 }} ({{ instructor.total_reviews }} reviews)
+                        </div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Total Sessions:</div>
+                        <div class="info-value">{{ instructor.total_sessions }}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Status:</div>
+                        <div class="info-value">
+                            {% if instructor.is_approved %}
+                                <span class="badge bg-success">Approved</span>
+                            {% else %}
+                                <span class="badge bg-warning text-dark">Pending</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="col-12">
+                <div class="info-card">
+                    <h6><i class="isax isax-book me-2"></i>Subjects</h6>
+                    <div>
+                        {% for subject in instructor.get_subjects_list %}
+                            <span class="subject-badge">{{ subject }}</span>
+                        {% empty %}
+                            <p class="text-muted">No subjects listed</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+
+            {% if instructor.bio %}
+            <div class="col-12">
+                <div class="info-card">
+                    <h6><i class="isax isax-document-text me-2"></i>Bio</h6>
+                    <p class="mb-0">{{ instructor.bio }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if instructor.education %}
+            <div class="col-12">
+                <div class="info-card">
+                    <h6><i class="isax isax-award me-2"></i>Education</h6>
+                    <p class="mb-0">{{ instructor.education|linebreaks }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if instructor.certifications %}
+            <div class="col-12">
+                <div class="info-card">
+                    <h6><i class="isax isax-medal-star me-2"></i>Certifications</h6>
+                    <p class="mb-0">{{ instructor.certifications|linebreaks }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if instructor.languages %}
+            <div class="col-12">
+                <div class="info-card">
+                    <h6><i class="isax isax-global me-2"></i>Languages</h6>
+                    <div>
+                        {% for language in instructor.get_languages_list %}
+                            <span class="subject-badge">{{ language }}</span>
+                        {% empty %}
+                            <p class="text-muted">No languages listed</p>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </div>
+
+    <!-- Sessions Tab -->
+    <div class="tab-pane fade" id="sessions" role="tabpanel">
+        {% if sessions %}
+            {% for session in sessions %}
+            <div class="session-card">
+                <div class="row align-items-center">
+                    <div class="col-lg-8">
+                        <h6 class="mb-1">{{ session.subject }}</h6>
+                        <p class="text-muted mb-2 small">{{ session.description|truncatewords:20 }}</p>
+                        <div class="d-flex align-items-center gap-3 flex-wrap">
+                            <span class="small">
+                                <i class="isax isax-clock me-1"></i>{{ session.duration }} min
+                            </span>
+                            <span class="small">
+                                <i class="isax isax-dollar-circle me-1"></i>${{ session.base_price|floatformat:2 }}
+                            </span>
+                            <span class="small">
+                                <i class="isax isax-calendar-tick me-1"></i>{{ session.get_bookings_count }} bookings
+                            </span>
+                            {% if session.status == 'active' %}
+                                <span class="badge bg-success">Active</span>
+                            {% else %}
+                                <span class="badge bg-secondary">{{ session.get_status_display }}</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="col-lg-4 text-lg-end mt-3 mt-lg-0">
+                        <div class="text-muted small">Created {{ session.created_at|date:"M d, Y" }}</div>
+                    </div>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="info-card text-center py-5">
+                <i class="isax isax-book fs-1 text-muted mb-3 d-block"></i>
+                <p class="text-muted">No sessions created yet</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <h5 class="mb-4">Recent 10 Bookings</h5>
+    <!-- Bookings Tab -->
+    <div class="tab-pane fade" id="bookings" role="tabpanel">
+        {% if recent_bookings %}
+        <div class="info-card">
+            <div class="table-responsive">
+                <table class="table table-hover">
+                    <thead>
+                        <tr>
+                            <th>Booking ID</th>
+                            <th>Student</th>
+                            <th>Session</th>
+                            <th>Date</th>
+                            <th>Amount</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {% for booking in recent_bookings %}
+                        <tr>
+                            <td>{{ booking.booking_id }}</td>
+                            <td>
+                                <div class="d-flex align-items-center">
+                                    <img src="{{ booking.student.get_avatar }}" alt="{{ booking.student.get_full_name }}" class="booking-avatar me-2">
+                                    <span>{{ booking.student.get_full_name }}</span>
+                                </div>
+                            </td>
+                            <td>{{ booking.session.subject|truncatewords:5 }}</td>
+                            <td>{{ booking.scheduled_date|date:"M d, Y" }}</td>
+                            <td>${{ booking.final_amount|floatformat:2 }}</td>
+                            <td>
+                                {% if booking.status == 'completed' %}
+                                    <span class="badge bg-success">Completed</span>
+                                {% elif booking.status == 'confirmed' %}
+                                    <span class="badge bg-info">Confirmed</span>
+                                {% elif booking.status == 'pending' %}
+                                    <span class="badge bg-warning">Pending</span>
+                                {% else %}
+                                    <span class="badge bg-danger">Cancelled</span>
+                                {% endif %}
+                            </td>
+                        </tr>
+                        {% endfor %}
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        {% else %}
+            <div class="info-card text-center py-5">
+                <i class="isax isax-calendar-remove fs-1 text-muted mb-3 d-block"></i>
+                <p class="text-muted">No bookings yet</p>
+            </div>
+        {% endif %}
+    </div>
+
+    <!-- Reviews Tab -->
+    <div class="tab-pane fade" id="reviews" role="tabpanel">
+        {% if recent_reviews %}
+            {% for review in recent_reviews %}
+            <div class="review-card">
+                <div class="d-flex justify-content-between align-items-start mb-2">
+                    <div class="d-flex align-items-center">
+                        <img src="{{ review.student.get_avatar }}" alt="{{ review.student.get_full_name }}" class="booking-avatar me-2">
+                        <div>
+                            <h6 class="mb-0">{{ review.student.get_full_name }}</h6>
+                            <small class="text-muted">{{ review.created_at|date:"M d, Y" }}</small>
+                        </div>
+                    </div>
+                    <div class="rating-stars">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= review.rating %}
+                                <i class="fas fa-star"></i>
+                            {% else %}
+                                <i class="far fa-star"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+                <p class="mb-0">{{ review.comment }}</p>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="info-card text-center py-5">
+                <i class="isax isax-star fs-1 text-muted mb-3 d-block"></i>
+                <p class="text-muted">No reviews yet</p>
+            </div>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}
+
+{% block extra_js %}
+<script>
+$(document).ready(function() {
+    // Initialize Bootstrap tabs
+    var triggerTabList = [].slice.call(document.querySelectorAll('#instructorTabs button'))
+    triggerTabList.forEach(function (triggerEl) {
+        var tabTrigger = new bootstrap.Tab(triggerEl)
+        
+        triggerEl.addEventListener('click', function (event) {
+            event.preventDefault()
+            tabTrigger.show()
+        })
+    })
+});
+</script>
+{% endblock %}
+    

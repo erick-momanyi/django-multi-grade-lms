@@ -1,0 +1,220 @@
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{% block meta_description %}Levchary - Advanced Learning Management System{% endblock %}">
+    <meta name="keywords" content="{% block meta_keywords %}LMS, Learning Management System, e-learning, online courses{% endblock %}">
+    <meta name="author" content="Levchary">
+    <meta name="robots" content="index, follow">
+    
+    <title>{% block title %}Dashboard | Levchary{% endblock %}</title>
+
+    {% load static %}
+
+    <link rel="shortcut icon" href="{% static 'img/favicon.png' %}"> 
+    <link rel="apple-touch-icon" href="{% static 'img/apple-icon.png' %}">
+
+    <script src="{% static 'js/theme-script.js' %}"></script>
+    
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'plugins/fontawesome/css/fontawesome.min.css' %}">
+    <link rel="stylesheet" href="{% static 'plugins/fontawesome/css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'plugins/feather/feather.css' %}">
+    <link rel="stylesheet" href="{% static 'plugins/daterangepicker/daterangepicker.css' %}">
+    <link rel="stylesheet" href="{% static 'css/iconsax.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <style>
+        .content {
+            padding: 40px 0 !important;
+        }
+    </style>
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body>
+
+    <div class="main-wrapper">
+
+        {% include 'includes/header_topbar.html' %}
+    
+        {% include 'includes/header.html' %}
+
+        {% comment %} <div class="breadcrumb-bar text-center">
+            <div class="container">
+                <div class="row">
+                    <div class="col-md-12 col-12">
+                        <h2 class="breadcrumb-title mb-2">{% block page_title %}Dashboard{% endblock %}</h2>
+                        <nav aria-label="breadcrumb">
+                            <ol class="breadcrumb justify-content-center mb-0">
+                                <li class="breadcrumb-item"><a href="{% url 'main:home' %}">Home</a></li>
+                                {% block breadcrumb_items %}
+                                <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
+                                {% endblock %}
+                            </ol>
+                        </nav>
+                    </div>
+                </div>
+            </div>
+        </div> {% endcomment %}
+
+        <div class="content">
+            <div class="container">
+                <div class="instructor-profile">
+                    <div class="instructor-profile-bg">
+                        <img src="{% static 'img/bg/card-bg-01.png' %}" class="instructor-profile-bg-1" alt="">
+                    </div>
+                    <div class="row align-items-center row-gap-3">
+                        <div class="col-md-6">
+                            <div class="d-flex align-items-center">
+                                <span class="avatar flex-shrink-0 avatar-xxl avatar-rounded me-3 border border-white border-3 position-relative">
+                                    <img src="{{ user.get_avatar }}" alt="{{ user.get_full_name }}">
+                                    {% if user.is_verified %}
+                                    <span class="verify-tick"><i class="isax isax-verify5"></i></span>
+                                    {% endif %}
+                                </span>
+                                <div>
+                                    <h5 class="mb-1 text-white d-inline-flex align-items-center">
+                                        {{ user.get_full_name }}
+                                        <a href="{% url 'instructors:profile' %}" class="link-light fs-16 ms-2">
+                                            <i class="isax isax-edit-2"></i>
+                                        </a>
+                                    </h5>
+                                    <p class="text-light">Instructor</p>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-6">
+                            <div class="d-flex align-items-center flex-wrap gap-3 justify-content-md-end">
+                                <a href="{% url 'instructors:add_session' %}" class="btn btn-white rounded-pill">Add New Session</a>
+                                <a href="{% url 'users:lock_screen' %}" class="btn btn-secondary rounded-pill">Lock Dashboard</a>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <div class="row">
+                    <div class="col-lg-3 theiaStickySidebar">
+                        {% include 'instructors/includes/sidebar.html' %}
+                    </div>
+
+                    <div class="col-lg-9">
+                        {% block dashboard_content %}{% endblock %}
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <footer class="footer">
+            <div class="footer-bg">
+                <img src="{% static 'img/bg/footer-bg-01.png' %}" class="footer-bg-1" alt="">
+                <img src="{% static 'img/bg/footer-bg-02.png' %}" class="footer-bg-2" alt="">
+            </div>
+            <div class="footer-top">
+                <div class="container">
+                    <div class="row row-gap-4">
+                        <div class="col-lg-4">
+                            <div class="footer-about">
+                                <div class="footer-logo">
+                                    <img src="{% static 'img/logo.svg' %}" alt="Levchary Logo">
+                                </div>
+                                <p>Connect with expert tutors for personalized learning experiences. Levchary makes quality education accessible to everyone.</p>
+                                <div class="d-flex align-items-center">
+                                    <a href="#" class="me-2"><img src="{% static 'img/icon/appstore.svg' %}" alt="App Store"></a>
+                                    <a href="#"><img src="{% static 'img/icon/googleplay.svg' %}" alt="Google Play"></a>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-lg-8">
+                            <div class="row row-gap-4">
+                                <div class="col-lg-3">
+                                    <div class="footer-widget footer-menu">
+                                        <h5 class="footer-title">For Instructors</h5>
+                                        <ul>
+                                            <li><a href="{% url 'main:sessions_list' %}">Browse Sessions</a></li>
+                                            <li><a href="{% url 'users:login' %}">Login</a></li>
+                                            <li><a href="{% url 'users:signup' %}">Register</a></li>
+                                            <li><a href="{% url 'instructors:dashboard' %}">Dashboard</a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="col-lg-3">
+                                    <div class="footer-widget footer-menu">
+                                        <h5 class="footer-title">For Students</h5>
+                                        <ul>
+                                            <li><a href="{% url 'students:dashboard' %}">Student Dashboard</a></li>
+                                            <li><a href="{% url 'users:login' %}">Login</a></li>
+                                            <li><a href="{% url 'users:signup' %}">Register</a></li>
+                                            <li><a href="{% url 'main:faq' %}">FAQ</a></li>
+                                        </ul>
+                                    </div>
+                                </div>
+                                <div class="col-lg-6">
+                                    <div class="footer-widget footer-contact">
+                                        <h5 class="footer-title">Newsletter</h5>
+                                        <div class="subscribe-input">
+                                            <form action="javascript:void(0);">
+                                                <input type="email" class="form-control" placeholder="Enter your Email Address">
+                                                <button type="submit" class="btn btn-primary btn-sm inline-flex align-items-center">
+                                                    <i class="isax isax-send-2 me-1"></i>Subscribe
+                                                </button>
+                                            </form>
+                                        </div>
+                                        <div class="footer-contact-info">
+                                            <div class="footer-address d-flex align-items-center">
+                                                <img src="{% static 'img/icon/icon-20.svg' %}" alt="Location" class="img-fluid me-2">
+                                                <p>Arusha, Tanzania</p>
+                                            </div>
+                                            <div class="footer-address d-flex align-items-center">
+                                                <img src="{% static 'img/icon/icon-19.svg' %}" alt="Email" class="img-fluid me-2">
+                                                <p><a href="mailto:info@levchary.com">info@levchary.com</a></p>
+                                            </div>
+                                            <div class="footer-address d-flex align-items-center">
+                                                <img src="{% static 'img/icon/icon-21.svg' %}" alt="Phone" class="img-fluid me-2">
+                                                <p>+255 123 456 789</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <div class="footer-bottom">
+                <div class="container">
+                    <div class="row row-gap-2">
+                        <div class="col-md-6">
+                            <div class="text-center text-md-start">
+                                <p class="text-white">Copyright &copy; {% now "Y" %} Levchary. All rights reserved.</p>
+                            </div>
+                        </div>
+                        <div class="col-md-6">
+                            <div>
+                                <ul class="d-flex align-items-center justify-content-center justify-content-md-end footer-link">
+                                    <li><a href="{% url 'main:terms' %}">Terms & Conditions</a></li>
+                                    <li><a href="{% url 'main:privacy' %}">Privacy Policy</a></li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </footer>
+
+    </div>
+
+    <script src="{% static 'js/jquery-3.7.1.min.js' %}"></script>
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/moment.min.js' %}"></script>
+    <script src="{% static 'plugins/daterangepicker/daterangepicker.js' %}"></script>
+    <script src="{% static 'plugins/apexchart/apexcharts.min.js' %}"></script>
+    <script src="{% static 'plugins/theia-sticky-sidebar/ResizeSensor.js' %}"></script>
+    <script src="{% static 'plugins/theia-sticky-sidebar/theia-sticky-sidebar.js' %}"></script>
+    <script src="{% static 'js/script.js' %}"></script>
+
+    {% block extra_js %}{% endblock %}
+    
+</body>
+</html>

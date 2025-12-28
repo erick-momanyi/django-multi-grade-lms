@@ -1,0 +1,639 @@
+{% extends 'admins/base.html' %}
+{% load static %}
+
+{% block title %}Review Management | Levchary{% endblock %}
+
+{% block page_title %}Review Management{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="breadcrumb-item"><a href="{% url 'admins:dashboard' %}">Dashboard</a></li>
+<li class="breadcrumb-item active" aria-current="page">Reviews</li>
+{% endblock %}
+
+{% block extra_css %}
+<style>
+    .stats-card {
+        background: #fff;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        height: 100%;
+        position: relative;
+        overflow: hidden;
+        transition: all 0.3s ease;
+    }
+
+    .stats-card:hover {
+        transform: translateY(-5px);
+        box-shadow: 0 8px 16px rgba(0,0,0,0.12);
+    }
+
+    .stats-card::before {
+        content: '';
+        position: absolute;
+        top: 0;
+        left: 0;
+        width: 4px;
+        height: 100%;
+    }
+
+    .stats-card.primary::before {
+        background: linear-gradient(180deg, #FF6B35 0%, #E85A2A 100%);
+    }
+
+    .stats-card.success::before {
+        background: linear-gradient(180deg, #10b981 0%, #059669 100%);
+    }
+
+    .stats-card.warning::before {
+        background: linear-gradient(180deg, #f59e0b 0%, #d97706 100%);
+    }
+
+    .stats-card.danger::before {
+        background: linear-gradient(180deg, #dc2626 0%, #b91c1c 100%);
+    }
+
+    .stats-header {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        margin-bottom: 16px;
+    }
+
+    .stats-icon {
+        width: 48px;
+        height: 48px;
+        border-radius: 12px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+    }
+
+    .stats-icon.primary {
+        background: rgba(255, 107, 53, 0.1);
+        color: #FF6B35;
+    }
+
+    .stats-icon.success {
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+    }
+
+    .stats-icon.warning {
+        background: rgba(245, 158, 11, 0.1);
+        color: #f59e0b;
+    }
+
+    .stats-icon.danger {
+        background: rgba(220, 38, 38, 0.1);
+        color: #dc2626;
+    }
+
+    .stats-label {
+        font-size: 14px;
+        color: #6c757d;
+        font-weight: 500;
+        margin-bottom: 8px;
+    }
+
+    .stats-value {
+        font-size: 32px;
+        font-weight: 700;
+        color: #212529;
+        line-height: 1;
+    }
+
+    .filter-section {
+        background: #fff;
+        border-radius: 12px;
+        padding: 1.5rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 2rem;
+    }
+
+    .tab-list {
+        margin-bottom: 2rem;
+    }
+
+    .tab-list .nav {
+        background: #f9fafb;
+        padding: 8px;
+        border-radius: 12px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
+    }
+
+    .tab-list .nav-item {
+        flex: 1;
+        min-width: 120px;
+    }
+
+    .tab-list .nav-item a {
+        display: block;
+        padding: 12px 20px;
+        text-align: center;
+        border-radius: 8px;
+        color: #6c757d;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.3s ease;
+        white-space: nowrap;
+    }
+
+    .tab-list .nav-item a:hover {
+        background: rgba(255, 107, 53, 0.1);
+        color: #FF6B35;
+    }
+
+    .tab-list .nav-item a.active {
+        background: #FF6B35;
+        color: white;
+        box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+    }
+
+    .tab-list .nav li {
+        margin-bottom: 0px;
+    }
+
+    .review-card {
+        background: #fff;
+        border-radius: 12px;
+        padding: 24px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        margin-bottom: 1.5rem;
+        transition: all 0.3s ease;
+    }
+
+    .review-card:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+    }
+
+    .review-header {
+        display: flex;
+        justify-content: space-between;
+        align-items: start;
+        margin-bottom: 16px;
+        flex-wrap: wrap;
+        gap: 1rem;
+    }
+
+    .user-info {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .user-avatar {
+        width: 50px;
+        height: 50px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .user-name {
+        font-weight: 600;
+        color: #212529;
+        margin: 0;
+        font-size: 16px;
+    }
+
+    .user-email {
+        font-size: 13px;
+        color: #6c757d;
+        margin: 0;
+    }
+
+    .rating-stars {
+        display: flex;
+        gap: 4px;
+        margin-top: 4px;
+    }
+
+    .rating-stars i {
+        color: #fbbf24;
+        font-size: 16px;
+    }
+
+    .rating-stars i.empty {
+        color: #d1d5db;
+    }
+
+    .review-meta {
+        display: flex;
+        gap: 16px;
+        align-items: center;
+        flex-wrap: wrap;
+    }
+
+    .status-badge {
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 12px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+    }
+
+    .status-approved {
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+    }
+
+    .status-pending {
+        background: rgba(245, 158, 11, 0.1);
+        color: #f59e0b;
+    }
+
+    .status-flagged {
+        background: rgba(220, 38, 38, 0.1);
+        color: #dc2626;
+    }
+
+    .review-date {
+        font-size: 13px;
+        color: #6c757d;
+    }
+
+    .review-content {
+        margin-bottom: 16px;
+    }
+
+    .review-comment {
+        font-size: 15px;
+        color: #374151;
+        line-height: 1.6;
+        margin-bottom: 12px;
+    }
+
+    .review-for {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        padding: 12px;
+        background: #f9fafb;
+        border-radius: 8px;
+        margin-bottom: 16px;
+    }
+
+    .review-for-label {
+        font-size: 13px;
+        color: #6c757d;
+        font-weight: 500;
+    }
+
+    .review-for-name {
+        font-size: 14px;
+        color: #212529;
+        font-weight: 600;
+    }
+
+    .review-actions {
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+    }
+
+    .action-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        padding: 8px 16px;
+        border-radius: 6px;
+        font-size: 13px;
+        font-weight: 600;
+        text-decoration: none;
+        transition: all 0.2s ease;
+        border: none;
+        cursor: pointer;
+    }
+
+    .btn-approve {
+        background: rgba(16, 185, 129, 0.1);
+        color: #10b981;
+    }
+
+    .btn-approve:hover {
+        background: #10b981;
+        color: white;
+    }
+
+    .btn-flag {
+        background: rgba(245, 158, 11, 0.1);
+        color: #f59e0b;
+    }
+
+    .btn-flag:hover {
+        background: #f59e0b;
+        color: white;
+    }
+
+    .btn-delete {
+        background: rgba(220, 38, 38, 0.1);
+        color: #dc2626;
+    }
+
+    .btn-delete:hover {
+        background: #dc2626;
+        color: white;
+    }
+
+    .empty-state {
+        text-align: center;
+        padding: 80px 20px;
+        background: #f9fafb;
+        border-radius: 12px;
+        border: 2px dashed #d1d5db;
+    }
+
+    .empty-state i {
+        font-size: 80px;
+        color: #d1d5db;
+        margin-bottom: 24px;
+    }
+
+    .empty-state h5 {
+        font-size: 24px;
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 12px;
+    }
+
+    .empty-state p {
+        font-size: 16px;
+        color: #6c757d;
+        margin-bottom: 0;
+    }
+
+    .session-info {
+        font-size: 13px;
+        color: #6c757d;
+        margin-top: 4px;
+    }
+
+    @media (max-width: 768px) {
+        .stats-card h4 {
+            font-size: 24px;
+        }
+
+        .tab-list .nav-item {
+            min-width: 100%;
+        }
+
+        .review-header {
+            flex-direction: column;
+        }
+
+        .review-actions {
+            width: 100%;
+        }
+
+        .action-btn {
+            flex: 1;
+            justify-content: center;
+        }
+    }
+</style>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<div class="row g-3 mb-4">
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="stats-card primary">
+            <div class="stats-header">
+                <div class="stats-icon primary">
+                    <i class="isax isax-star"></i>
+                </div>
+            </div>
+            <div class="stats-label">Total Reviews</div>
+            <div class="stats-value">{{ stats.total }}</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="stats-card success">
+            <div class="stats-header">
+                <div class="stats-icon success">
+                    <i class="isax isax-tick-circle"></i>
+                </div>
+            </div>
+            <div class="stats-label">Approved</div>
+            <div class="stats-value">{{ stats.approved }}</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="stats-card warning">
+            <div class="stats-header">
+                <div class="stats-icon warning">
+                    <i class="isax isax-clock"></i>
+                </div>
+            </div>
+            <div class="stats-label">Pending</div>
+            <div class="stats-value">{{ stats.pending }}</div>
+        </div>
+    </div>
+    <div class="col-xl-3 col-lg-6 col-md-6">
+        <div class="stats-card danger">
+            <div class="stats-header">
+                <div class="stats-icon danger">
+                    <i class="isax isax-flag"></i>
+                </div>
+            </div>
+            <div class="stats-label">Flagged</div>
+            <div class="stats-value">{{ stats.flagged }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="page-title d-flex align-items-center justify-content-between mb-4">
+    <h5 class="fw-bold mb-0">Manage Reviews</h5>
+</div>
+
+<div class="filter-section">
+    <form method="get" action="{% url 'admins:reviews' %}">
+        <div class="row g-3 align-items-end">
+            <div class="col-lg-3">
+                <label class="form-label">Search</label>
+                <input type="text" name="search" class="form-control" placeholder="Search reviews..." value="{{ search_query }}">
+            </div>
+            <div class="col-lg-2">
+                <label class="form-label">Rating</label>
+                <select name="rating" class="form-select">
+                    <option value="all" {% if current_rating == 'all' %}selected{% endif %}>All Ratings</option>
+                    <option value="5" {% if current_rating == '5' %}selected{% endif %}>5 Stars</option>
+                    <option value="4" {% if current_rating == '4' %}selected{% endif %}>4 Stars</option>
+                    <option value="3" {% if current_rating == '3' %}selected{% endif %}>3 Stars</option>
+                    <option value="2" {% if current_rating == '2' %}selected{% endif %}>2 Stars</option>
+                    <option value="1" {% if current_rating == '1' %}selected{% endif %}>1 Star</option>
+                </select>
+            </div>
+            <div class="col-lg-3">
+                <label class="form-label">Sort By</label>
+                <select name="sort" class="form-select">
+                    <option value="-created_at" {% if sort_by == '-created_at' %}selected{% endif %}>Newest First</option>
+                    <option value="created_at" {% if sort_by == 'created_at' %}selected{% endif %}>Oldest First</option>
+                    <option value="-rating" {% if sort_by == '-rating' %}selected{% endif %}>Highest Rating</option>
+                    <option value="rating" {% if sort_by == 'rating' %}selected{% endif %}>Lowest Rating</option>
+                </select>
+            </div>
+            <div class="col-lg-2">
+                <button type="submit" class="btn btn-primary w-100">
+                    <i class="isax isax-filter-search me-1"></i>Filter
+                </button>
+            </div>
+        </div>
+    </form>
+</div>
+
+<div class="tab-list">
+    <ul class="nav" role="tablist">
+        <li class="nav-item" role="presentation">
+            <a href="?status=all&rating={{ current_rating }}&search={{ search_query }}&sort={{ sort_by }}" class="{% if current_status == 'all' %}active{% endif %}">
+                All ({{ stats.total }})
+            </a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a href="?status=approved&rating={{ current_rating }}&search={{ search_query }}&sort={{ sort_by }}" class="{% if current_status == 'approved' %}active{% endif %}">
+                Approved ({{ stats.approved }})
+            </a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a href="?status=pending&rating={{ current_rating }}&search={{ search_query }}&sort={{ sort_by }}" class="{% if current_status == 'pending' %}active{% endif %}">
+                Pending ({{ stats.pending }})
+            </a>
+        </li>
+        <li class="nav-item" role="presentation">
+            <a href="?status=flagged&rating={{ current_rating }}&search={{ search_query }}&sort={{ sort_by }}" class="{% if current_status == 'flagged' %}active{% endif %}">
+                Flagged ({{ stats.flagged }})
+            </a>
+        </li>
+    </ul>
+</div>
+
+{% if reviews %}
+    {% for review in reviews %}
+    <div class="review-card">
+        <div class="review-header">
+            <div class="user-info">
+                <img src="{{ review.student.get_avatar }}" alt="{{ review.student.get_full_name }}" class="user-avatar">
+                <div>
+                    <p class="user-name">{{ review.student.get_full_name }}</p>
+                    <p class="user-email">{{ review.student.email }}</p>
+                    <div class="rating-stars">
+                        {% for i in "12345" %}
+                            {% if forloop.counter <= review.rating %}
+                                <i class="fas fa-star"></i>
+                            {% else %}
+                                <i class="fas fa-star empty"></i>
+                            {% endif %}
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+            <div class="review-meta">
+                {% if review.is_flagged %}
+                    <span class="status-badge status-flagged">Flagged</span>
+                {% elif review.is_approved %}
+                    <span class="status-badge status-approved">Approved</span>
+                {% else %}
+                    <span class="status-badge status-pending">Pending</span>
+                {% endif %}
+                <span class="review-date">{{ review.created_at|date:"d M Y, h:i A" }}</span>
+            </div>
+        </div>
+
+        <div class="review-for">
+            <span class="review-for-label">Review for:</span>
+            <span class="review-for-name">
+                <a href="{% url 'admins:instructor_detail' review.instructor.instructor_profile.id %}" class="text-dark">
+                    {{ review.instructor.get_full_name }}
+                </a>
+            </span>
+            <span class="mx-2">•</span>
+            <span class="session-info">{{ review.booking.session.subject|truncatewords:8 }}</span>
+        </div>
+
+        <div class="review-content">
+            <p class="review-comment">{{ review.comment }}</p>
+        </div>
+
+        <div class="review-actions">
+            {% if not review.is_approved %}
+            <form method="post" action="{% url 'admins:review_approve' review.id %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="action-btn btn-approve">
+                    <i class="isax isax-tick-circle"></i>Approve
+                </button>
+            </form>
+            {% endif %}
+
+            {% if not review.is_flagged %}
+            <form method="post" action="{% url 'admins:review_flag' review.id %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="action-btn btn-flag" onclick="return confirm('Flag this review?')">
+                    <i class="isax isax-flag"></i>Flag
+                </button>
+            </form>
+            {% endif %}
+
+            <form method="post" action="{% url 'admins:review_delete' review.id %}" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="action-btn btn-delete" onclick="return confirm('Delete this review permanently?')">
+                    <i class="isax isax-trash"></i>Delete
+                </button>
+            </form>
+        </div>
+    </div>
+    {% endfor %}
+
+    {% if reviews.has_other_pages %}
+    <div class="row align-items-center mt-4">
+        <div class="col-md-6">
+            <p class="pagination-text">
+                Page {{ reviews.number }} of {{ reviews.paginator.num_pages }}
+            </p>
+        </div>
+        <div class="col-md-6">
+            <ul class="pagination lms-page justify-content-center justify-content-md-end mt-2 mt-md-0">
+                {% if reviews.has_previous %}
+                <li class="page-item prev">
+                    <a class="page-link" href="?status={{ current_status }}&rating={{ current_rating }}&search={{ search_query }}&sort={{ sort_by }}&page={{ reviews.previous_page_number }}">
+                        <i class="fas fa-angle-left"></i>
+                    </a>
+                </li>
+                {% endif %}
+                
+                {% for num in reviews.paginator.page_range %}
+                    {% if reviews.number == num %}
+                    <li class="page-item active">
+                        <a class="page-link" href="javascript:void(0)">{{ num }}</a>
+                    </li>
+                    {% elif num > reviews.number|add:'-3' and num < reviews.number|add:'3' %}
+                    <li class="page-item">
+                        <a class="page-link" href="?status={{ current_status }}&rating={{ current_rating }}&search={{ search_query }}&sort={{ sort_by }}&page={{ num }}">{{ num }}</a>
+                    </li>
+                    {% endif %}
+                {% endfor %}
+                
+                {% if reviews.has_next %}
+                <li class="page-item next">
+                    <a class="page-link" href="?status={{ current_status }}&rating={{ current_rating }}&search={{ search_query }}&sort={{ sort_by }}&page={{ reviews.next_page_number }}">
+                        <i class="fas fa-angle-right"></i>
+                    </a>
+                </li>
+                {% endif %}
+            </ul>
+        </div>
+    </div>
+    {% endif %}
+
+{% else %}
+    <div class="empty-state">
+        <i class="isax isax-star"></i>
+        <h5>No reviews found</h5>
+        <p>No reviews match your current filters</p>
+    </div>
+{% endif %}
+
+{% endblock %}
