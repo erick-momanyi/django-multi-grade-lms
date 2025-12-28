@@ -102,12 +102,20 @@ def custom_signup(request):
             role=role
         )
         
+        if role == 'instructor':
+            from apps.instructors.models import InstructorProfile
+            InstructorProfile.objects.create(
+                user=user,
+                subjects='',
+                hourly_rate=0.00,
+                is_approved=False
+            )
+        
         login(request, user)
         messages.success(request, f'Welcome to Levchary, {user.get_full_name}! Your account has been created successfully.')
         
         if role == 'instructor':
-            messages.info(request, 'As an instructor, please wait for approval to access your dashboard - you will be notified via email.')
-            return redirect('main:home')
+            return redirect('instructors:pending_approval')
         elif role == 'student':
             return redirect('students:dashboard')
         elif user.is_admin:
@@ -116,7 +124,6 @@ def custom_signup(request):
             return redirect('main:home')
     
     return render(request, 'users/signup.html')
-
 
 
 def custom_logout(request):

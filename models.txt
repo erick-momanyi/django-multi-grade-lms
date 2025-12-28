@@ -8,145 +8,6 @@ from django.db import models
 
 
 ================================================================================
-apps\analytics\models.py
-================================================================================
-from django.db import models
-from django.conf import settings
-
-
-class UserStats(models.Model):
-    user = models.OneToOneField(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, 
-                                related_name='stats')
-    
-    total_sessions_attended = models.IntegerField(default=0)
-    total_hours_learned = models.DecimalField(max_digits=10, decimal_places=2, default=0)
-    total_spent = models.DecimalField(max_digits=10, decimal_places=2, default=0)
-    
-    total_sessions_taught = models.IntegerField(default=0)
-    total_hours_taught = models.DecimalField(max_digits=10, decimal_places=2, default=0)
-    total_earned = models.DecimalField(max_digits=10, decimal_places=2, default=0)
-    average_rating = models.DecimalField(max_digits=3, decimal_places=2, default=0)
-    
-    last_updated = models.DateTimeField(auto_now=True)
-    
-    def __str__(self):
-        return f"Stats for {self.user.get_full_name}"
-
-
-class SessionReview(models.Model):
-    RATING_CHOICES = [(i, i) for i in range(1, 6)]
-    
-    session = models.OneToOneField('bookings.Session', on_delete=models.CASCADE, 
-                                   related_name='review')
-    student = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, 
-                                related_name='reviews_given', limit_choices_to={'role': 'student'})
-    instructor = models.ForeignKey(settings.AUTH_USER_MODEL, on_delete=models.CASCADE, 
-                                   related_name='reviews_received', limit_choices_to={'role': 'instructor'})
-    
-    rating = models.IntegerField(choices=RATING_CHOICES)
-    comment = models.TextField(blank=True)
-    
-    created_at = models.DateTimeField(auto_now_add=True)
-    
-    def __str__(self):
-        return f"Review for {self.session} - {self.rating}★"
-
-
-================================================================================
-apps\bookings\models.py
-================================================================================
-from django.db import models
-from django.conf import settings
-from django.utils import timezone
-
-
-class Session(models.Model):
-    SESSION_TYPE_CHOICES = [
-        ('virtual', 'Virtual'),
-        ('in_person', 'In-Person'),
-        ('community', 'Community'),
-    ]
-    
-    STATUS_CHOICES = [
-        ('scheduled', 'Scheduled'),
-        ('completed', 'Completed'),
-        ('cancelled', 'Cancelled'),
-        ('no_show', 'No Show'),
-    ]
-    
-    instructor = models.ForeignKey(
-        settings.AUTH_USER_MODEL, 
-        on_delete=models.CASCADE, 
-        related_name='teaching_sessions', 
-        limit_choices_to={'role': 'instructor'}
-    )
-    student = models.ForeignKey(
-        settings.AUTH_USER_MODEL, 
-        on_delete=models.CASCADE, 
-        related_name='learning_sessions', 
-        limit_choices_to={'role': 'student'}
-    )
-    
-    title = models.CharField(max_length=200)
-    description = models.TextField(blank=True)
-    session_type = models.CharField(max_length=20, choices=SESSION_TYPE_CHOICES)
-    
-    scheduled_date = models.DateField()
-    start_time = models.TimeField()
-    end_time = models.TimeField()
-    duration_minutes = models.IntegerField()
-    
-    meeting_link = models.URLField(blank=True)
-    location = models.CharField(max_length=255, blank=True)
-    
-    price = models.DecimalField(max_digits=10, decimal_places=2)
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='scheduled')
-    
-    created_at = models.DateTimeField(auto_now_add=True)
-    updated_at = models.DateTimeField(auto_now=True)
-    
-    class Meta:
-        ordering = ['-scheduled_date', '-start_time']
-    
-    def __str__(self):
-        return f"{self.title} - {self.scheduled_date}"
-    
-    @property
-    def is_upcoming(self):
-        return self.scheduled_date >= timezone.now().date() and self.status == 'scheduled'
-
-
-class SessionAvailability(models.Model):
-    DAY_CHOICES = [
-        (0, 'Monday'),
-        (1, 'Tuesday'),
-        (2, 'Wednesday'),
-        (3, 'Thursday'),
-        (4, 'Friday'),
-        (5, 'Saturday'),
-        (6, 'Sunday'),
-    ]
-    
-    instructor = models.ForeignKey(
-        settings.AUTH_USER_MODEL, 
-        on_delete=models.CASCADE, 
-        related_name='availability_slots', 
-        limit_choices_to={'role': 'instructor'}
-    )
-    day_of_week = models.IntegerField(choices=DAY_CHOICES)
-    start_time = models.TimeField()
-    end_time = models.TimeField()
-    is_active = models.BooleanField(default=True)
-    
-    class Meta:
-        ordering = ['day_of_week', 'start_time']
-        verbose_name_plural = 'Session Availabilities'
-    
-    def __str__(self):
-        return f"{self.instructor.get_full_name} - {self.get_day_of_week_display()}"
-
-
-================================================================================
 apps\instructors\models.py
 ================================================================================
 from django.db import models
@@ -225,10 +86,10 @@ class PlatformSettings(models.Model):
 class InstructorProfile(models.Model):
     user = models.OneToOneField(Account, on_delete=models.CASCADE, related_name='instructor_profile')
     bio = models.TextField(blank=True)
+    specialization = models.CharField(max_length=255, blank=True, help_text="Primary area of expertise") 
     subjects = models.CharField(max_length=255, help_text="Comma-separated list of subjects")
     hourly_rate = models.DecimalField(max_digits=10, decimal_places=2)
-    is_approved = models.BooleanField(default=False)
-    
+    is_approved = models.BooleanField(default=False)    
     experience_years = models.IntegerField(default=0, validators=[MinValueValidator(0)])
     education = models.TextField(blank=True)
     certifications = models.TextField(blank=True)
@@ -237,9 +98,7 @@ class InstructorProfile(models.Model):
     rating = models.DecimalField(max_digits=3, decimal_places=2, default=0.00, validators=[MinValueValidator(0), MaxValueValidator(5)])
     total_reviews = models.IntegerField(default=0)
     total_sessions = models.IntegerField(default=0)
-    
     stripe_account_id = models.CharField(max_length=255, blank=True)
-    
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
@@ -275,17 +134,27 @@ class InstructorProfile(models.Model):
     
     def get_instructor_earnings(self):
         settings = PlatformSettings.get_settings()
-        total_earnings = self.get_total_earnings()
-        total_students = self.get_total_students_taught()
-        platform_fees = total_students * settings.platform_fee_per_student
-        subtotal = total_earnings - platform_fees
-        instructor_share = subtotal * (settings.instructor_share_percentage / Decimal('100.00'))
-        return instructor_share
+        bookings = Booking.objects.filter(
+            session__instructor=self.user,
+            payment_status='completed',
+            status='completed'
+        )
+        
+        total_earnings = Decimal('0.00')
+        for booking in bookings:
+            revenue_after_platform_fee = booking.final_amount - booking.platform_fee - booking.tax_amount
+            instructor_share = revenue_after_platform_fee * (settings.instructor_share_percentage / Decimal('100.00'))
+            total_earnings += instructor_share
+        
+        return total_earnings
     
     def get_platform_fees(self):
-        settings = PlatformSettings.get_settings()
-        total_students = self.get_total_students_taught()
-        return total_students * settings.platform_fee_per_student
+        total = Booking.objects.filter(
+            session__instructor=self.user,
+            payment_status='completed',
+            status='completed'
+        ).aggregate(total=Sum('platform_fee'))['total'] or Decimal('0.00')
+        return total
     
     def get_available_balance(self):
         total_earnings = self.get_instructor_earnings()
@@ -298,13 +167,13 @@ class InstructorProfile(models.Model):
     def get_total_students_taught(self):
         return Booking.objects.filter(
             session__instructor=self.user,
-            status__in=['completed']
+            status='completed'
         ).aggregate(total=Sum('num_students'))['total'] or 0
     
     def get_unique_students_count(self):
         return Booking.objects.filter(
             session__instructor=self.user,
-            status__in=['completed']
+            status='completed'
         ).values('student').distinct().count()
     
     def get_completed_bookings_count(self):
@@ -336,24 +205,31 @@ class InstructorProfile(models.Model):
             month=TruncMonth('scheduled_date')
         ).values('month').annotate(
             total_amount=Sum('final_amount'),
+            total_platform_fee=Sum('platform_fee'),
+            total_tax=Sum('tax_amount'),
             total_students=Sum('num_students')
         ).order_by('month')
         
         result = []
         for item in monthly_data:
             total = item['total_amount'] or Decimal('0.00')
-            students = item['total_students'] or 0
-            platform_fees = students * settings.platform_fee_per_student
-            subtotal = total - platform_fees
-            instructor_share = subtotal * (settings.instructor_share_percentage / Decimal('100.00'))
+            platform_fees = item['total_platform_fee'] or Decimal('0.00')
+            tax = item['total_tax'] or Decimal('0.00')
+            revenue_after_fees = total - platform_fees - tax
+            instructor_share = revenue_after_fees * (settings.instructor_share_percentage / Decimal('100.00'))
             
             result.append({
                 'month': item['month'],
                 'earnings': instructor_share,
-                'students': students
+                'students': item['total_students'] or 0
             })
         
         return result
+    
+    def get_total_bookings(self):
+        return Booking.objects.filter(
+            session__instructor=self.user
+        ).count()
 
 
 class DiscountCoupon(models.Model):
@@ -371,7 +247,6 @@ class DiscountCoupon(models.Model):
     valid_until = models.DateTimeField()
     min_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0, help_text="Minimum booking amount required")
     is_active = models.BooleanField(default=True)
-    
     instructors = models.ManyToManyField(Account, blank=True, related_name='coupons', limit_choices_to={'role': 'instructor'})
     created_by = models.ForeignKey(Account, on_delete=models.SET_NULL, null=True, related_name='created_coupons')
     created_at = models.DateTimeField(auto_now_add=True)
@@ -437,7 +312,6 @@ class Session(models.Model):
     group_discount_per_student = models.DecimalField(max_digits=5, decimal_places=2, default=0, validators=[MinValueValidator(0), MaxValueValidator(100)], help_text="Discount percentage per additional student (e.g., 5% off per student)")
     max_group_discount = models.DecimalField(max_digits=5, decimal_places=2, default=0, validators=[MinValueValidator(0), MaxValueValidator(100)], help_text="Maximum total discount percentage cap (e.g., max 25% off total)")
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='active')
-    
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
@@ -488,21 +362,6 @@ class Session(models.Model):
         
         return total_price, discount_percentage, discount_amount, price_per_student
     
-    def get_pricing_breakdown(self, num_students):
-        total_price, discount_pct, discount_amt, price_per_student = self.get_price_for_group(num_students)
-        
-        return {
-            'num_students': num_students,
-            'base_price_per_student': self.base_price,
-            'base_total': self.base_price * num_students,
-            'discount_percentage': discount_pct,
-            'discount_amount': discount_amt,
-            'total_price': total_price,
-            'price_per_student': price_per_student,
-            'savings': discount_amt,
-            'has_discount': discount_pct > 0,
-        }
-    
     def can_book(self):
         if self.status != 'active':
             return False, "Session is not available for booking"
@@ -512,7 +371,7 @@ class Session(models.Model):
         return self.duration / 60
     
     def get_total_students_booked(self):
-        return self.bookings.filter(status__in=['completed']).aggregate(total=Sum('num_students'))['total'] or 0
+        return self.bookings.filter(status='completed').aggregate(total=Sum('num_students'))['total'] or 0
     
     def get_total_earnings(self):
         return self.bookings.filter(
@@ -521,7 +380,7 @@ class Session(models.Model):
         ).aggregate(total=Sum('final_amount'))['total'] or Decimal('0.00')
     
     def get_bookings_count(self):
-        return self.bookings.filter(status__in=['completed']).count()
+        return self.bookings.filter(status='completed').count()
 
 
 class Booking(models.Model):
@@ -564,7 +423,7 @@ class Booking(models.Model):
     coupon = models.ForeignKey(DiscountCoupon, on_delete=models.SET_NULL, null=True, blank=True)
     coupon_discount = models.DecimalField(max_digits=10, decimal_places=2, default=0, help_text="Discount from coupon code")
     
-    platform_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0, help_text="Platform service fee")
+    platform_fee = models.DecimalField(max_digits=10, decimal_places=2, default=0, help_text="Platform service fee (per student)")
     tax_amount = models.DecimalField(max_digits=10, decimal_places=2, default=0, help_text="Tax amount")
     final_amount = models.DecimalField(max_digits=10, decimal_places=2, help_text="Total amount paid by student")
     
@@ -640,9 +499,9 @@ class Booking(models.Model):
             self.coupon_discount = Decimal('0.00')
         
         amount_after_discounts = self.subtotal_after_group_discount - self.coupon_discount
-        self.platform_fee = self.num_students * settings.platform_fee_per_student
-        self.tax_amount = amount_after_discounts * (settings.tax_percentage / Decimal('100.00'))
         
+        self.platform_fee = settings.platform_fee_per_student * self.num_students
+        self.tax_amount = amount_after_discounts * (settings.tax_percentage / Decimal('100.00'))
         self.final_amount = amount_after_discounts + self.platform_fee + self.tax_amount
         self.final_amount = max(self.final_amount, Decimal('0.00'))
         
@@ -670,8 +529,17 @@ class Booking(models.Model):
             return Decimal('0.00')
         
         settings = PlatformSettings.get_settings()
-        subtotal = self.final_amount - self.platform_fee
-        instructor_share = subtotal * (settings.instructor_share_percentage / Decimal('100.00'))
+        revenue_after_fees = self.final_amount - self.platform_fee - self.tax_amount
+        instructor_share = revenue_after_fees * (settings.instructor_share_percentage / Decimal('100.00'))
+        return instructor_share
+    
+    def get_confirmed_instructor_earnings(self):
+        if self.payment_status != 'completed' or self.status != 'confirmed':
+            return Decimal('0.00')
+        
+        settings = PlatformSettings.get_settings()
+        revenue_after_fees = self.final_amount - self.platform_fee - self.tax_amount
+        instructor_share = revenue_after_fees * (settings.instructor_share_percentage / Decimal('100.00'))
         return instructor_share
     
     def get_platform_fees(self):
@@ -706,9 +574,6 @@ class Booking(models.Model):
         self.cancellation_reason = reason
         self.save()
         
-        if self.payment_status == 'completed':
-            pass
-        
         return True, "Booking cancelled successfully"
     
     def get_duration_display(self):
@@ -730,7 +595,6 @@ class Review(models.Model):
     comment = models.TextField()
     is_approved = models.BooleanField(default=True)
     is_flagged = models.BooleanField(default=False)
-    
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
@@ -775,7 +639,7 @@ class Availability(models.Model):
     def __str__(self):
         return f"{self.instructor.get_full_name} - {self.get_day_of_week_display()} {self.start_time}-{self.end_time}"
     
-    def is_slot_available(self, date, time, duration_minutes):
+    def is_slot_available(self, date, time, duration_minutes, exclude_session=None):
         from datetime import datetime, timedelta
         
         requested_end_time = (datetime.combine(date, time) + timedelta(minutes=duration_minutes)).time()
@@ -783,7 +647,7 @@ class Availability(models.Model):
         if time < self.start_time or requested_end_time > self.end_time:
             return False
         
-        conflicting_bookings = Booking.objects.filter(
+        bookings_query = Booking.objects.filter(
             session__instructor=self.instructor,
             scheduled_date=date,
             status__in=['pending', 'confirmed'],
@@ -791,7 +655,24 @@ class Availability(models.Model):
             end_time__gt=time
         )
         
-        return not conflicting_bookings.exists()
+        if exclude_session:
+            now = timezone.now()
+            other_sessions = bookings_query.exclude(session=exclude_session)
+            same_session = bookings_query.filter(session=exclude_session)
+            
+            started_same_session = []
+            for booking in same_session:
+                booking_datetime = datetime.combine(booking.scheduled_date, booking.scheduled_time)
+                if timezone.is_naive(booking_datetime):
+                    booking_datetime = timezone.make_aware(booking_datetime)
+                if booking_datetime <= now:
+                    started_same_session.append(booking.id)
+            
+            conflicting_bookings = other_sessions.exists() or same_session.filter(id__in=started_same_session).exists()
+        else:
+            conflicting_bookings = bookings_query.exists()
+        
+        return not conflicting_bookings
 
 
 class PayoutRequest(models.Model):
@@ -809,7 +690,6 @@ class PayoutRequest(models.Model):
     notes = models.TextField(blank=True)
     processed_at = models.DateTimeField(null=True, blank=True)
     processed_by = models.ForeignKey(Account, on_delete=models.SET_NULL, null=True, blank=True, related_name='processed_payouts')
-    
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
@@ -832,7 +712,6 @@ class Announcement(models.Model):
     title = models.CharField(max_length=255)
     description = models.TextField(blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='draft')
-    
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
@@ -868,7 +747,6 @@ class GradeScale(models.Model):
     instructor = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='grade_scales', limit_choices_to={'role': 'instructor'})
     name = models.CharField(max_length=100, help_text="e.g., 'Default Grading Scale', 'Strict Scale'")
     is_default = models.BooleanField(default=False, help_text="Use this as default for new assignments")
-    
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
@@ -942,7 +820,6 @@ class Assignment(models.Model):
     due_date = models.DateField()
     grade_scale = models.ForeignKey(GradeScale, on_delete=models.SET_NULL, null=True, blank=True, related_name='assignments', help_text="Grading scale to use for this assignment")
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='draft')
-    
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
@@ -1004,7 +881,6 @@ class AssignmentSubmission(models.Model):
     marks_obtained = models.IntegerField(null=True, blank=True, validators=[MinValueValidator(0)])
     feedback = models.TextField(blank=True)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='submitted')
-    
     submitted_at = models.DateTimeField(auto_now_add=True)
     graded_at = models.DateTimeField(null=True, blank=True)
     
@@ -1079,7 +955,6 @@ class Quiz(models.Model):
     total_marks = models.IntegerField(default=100, validators=[MinValueValidator(1)])
     pass_marks = models.IntegerField(help_text="Minimum marks required to pass")
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='draft')
-    
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
@@ -1125,7 +1000,6 @@ class QuizQuestion(models.Model):
     question_type = models.CharField(max_length=20, choices=QUESTION_TYPE_CHOICES, default='multiple_choice')
     marks = models.IntegerField(default=1, validators=[MinValueValidator(1)])
     order = models.IntegerField(default=0, help_text="Question order in quiz")
-    
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     
@@ -1166,17 +1040,13 @@ class QuizAttempt(models.Model):
     
     quiz = models.ForeignKey(Quiz, on_delete=models.CASCADE, related_name='attempts')
     student = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='quiz_attempts', limit_choices_to={'role': 'student'})
-    
     started_at = models.DateTimeField(auto_now_add=True)
     completed_at = models.DateTimeField(null=True, blank=True)
-    
     score = models.IntegerField(default=0)
     total_marks = models.IntegerField(default=0)
     percentage = models.DecimalField(max_digits=5, decimal_places=2, default=0)
-    
     time_taken_seconds = models.IntegerField(default=0, help_text="Time taken in seconds")
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='in_progress')
-    
     passed = models.BooleanField(default=False)
     
     class Meta:
@@ -1224,7 +1094,6 @@ class QuizAnswer(models.Model):
     question = models.ForeignKey(QuizQuestion, on_delete=models.CASCADE)
     selected_choice = models.ForeignKey(QuizChoice, on_delete=models.CASCADE, null=True, blank=True)
     is_correct = models.BooleanField(default=False)
-    
     answered_at = models.DateTimeField(auto_now_add=True)
     
     class Meta:
@@ -1362,6 +1231,18 @@ class LegalContent(models.Model):
     def __str__(self):
         return self.get_page_type_display()
 
+class NewsletterSubscriber(models.Model):
+    email = models.EmailField(unique=True)
+    subscribed_at = models.DateTimeField(auto_now_add=True)
+    is_active = models.BooleanField(default=True)
+
+    class Meta:
+        ordering = ['-subscribed_at']
+        verbose_name = 'Newsletter Subscriber'
+        verbose_name_plural = 'Newsletter Subscribers'
+
+    def __str__(self):
+        return self.email
 
 ================================================================================
 apps\payments\models.py
@@ -1466,7 +1347,6 @@ class Account(AbstractBaseUser):
     last_name = models.CharField(max_length=50, null=True)
     other_names = models.CharField(max_length=100, null=True, blank=True)
     email = models.EmailField(verbose_name='email', max_length=60, unique=True)
-    username = models.CharField(max_length=30, unique=True)
     role = models.CharField(max_length=20, choices=ROLE_CHOICES, default='student')
     gender = models.IntegerField(choices=GENDER_CHOICES, default=4)
     phone = models.CharField(max_length=15, null=True, blank=True)
@@ -1497,7 +1377,6 @@ class Account(AbstractBaseUser):
     updated_at = models.DateTimeField(auto_now=True)
 
     USERNAME_FIELD = 'email'
-    REQUIRED_FIELDS = ['username']
 
     objects = MyAccountManager()
 
@@ -1509,19 +1388,12 @@ class Account(AbstractBaseUser):
 
     def has_module_perms(self, app_label):
         return True
-
+    
     @property
     def get_short_name(self):
-        username = self.username
-        if not username:
-            username = self.first_name
-        if not username:
-            username = self.last_name
-        if not username:
-            username = self.email
-        if not username:
-            username = 'Guest'
-        return username
+        if self.first_name:
+            return self.first_name.title()
+        return self.email.split('@')[0]
 
     @property
     def get_full_name(self):
@@ -1536,7 +1408,7 @@ class Account(AbstractBaseUser):
             full_name += f"{self.last_name.title()}"
         full_name = full_name.strip()
         if not full_name:
-            return self.get_short_name
+            full_name = self.email.split('@')[0]
         return full_name
 
     @property

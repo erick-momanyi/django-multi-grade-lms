@@ -22,41 +22,26 @@
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
     
     <style>
-        .pending-approval-box {
-            min-height: 100vh;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            padding: 40px 20px;
-            position: relative;
-            overflow: hidden;
-        }
-        
-        .pending-content {
+        .approval-content {
+            max-width: 1000px;
+            margin: 0 auto;
             text-align: center;
-            max-width: 600px;
-            z-index: 10;
-            position: relative;
         }
         
-        .pending-logo {
-            margin-bottom: 40px;
-        }
-        
-        .pending-icon {
-            width: 120px;
-            height: 120px;
+        .status-icon {
+            width: 100px;
+            height: 100px;
+            margin: 0 auto 30px;
             background: linear-gradient(135deg, rgba(255, 107, 53, 0.1) 0%, rgba(255, 107, 53, 0.05) 100%);
             border-radius: 50%;
             display: flex;
             align-items: center;
             justify-content: center;
-            margin: 0 auto 30px;
             animation: pulse 2s infinite;
         }
         
-        .pending-icon i {
-            font-size: 60px;
+        .status-icon i {
+            font-size: 50px;
             color: #FF6B35;
         }
         
@@ -71,61 +56,56 @@
             }
         }
         
-        .status-badge {
-            display: inline-block;
-            padding: 8px 20px;
-            background: #fef3c7;
-            color: #f59e0b;
-            border-radius: 20px;
-            font-weight: 600;
-            font-size: 14px;
-            margin-bottom: 20px;
+        .info-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin: 40px 0;
         }
         
-        .info-card {
-            background: #f9fafb;
+        .info-card-item {
+            background: #fff;
+            padding: 25px;
             border-radius: 12px;
-            padding: 24px;
-            margin-top: 30px;
-            text-align: left;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
         }
         
-        .info-card h6 {
-            font-size: 16px;
+        .info-card-item:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
+        }
+        
+        .info-card-item i {
+            font-size: 32px;
+            color: #FF6B35;
+            margin-bottom: 15px;
+        }
+        
+        .info-card-item h6 {
+            font-size: 14px;
             font-weight: 600;
             color: #212529;
-            margin-bottom: 16px;
+            margin-bottom: 8px;
         }
         
-        .info-item {
-            display: flex;
-            align-items: start;
-            margin-bottom: 12px;
-        }
-        
-        .info-item i {
-            color: #FF6B35;
-            margin-right: 12px;
-            margin-top: 4px;
-            font-size: 18px;
-        }
-        
-        .info-item p {
+        .info-card-item p {
+            font-size: 13px;
+            color: #6c757d;
             margin: 0;
-            color: #6c757d;
-            font-size: 14px;
-            line-height: 1.6;
+            line-height: 1.5;
         }
         
-        .contact-section {
+        .contact-box {
+            background: #f8f9fa;
+            padding: 30px;
+            border-radius: 12px;
             margin-top: 30px;
-            padding-top: 30px;
-            border-top: 1px solid #e5e7eb;
         }
         
-        .contact-section p {
+        .contact-box p {
             color: #6c757d;
-            margin-bottom: 16px;
+            margin-bottom: 20px;
         }
         
         .btn-contact {
@@ -139,6 +119,7 @@
             gap: 8px;
             font-weight: 600;
             transition: all 0.3s ease;
+            border: none;
         }
         
         .btn-contact:hover {
@@ -147,27 +128,71 @@
             transform: translateY(-2px);
             box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
         }
-        
-        .btn-logout {
-            margin-top: 20px;
-            color: #6c757d;
+
+        .btn-home {
+            background: #6c757d;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 8px;
             text-decoration: none;
             display: inline-flex;
             align-items: center;
             gap: 8px;
-            font-size: 14px;
-            transition: color 0.3s ease;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .btn-logout {
+            background: #dc3545;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+            border: none;
+        }
+
+        .btn-logout:hover {
+            background: #c82333;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(220, 53, 69, 0.3);
+        }
+
+        .btn-home:hover {
+            background: #5a6268;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(108, 117, 125, 0.3);
         }
         
-        .btn-logout:hover {
+        .user-info-badge {
+            display: inline-block;
+            background: #fff;
+            padding: 15px 25px;
+            border-radius: 50px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+        }
+        
+        .user-info-badge strong {
             color: #FF6B35;
+        }
+        .error-box {
+            max-width: inherit !important;
+            padding: 1em 2em;
         }
     </style>
 </head>
 <body class="error-page">
 
     <div class="main-wrapper">
-        <div class="pending-approval-box">
+        <div class="error-box">
             <img src="{% static 'img/error/img-01.svg' %}" alt="img" class="img-fluid bg-01">
             <img src="{% static 'img/error/img-02.svg' %}" alt="img" class="img-fluid bg-02">
             <img src="{% static 'img/error/img-03.svg' %}" alt="img" class="img-fluid bg-03">
@@ -175,54 +200,52 @@
             <img src="{% static 'img/error/img-05.svg' %}" alt="img" class="img-fluid bg-05">
             <img src="{% static 'img/error/img-06.svg' %}" alt="img" class="img-fluid bg-06">
             
-            <div class="pending-content">
-                <div class="pending-logo">
-                    <a href="{% url 'main:home' %}">
-                        <img src="{% static 'img/logo.svg' %}" class="img-fluid" alt="Logo">
-                    </a>
-                </div>
+            <div class="error-logo">
+                <a href="{% url 'main:home' %}">
+                    <img src="{% static 'img/logo.svg' %}" class="img-fluid" alt="Logo">
+                </a>
+            </div>
+            
+            <div class="approval-content">
                 
-                <div class="pending-icon">
-                    <i class="isax isax-clock"></i>
+                <div class="user-info-badge">
+                    Welcome, <strong>{{ user.get_full_name }}</strong>
                 </div>
-                
-                <span class="status-badge">
-                    <i class="isax isax-info-circle me-1"></i>Pending Approval
-                </span>
                 
                 <h3 class="h2 mb-3">Your Instructor Account is <span class="text-secondary">Under Review</span></h3>
-                <p class="h5 font-weight-normal text-muted">Thank you for registering as an instructor! Our team is currently reviewing your application.</p>
+                <p class="h5 font-weight-normal text-muted mb-4">Our team is currently reviewing your application.</p>
                 
-                <div class="info-card">
-                    <h6><i class="isax isax-document-text me-2"></i>What Happens Next?</h6>
-                    
-                    <div class="info-item">
+                <div class="info-cards">
+                    <div class="info-card-item">
                         <i class="isax isax-verify"></i>
-                        <p><strong>Application Review:</strong> Our admin team will review your profile and credentials within 24-48 hours.</p>
+                        <h6>Application Review</h6>
+                        <p>Our admin team will review your profile within 24-48 hours</p>
                     </div>
                     
-                    <div class="info-item">
+                    <div class="info-card-item">
                         <i class="isax isax-sms"></i>
-                        <p><strong>Email Notification:</strong> You'll receive an email at <strong>{{ user.email }}</strong> once your account is approved.</p>
+                        <h6>Email Notification</h6>
+                        <p>You'll receive an email at <strong>{{ user.email }}</strong></p>
                     </div>
                     
-                    <div class="info-item">
+                    <div class="info-card-item">
                         <i class="isax isax-teacher"></i>
-                        <p><strong>Start Teaching:</strong> After approval, you can create sessions and start teaching students on our platform.</p>
+                        <h6>Start Teaching</h6>
+                        <p>Create sessions and teach students after approval</p>
                     </div>
                 </div>
                 
-                <div class="contact-section">
-                    <p>Have questions or need to update your information?</p>
-                    <a href="mailto:support@levchary.com" class="btn-contact">
+                <div class="contact-box">
+                    <p class="mb-3"><strong>Have questions or need to update your information?</strong></p>
+                    <a href="mailto:support@levchary.com" class="btn-contact me-2 mb-2">
                         <i class="isax isax-message"></i>Contact Support
                     </a>
-                    
-                    <div>
-                        <a href="{% url 'users:logout' %}" class="btn-logout">
-                            <i class="isax isax-logout"></i>Sign Out
-                        </a>
-                    </div>
+                    <a href="{% url 'main:home' %}" class="btn-home me-2 mb-2">
+                        <i class="isax isax-home"></i>Back to Home
+                    </a>
+                    <a href="{% url 'users:logout' %}" class="btn btn-logout mb-2">
+                        <i class="isax isax-logout me-1"></i>Sign Out
+                    </a>
                 </div>
             </div>
         </div>

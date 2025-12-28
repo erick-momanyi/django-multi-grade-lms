@@ -12,8 +12,12 @@ def instructor_required(view_func):
             messages.error(request, 'Access denied.')
             return redirect('students:dashboard')
         
-        if not request.user.is_approved:
-            return redirect('instructors:pending_approval')
+        try:
+            if not request.user.instructor_profile.is_approved:
+                return redirect('instructors:pending_approval')
+        except AttributeError:
+            messages.error(request, 'Instructor profile not found. Please contact support.')
+            return redirect('main:home')
         
         return view_func(request, *args, **kwargs)
     return wrapper

@@ -107,8 +107,12 @@ def pending_approval(request):
         messages.error(request, 'Access denied.')
         return redirect('main:home')
     
-    if request.user.is_approved:
-        return redirect('instructors:dashboard')
+    try:
+        if request.user.instructor_profile.is_approved:
+            return redirect('instructors:dashboard')
+    except AttributeError:
+        messages.error(request, 'Instructor profile not found. Please contact support.')
+        return redirect('main:home')
     
     context = {
         'user': request.user,
