@@ -641,7 +641,7 @@
                                 {% if has_group_discount %}
                                 <li>
                                     <p class="mb-0 text-success">
-                                        <i class="isax isax-discount-shape me-2"></i>Group Discount: {{ session.group_discount_per_student|floatformat:0 }}%/student
+                                        <i class="isax isax-discount-shape me-2"></i>Group Discount: {{ session.group_discount_per_student|floatformat:1 }}%/student
                                     </p>
                                 </li>
                                 {% endif %}
