@@ -106,7 +106,8 @@ def custom_signup(request):
         messages.success(request, f'Welcome to Levchary, {user.get_full_name}! Your account has been created successfully.')
         
         if role == 'instructor':
-            return redirect('instructors:dashboard')
+            messages.info(request, 'As an instructor, please wait for approval to access your dashboard - you will be notified via email.')
+            return redirect('main:home')
         elif role == 'student':
             return redirect('students:dashboard')
         elif user.is_admin:

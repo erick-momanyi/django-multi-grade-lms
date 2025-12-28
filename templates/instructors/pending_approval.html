@@ -1,0 +1,235 @@
+{% load static %}
+<!DOCTYPE html> 
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta http-equiv="X-UA-Compatible" content="IE=edge">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Levchary - Learning Management System">
+    <meta name="keywords" content="LMS, e-learning, online courses">
+    <meta name="author" content="Levchary">
+    <meta name="robots" content="index, follow">
+    
+    <title>Pending Approval | Levchary</title>
+
+    <link rel="shortcut icon" href="{% static 'img/favicon.png' %}"> 
+    <link rel="apple-touch-icon" href="{% static 'img/apple-icon.png' %}">
+    
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'plugins/fontawesome/css/fontawesome.min.css' %}">
+    <link rel="stylesheet" href="{% static 'plugins/fontawesome/css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/iconsax.css' %}">
+    <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    
+    <style>
+        .pending-approval-box {
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 40px 20px;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .pending-content {
+            text-align: center;
+            max-width: 600px;
+            z-index: 10;
+            position: relative;
+        }
+        
+        .pending-logo {
+            margin-bottom: 40px;
+        }
+        
+        .pending-icon {
+            width: 120px;
+            height: 120px;
+            background: linear-gradient(135deg, rgba(255, 107, 53, 0.1) 0%, rgba(255, 107, 53, 0.05) 100%);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 30px;
+            animation: pulse 2s infinite;
+        }
+        
+        .pending-icon i {
+            font-size: 60px;
+            color: #FF6B35;
+        }
+        
+        @keyframes pulse {
+            0%, 100% {
+                transform: scale(1);
+                box-shadow: 0 0 0 0 rgba(255, 107, 53, 0.4);
+            }
+            50% {
+                transform: scale(1.05);
+                box-shadow: 0 0 0 20px rgba(255, 107, 53, 0);
+            }
+        }
+        
+        .status-badge {
+            display: inline-block;
+            padding: 8px 20px;
+            background: #fef3c7;
+            color: #f59e0b;
+            border-radius: 20px;
+            font-weight: 600;
+            font-size: 14px;
+            margin-bottom: 20px;
+        }
+        
+        .info-card {
+            background: #f9fafb;
+            border-radius: 12px;
+            padding: 24px;
+            margin-top: 30px;
+            text-align: left;
+        }
+        
+        .info-card h6 {
+            font-size: 16px;
+            font-weight: 600;
+            color: #212529;
+            margin-bottom: 16px;
+        }
+        
+        .info-item {
+            display: flex;
+            align-items: start;
+            margin-bottom: 12px;
+        }
+        
+        .info-item i {
+            color: #FF6B35;
+            margin-right: 12px;
+            margin-top: 4px;
+            font-size: 18px;
+        }
+        
+        .info-item p {
+            margin: 0;
+            color: #6c757d;
+            font-size: 14px;
+            line-height: 1.6;
+        }
+        
+        .contact-section {
+            margin-top: 30px;
+            padding-top: 30px;
+            border-top: 1px solid #e5e7eb;
+        }
+        
+        .contact-section p {
+            color: #6c757d;
+            margin-bottom: 16px;
+        }
+        
+        .btn-contact {
+            background: #FF6B35;
+            color: white;
+            padding: 12px 30px;
+            border-radius: 8px;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-weight: 600;
+            transition: all 0.3s ease;
+        }
+        
+        .btn-contact:hover {
+            background: #e55a2b;
+            color: white;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
+        }
+        
+        .btn-logout {
+            margin-top: 20px;
+            color: #6c757d;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+            transition: color 0.3s ease;
+        }
+        
+        .btn-logout:hover {
+            color: #FF6B35;
+        }
+    </style>
+</head>
+<body class="error-page">
+
+    <div class="main-wrapper">
+        <div class="pending-approval-box">
+            <img src="{% static 'img/error/img-01.svg' %}" alt="img" class="img-fluid bg-01">
+            <img src="{% static 'img/error/img-02.svg' %}" alt="img" class="img-fluid bg-02">
+            <img src="{% static 'img/error/img-03.svg' %}" alt="img" class="img-fluid bg-03">
+            <img src="{% static 'img/error/img-04.svg' %}" alt="img" class="img-fluid bg-04">
+            <img src="{% static 'img/error/img-05.svg' %}" alt="img" class="img-fluid bg-05">
+            <img src="{% static 'img/error/img-06.svg' %}" alt="img" class="img-fluid bg-06">
+            
+            <div class="pending-content">
+                <div class="pending-logo">
+                    <a href="{% url 'main:home' %}">
+                        <img src="{% static 'img/logo.svg' %}" class="img-fluid" alt="Logo">
+                    </a>
+                </div>
+                
+                <div class="pending-icon">
+                    <i class="isax isax-clock"></i>
+                </div>
+                
+                <span class="status-badge">
+                    <i class="isax isax-info-circle me-1"></i>Pending Approval
+                </span>
+                
+                <h3 class="h2 mb-3">Your Instructor Account is <span class="text-secondary">Under Review</span></h3>
+                <p class="h5 font-weight-normal text-muted">Thank you for registering as an instructor! Our team is currently reviewing your application.</p>
+                
+                <div class="info-card">
+                    <h6><i class="isax isax-document-text me-2"></i>What Happens Next?</h6>
+                    
+                    <div class="info-item">
+                        <i class="isax isax-verify"></i>
+                        <p><strong>Application Review:</strong> Our admin team will review your profile and credentials within 24-48 hours.</p>
+                    </div>
+                    
+                    <div class="info-item">
+                        <i class="isax isax-sms"></i>
+                        <p><strong>Email Notification:</strong> You'll receive an email at <strong>{{ user.email }}</strong> once your account is approved.</p>
+                    </div>
+                    
+                    <div class="info-item">
+                        <i class="isax isax-teacher"></i>
+                        <p><strong>Start Teaching:</strong> After approval, you can create sessions and start teaching students on our platform.</p>
+                    </div>
+                </div>
+                
+                <div class="contact-section">
+                    <p>Have questions or need to update your information?</p>
+                    <a href="mailto:support@levchary.com" class="btn-contact">
+                        <i class="isax isax-message"></i>Contact Support
+                    </a>
+                    
+                    <div>
+                        <a href="{% url 'users:logout' %}" class="btn-logout">
+                            <i class="isax isax-logout"></i>Sign Out
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="{% static 'js/jquery-3.7.1.min.js' %}"></script>
+    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+    <script src="{% static 'js/script.js' %}"></script>
+</body>
+</html>

@@ -5,6 +5,7 @@ app_name = 'instructors'
 
 urlpatterns = [
     path('dashboard/', views.instructor_dashboard, name='dashboard'),
+    path('pending-approval/', views.pending_approval, name='pending_approval'),
     path('profile/', views.instructor_profile, name='profile'),
     path('profile/delete-photo/', views.delete_profile_photo, name='delete_profile_photo'),
     path('sessions/', views.instructor_sessions, name='sessions'),

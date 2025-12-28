@@ -23,9 +23,9 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-(8zk_i8zl9*vf6*rm5-u$x$_rl%wz%*om0y9++n6s-bfjz-a$n'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
-ALLOWED_HOSTS = ['soflance.com', 'www.soflance.com', 'levchary.soflance.com', 'www.levchary.soflance.com', ]
+ALLOWED_HOSTS = ['soflance.com', 'www.soflance.com', 'levchary.soflance.com', 'www.levchary.soflance.com', '127.0.0.1', 'localhost']
 
 
 # Application definition
@@ -81,11 +81,11 @@ WSGI_APPLICATION = 'core.wsgi.application'
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
 
 DATABASES = {
-    'default2': {
+    'default': {
         'ENGINE': 'django.db.backends.sqlite3',
         'NAME': BASE_DIR / 'db.sqlite3',
     },
-    "default": {
+    "defaults": {
         'ENGINE': 'django.db.backends.mysql',
         'NAME': 'levchary',
         'USER': 'levchary',

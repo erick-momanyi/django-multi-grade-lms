@@ -20,6 +20,7 @@ import json
 from django.views.decorators.http import require_POST
 from django.contrib.auth import update_session_auth_hash
 
+
 @instructor_required
 def instructor_dashboard(request):
     user = request.user
@@ -97,6 +98,22 @@ def instructor_dashboard(request):
     }
     
     return render(request, 'instructors/dashboard.html', context)
+
+def pending_approval(request):
+    if not request.user.is_authenticated:
+        return redirect('users:login')
+    
+    if request.user.role != 'instructor':
+        messages.error(request, 'Access denied.')
+        return redirect('main:home')
+    
+    if request.user.is_approved:
+        return redirect('instructors:dashboard')
+    
+    context = {
+        'user': request.user,
+    }
+    return render(request, 'instructors/pending_approval.html', context)
 
 
 @instructor_required
