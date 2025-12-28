@@ -23,7 +23,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-(8zk_i8zl9*vf6*rm5-u$x$_rl%wz%*om0y9++n6s-bfjz-a$n'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = True
+DEBUG = False
 
 ALLOWED_HOSTS = ['soflance.com', 'www.soflance.com', 'levchary.soflance.com', 'www.levchary.soflance.com', '127.0.0.1', 'localhost']
 
@@ -79,21 +79,24 @@ WSGI_APPLICATION = 'core.wsgi.application'
 
 # Database
 # https://docs.djangoproject.com/en/6.0/ref/settings/#databases
-
-DATABASES = {
-    'default': {
-        'ENGINE': 'django.db.backends.sqlite3',
-        'NAME': BASE_DIR / 'db.sqlite3',
-    },
-    "defaults": {
-        'ENGINE': 'django.db.backends.mysql',
-        'NAME': 'levchary',
-        'USER': 'levchary',
-        'PASSWORD': 'HQeE0FhgbC3waZrtMMGZ',
-        'HOST': '127.0.0.1', #'23.95.246.26' if DEBUG else '127.0.0.1',
-        'PORT': '3306',
+if DEBUG:
+    DATABASES = {
+        'default': {
+            'ENGINE': 'django.db.backends.sqlite3',
+            'NAME': BASE_DIR / 'db.sqlite3',
+        }
     }
-}
+else:
+    DATABASES = {
+        "default": {
+            'ENGINE': 'django.db.backends.mysql',
+            'NAME': 'levchary',
+            'USER': 'levchary',
+            'PASSWORD': 'HQeE0FhgbC3waZrtMMGZ',
+            'HOST': '127.0.0.1', #'23.95.246.26' if DEBUG else '127.0.0.1',
+            'PORT': '3306',
+        }
+    }
 
 
 # Password validation
@@ -198,6 +201,7 @@ LOGGING = {
 STRIPE_SECRET_KEY = 'sk_test_51Ry90O2UGX7wX9OzquNlqpTWMblGNFO7jUIPT2fGVa2o4exGEugvM73QJEQNLfuflZyNuA13dM6Efhnw1oO1WmrL00OXfmLn3U'
 STRIPE_PUBLISHABLE_KEY = 'pk_test_51Ry90O2UGX7wX9OzQgTx688jDYLDMz1F32UTZATcGW24es3tOdCa8pF865zPs6pWhKfS5y9Nc7WkOqLFeW3K5ECK00laitvjN1'
 
+from django.conf import settings
 from django.contrib.messages import constants as messages
 
 MESSAGE_TAGS = {
