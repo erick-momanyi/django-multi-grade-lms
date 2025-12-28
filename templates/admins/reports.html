@@ -1,5 +1,5 @@
 {% extends 'admins/base.html' %}
-{% load static %}
+{% load static humanize %}
 
 {% block title %}Reports & Analytics | Levchary{% endblock %}
 
@@ -320,7 +320,7 @@
                 </div>
             </div>
             <div class="stats-label">Total Revenue</div>
-            <div class="stats-value">${{ total_revenue|floatformat:2 }}</div>
+            <div class="stats-value">${{ total_revenue|floatformat:0|intcomma }}</div>
         </div>
     </div>
     <div class="col-xl-3 col-lg-6 col-md-6">
@@ -331,7 +331,7 @@
                 </div>
             </div>
             <div class="stats-label">Platform Earnings</div>
-            <div class="stats-value">${{ platform_earnings|floatformat:2 }}</div>
+            <div class="stats-value">${{ platform_earnings|floatformat:0|intcomma }}</div>
         </div>
     </div>
     <div class="col-xl-3 col-lg-6 col-md-6">
@@ -342,7 +342,7 @@
                 </div>
             </div>
             <div class="stats-label">Instructor Earnings</div>
-            <div class="stats-value">${{ instructor_earnings|floatformat:2 }}</div>
+            <div class="stats-value">${{ instructor_earnings|floatformat:0|intcomma }}</div>
         </div>
     </div>
     <div class="col-xl-3 col-lg-6 col-md-6">
@@ -353,7 +353,7 @@
                 </div>
             </div>
             <div class="stats-label">Avg Booking Value</div>
-            <div class="stats-value">${{ avg_booking_value|floatformat:2 }}</div>
+            <div class="stats-value">${{ avg_booking_value|floatformat:0|intcomma }}</div>
         </div>
     </div>
 </div>
@@ -620,7 +620,7 @@
                                 </div>
                             </td>
                             <td>{{ instructor.total_bookings }}</td>
-                            <td><span class="amount-badge">${{ instructor.total_earnings|floatformat:2 }}</span></td>
+                            <td><span class="amount-badge">${{ instructor.total_earnings|floatformat:0|intcomma }}</span></td>
                         </tr>
                         {% empty %}
                         <tr>
@@ -659,7 +659,7 @@
                                 </div>
                             </td>
                             <td>{{ student.total_bookings }}</td>
-                            <td><span class="amount-badge">${{ student.total_spent|floatformat:2 }}</span></td>
+                            <td><span class="amount-badge">${{ student.total_spent|floatformat:0|intcomma }}</span></td>
                         </tr>
                         {% empty %}
                         <tr>
@@ -706,7 +706,7 @@
                         </div>
                     </td>
                     <td>{{ session.bookings_count }}</td>
-                    <td><span class="amount-badge">${{ session.total_revenue|floatformat:2 }}</span></td>
+                    <td><span class="amount-badge">${{ session.total_revenue|floatformat:0|intcomma }}</span></td>
                 </tr>
                 {% empty %}
                 <tr>
