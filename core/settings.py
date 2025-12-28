@@ -207,3 +207,5 @@ MESSAGE_TAGS = {
     messages.WARNING: 'warning',
     messages.ERROR: 'danger',
 }
+
+DEFAULT_AUTO_FIELD = 'django.db.models.BigAutoField'
