@@ -1,7 +1,12 @@
+<!-- Essential Meta Tags for Responsiveness -->
+<meta charset="utf-8">
+<meta http-equiv="X-UA-Compatible" content="IE=edge">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
 <!-- SEO Meta Tags -->
 <title>{% if title %}{{ title }}{% else %}Levchary - Online Tutoring Platform{% endif %}</title>
-<meta name="description" content="Connect with expert tutors on Levchary. Book personalized online tutoring sessions in various subjects and skills. Start learning today!">
-<meta name="keywords" content="online tutoring, private tutors, math tutor, science tutor, homework help, learning platform, educational platform">
+<meta name="description" content="{% block meta_description %}Connect with expert tutors on Levchary. Book personalized online tutoring sessions in various subjects and skills. Start learning today!{% endblock %}">
+<meta name="keywords" content="{% block meta_keywords %}online tutoring, private tutors, math tutor, science tutor, homework help, learning platform, educational platform{% endblock %}">
 <meta name="author" content="Levchary">
 <meta name="robots" content="index, follow">
 
@@ -22,7 +27,6 @@
 <link rel="icon" type="image/x-icon" href="/static/favicon.ico" />
 <link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
 <link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png">
-<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png">
 <link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png">
 <link rel="manifest" href="/static/site.webmanifest">
 
