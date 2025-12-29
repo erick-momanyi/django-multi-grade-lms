@@ -1,0 +1,46 @@
+<!-- SEO Meta Tags -->
+<title>{% if title %}{{ title }}{% else %}Levchary - Online Tutoring Platform{% endif %}</title>
+<meta name="description" content="Connect with expert tutors on Levchary. Book personalized online tutoring sessions in various subjects and skills. Start learning today!">
+<meta name="keywords" content="online tutoring, private tutors, math tutor, science tutor, homework help, learning platform, educational platform">
+<meta name="author" content="Levchary">
+<meta name="robots" content="index, follow">
+
+<!-- Open Graph -->
+<meta property="og:title" content="{% if title %}{{ title }} | Levchary{% else %}Levchary - Online Tutoring Platform{% endif %}">
+<meta property="og:description" content="Connect with expert tutors for personalized online learning. Book your tutoring session today!">
+<meta property="og:type" content="website">
+<meta property="og:url" content="{{ request.build_absolute_uri }}">
+<meta property="og:image" content="{{ request.scheme }}://{{ request.get_host }}/static/images/og-image.jpg">
+
+<!-- Twitter Card -->
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:title" content="{% if title %}{{ title }} | Levchary{% else %}Levchary - Online Tutoring Platform{% endif %}">
+<meta name="twitter:description" content="{% if description %}{{ description }}{% else %}Expert online tutoring platform. Book your session today!{% endif %}">
+<meta name="twitter:image" content="{{ request.scheme }}://{{ request.get_host }}/static/images/twitter-card.jpg">
+
+<!-- Favicon -->
+<link rel="icon" type="image/x-icon" href="/static/favicon.ico" />
+<link rel="apple-touch-icon" sizes="180x180" href="/static/apple-touch-icon.png">
+<link rel="icon" type="image/png" sizes="32x32" href="/static/favicon-32x32.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png">
+<link rel="icon" type="image/png" sizes="16x16" href="/static/favicon-16x16.png">
+<link rel="manifest" href="/static/site.webmanifest">
+
+<!-- Canonical URL -->
+<link rel="canonical" href="{{ request.build_absolute_uri }}">
+
+<!-- Basic Schema -->
+<script type="application/ld+json">
+{
+    "@context": "https://schema.org",
+    "@type": "EducationalOrganization",
+    "name": "Levchary",
+    "url": "{{ request.scheme }}://{{ request.get_host }}",
+    "logo": "{{ request.scheme }}://{{ request.get_host }}/static/images/logo/logo.png",
+    "description": "Expert online tutoring platform connecting students with qualified tutors.",
+    "founder": {
+        "@type": "Person",
+        "name": "Levchary"
+    }
+}
+</script>
