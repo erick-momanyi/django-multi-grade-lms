@@ -1,6 +1,7 @@
 from django.http import HttpResponse, JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
+from apps.users.decorators import student_required
 from django.core.paginator import Paginator
 from django.views.decorators.http import require_POST
 from django.views.decorators.csrf import csrf_exempt
@@ -68,7 +69,7 @@ def dashboard(request):
     return render(request, 'students/dashboard.html', context)
 
 
-@login_required
+@student_required
 def profile(request):
     user = request.user
     
@@ -87,7 +88,7 @@ def profile(request):
     return render(request, "students/profile.html", context)
 
 
-@login_required
+@student_required
 def sessions(request):
     user = request.user
     status_filter = request.GET.get('filter', 'all')
@@ -137,7 +138,7 @@ def sessions(request):
     return render(request, 'students/sessions.html', context)
 
 
-@login_required
+@student_required
 def favorites(request):
     favorite_tutors = []
     
@@ -152,7 +153,7 @@ def favorites(request):
     return render(request, "students/favorites.html", context)
 
 
-@login_required
+@student_required
 def reviews(request):
     reviews_list = Review.objects.filter(
         student=request.user
@@ -194,7 +195,7 @@ def reviews(request):
     return render(request, "students/reviews.html", context)
 
 
-@login_required
+@student_required
 def payment_history(request):
     user = request.user
     status_filter = request.GET.get('status', '')
@@ -217,7 +218,7 @@ def payment_history(request):
     return render(request, 'students/payment_history.html', context)
 
 
-@login_required
+@student_required
 def student_messages(request):
     messages_list = []
     
@@ -238,7 +239,7 @@ def student_messages(request):
     return render(request, "students/messages.html", context)
 
 
-@login_required
+@student_required
 def tickets(request):
     user = request.user
     
@@ -296,7 +297,7 @@ def tickets(request):
     return render(request, 'students/tickets.html', context)
 
 
-@login_required
+@student_required
 def delete_ticket(request, ticket_id):
     ticket = get_object_or_404(SupportTicket, ticket_id=ticket_id, user=request.user)
     
@@ -307,7 +308,7 @@ def delete_ticket(request, ticket_id):
     return redirect('students:tickets')
 
 
-@login_required
+@student_required
 def student_settings(request):
     user = request.user
     
@@ -382,17 +383,17 @@ def student_settings(request):
     return render(request, "students/settings.html", context)
 
 
-@login_required
+@student_required
 def settings_security(request):
     return student_settings(request)
 
 
-@login_required
+@student_required
 def settings_notifications(request):
     return student_settings(request)
 
 
-@login_required
+@student_required
 @require_POST
 def delete_profile_photo(request):
     user = request.user
@@ -404,7 +405,7 @@ def delete_profile_photo(request):
     return JsonResponse({'success': False, 'error': 'No profile photo to delete'})
 
 
-@login_required
+@student_required
 @require_POST
 def toggle_two_factor(request):
     try:
@@ -418,27 +419,7 @@ def toggle_two_factor(request):
         return JsonResponse({'success': False, 'error': str(e)})
 
 
-@login_required
-@require_POST
-def delete_account(request):
-    reason = request.POST.get('reason')
-    other_reason = request.POST.get('other_reason', '')
-    
-    AccountDeletionLog.objects.create(
-        user=request.user,
-        reason=reason,
-        other_reason=other_reason
-    )
-    
-    user = request.user
-    user.is_active = False
-    user.save()
-    
-    messages.success(request, 'Your account has been deleted successfully.')
-    return redirect('main:home')
-
-
-@login_required
+@student_required
 def booking(request, session_id):
     session = get_object_or_404(Session, id=session_id)
     
@@ -561,19 +542,15 @@ def booking(request, session_id):
             availability_dict[date_str] = []
             
             for avail in day_availabilities:
-                if is_time_slot_available(
-                    date_str,
+                time_slots = generate_time_slots_in_range(
                     avail.start_time,
                     avail.end_time,
                     session_duration_minutes,
+                    date_str,
                     booked_slots,
                     check_date
-                ):
-                    availability_dict[date_str].append({
-                        'time': avail.start_time.strftime('%H:%M'),
-                        'display': avail.start_time.strftime('%I:%M %p'),
-                        'id': avail.id
-                    })
+                )
+                availability_dict[date_str].extend(time_slots)
             
             if not availability_dict[date_str]:
                 del availability_dict[date_str]
@@ -610,15 +587,38 @@ def booking(request, session_id):
     return render(request, "students/booking.html", context)
 
 
-def is_time_slot_available(date_str, slot_start_time, slot_end_time, session_duration_minutes, booked_slots, check_date=None):
+def generate_time_slots_in_range(start_time, end_time, session_duration_minutes, date_str, booked_slots, check_date=None):
+    available_slots = []
     dummy_date = datetime(2000, 1, 1)
-    start_datetime = datetime.combine(dummy_date, slot_start_time)
-    new_session_end_datetime = start_datetime + timedelta(minutes=session_duration_minutes)
-    new_session_end_time = new_session_end_datetime.time()
     
-    if new_session_end_time > slot_end_time:
-        return False
+    current_time = datetime.combine(dummy_date, start_time)
+    end_datetime = datetime.combine(dummy_date, end_time)
     
+    slot_increment = timedelta(minutes=session_duration_minutes)
+    
+    while current_time + slot_increment <= end_datetime:
+        slot_start_time = current_time.time()
+        slot_end_time = (current_time + slot_increment).time()
+        
+        if is_time_slot_available(
+            date_str,
+            slot_start_time,
+            slot_end_time,
+            session_duration_minutes,
+            booked_slots,
+            check_date
+        ):
+            available_slots.append({
+                'time': slot_start_time.strftime('%H:%M'),
+                'display': slot_start_time.strftime('%I:%M %p'),
+            })
+        
+        current_time += slot_increment
+    
+    return available_slots
+
+
+def is_time_slot_available(date_str, slot_start_time, slot_end_time, session_duration_minutes, booked_slots, check_date=None):
     if check_date:
         now = timezone.now()
         slot_datetime = datetime.combine(check_date, slot_start_time)
@@ -633,7 +633,7 @@ def is_time_slot_available(date_str, slot_start_time, slot_end_time, session_dur
             booked_start = booked['start']
             booked_end = booked['end']
             
-            if (slot_start_time < booked_end and new_session_end_time > booked_start):
+            if (slot_start_time < booked_end and slot_end_time > booked_start):
                 return False
     
     return True
@@ -699,24 +699,19 @@ def get_available_time_slots(instructor, date, session_duration_minutes, exclude
     date_str = date.strftime('%Y-%m-%d')
     
     for avail in availabilities:
-        if is_time_slot_available(
-            date_str,
+        time_slots = generate_time_slots_in_range(
             avail.start_time,
             avail.end_time,
             session_duration_minutes,
+            date_str,
             booked_slots,
             date
-        ):
-            available_slots.append({
-                'time': avail.start_time.strftime('%H:%M'),
-                'display': avail.start_time.strftime('%I:%M %p'),
-                'id': avail.id
-            })
+        )
+        available_slots.extend(time_slots)
     
     return available_slots
 
-
-@login_required
+@student_required
 @require_POST
 def complete_booking(request):
     try:
@@ -861,7 +856,7 @@ def complete_booking(request):
             'message': str(e)
         }, status=400)
 
-@login_required
+@student_required
 def booking_success(request, booking_id):
     booking = get_object_or_404(
         Booking.objects.select_related('session', 'session__instructor'),
@@ -881,7 +876,7 @@ def booking_success(request, booking_id):
     return redirect('students:booking_detail', booking_id=booking_id)
 
 
-@login_required
+@student_required
 def update_booking_price(request):
     if request.method != 'POST':
         return JsonResponse({'error': 'Invalid request method'}, status=400)
@@ -972,7 +967,7 @@ def update_booking_price(request):
         return JsonResponse({'error': str(e)}, status=500)
 
 
-@login_required
+@student_required
 def validate_coupon(request):
     if request.method != 'POST':
         return JsonResponse({'error': 'Invalid request method'}, status=400)
@@ -1018,7 +1013,7 @@ def validate_coupon(request):
         return JsonResponse({'valid': False, 'message': str(e)}, status=500)
 
 
-@login_required
+@student_required
 @require_POST
 def create_payment_intent(request):
     try:
@@ -1088,7 +1083,7 @@ def create_payment_intent(request):
         return JsonResponse({'error': str(e)}, status=400)
 
 
-@login_required
+@student_required
 @require_POST
 def complete_booking(request):
     try:
@@ -1220,7 +1215,7 @@ def complete_booking(request):
         }, status=400)
 
 
-@login_required
+@student_required
 def booking_detail(request, booking_id):
     booking = get_object_or_404(
         Booking.objects.select_related('session', 'session__instructor', 'student'),

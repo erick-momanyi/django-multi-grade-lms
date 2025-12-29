@@ -6,7 +6,7 @@ from django.db.models import Count, Sum, Avg, Q
 from django.utils import timezone
 from datetime import datetime
 from decimal import Decimal
-from .decorators import instructor_required
+from apps.users.decorators import instructor_required
 from apps.instructors.models import (
     Session, Booking, InstructorProfile, Announcement, Assignment, 
     GradeScale, GradeLevel, AssignmentSubmission, Quiz, QuizQuestion, 
@@ -19,6 +19,15 @@ from apps.users.models import SupportTicket
 import json
 from django.views.decorators.http import require_POST
 from django.contrib.auth import update_session_auth_hash
+from django.urls import reverse
+from django.core.mail import EmailMultiAlternatives
+from django.template.loader import render_to_string
+from django.utils.html import strip_tags
+from django.conf import settings
+import logging
+
+
+logger = logging.getLogger(__name__)
 
 
 @instructor_required
@@ -1308,7 +1317,7 @@ def delete_ticket(request, ticket_id):
     return redirect('instructors:tickets')
 
 @login_required
-def settings(request):
+def instructor_settings(request):
     instructor_profile, created = InstructorProfile.objects.get_or_create(user=request.user)
     
     if request.method == 'POST':
@@ -1536,7 +1545,7 @@ def bookings(request):
         session__instructor=user
     ).select_related('session', 'student')
     
-    bookings = all_bookings.order_by('-scheduled_date', '-scheduled_time')
+    bookings = all_bookings.order_by('scheduled_date', 'scheduled_time')
     
     if status_filter == 'upcoming':
         today = timezone.now().date()
@@ -1656,11 +1665,78 @@ def update_meeting_link(request, booking_id):
         messages.error(request, 'Meeting link is required.')
         return redirect('instructors:booking_detail', booking_id=booking_id)
     
+    # Check if meeting link is being updated (not first time)
+    is_update = bool(booking.meeting_link)
+    
     booking.meeting_link = meeting_link
     booking.meeting_password = meeting_password
     booking.save()
     
-    messages.success(request, 'Meeting details updated successfully!')
+    # Send meeting link to all students
+    try:
+        # Collect all student emails
+        recipients = [booking.student_email]
+        
+        # Get primary student name
+        primary_student_name = booking.get_student_full_name()
+        
+        # Add additional students if any
+        if booking.additional_students_info and 'students' in booking.additional_students_info:
+            for student in booking.additional_students_info['students']:
+                if student.get('email'):
+                    recipients.append(student['email'])
+        
+        # Remove duplicates
+        recipients = list(set(filter(None, recipients)))
+        
+        if not recipients:
+            messages.warning(request, 'Meeting details updated, but no student email found.')
+            return redirect('instructors:booking_detail', booking_id=booking_id)
+        
+        # Prepare email context
+        context = {
+            'booking': booking,
+            'student_name': primary_student_name,
+            'instructor': request.user,
+            'session': booking.session,
+            'meeting_link': meeting_link,
+            'meeting_password': meeting_password,
+            'is_update': is_update,
+            'booking_url': request.build_absolute_uri(
+                reverse('students:booking_detail', args=[booking.booking_id])
+            ),
+            'current_year': timezone.now().year,
+        }
+        
+        # Render email templates
+        html_content = render_to_string('emails/meeting_link_notification.html', context)
+        text_content = strip_tags(html_content)
+        
+        # Email subject
+        subject = f'{"Updated " if is_update else ""}Meeting Link for Your Session - {booking.booking_id} | Levchary'
+        from_email = settings.EMAIL_HOST_USER
+        
+        # Create and send email
+        email_message = EmailMultiAlternatives(
+            subject=subject,
+            body=text_content,
+            from_email=from_email,
+            to=recipients,
+            reply_to=[request.user.email, from_email]
+        )
+        
+        email_message.attach_alternative(html_content, "text/html")
+        email_message.send(fail_silently=False)
+        
+        logger.info(f"Meeting link email sent successfully for booking {booking.booking_id} to {len(recipients)} recipient(s)")
+        
+        messages.success(request, f'Meeting details updated and sent to {len(recipients)} student(s) successfully!')
+        
+    except Exception as e:
+        logger.error(f"Failed to send meeting link email for booking {booking.booking_id}: {str(e)}")
+        messages.warning(request, 'Meeting details updated, but failed to send email notification. Please share the link manually.')
+        print(f"Error sending meeting link email: {e}")
+    
     return redirect('instructors:booking_detail', booking_id=booking_id)
 
 @instructor_required

@@ -8,7 +8,7 @@ urlpatterns = [
     path('instructors/', include('apps.instructors.urls')),
     path('', include('apps.students.urls')),
     path('', include('apps.main.urls')),
-    path('admin/', admin.site.urls),
+    path('a/d/m/i/n/', admin.site.urls),
     path('admins/', include('apps.admins.urls')),
 ]
 

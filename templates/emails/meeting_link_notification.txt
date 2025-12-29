@@ -1,0 +1,42 @@
+{% if is_update %}MEETING LINK UPDATED{% else %}YOUR SESSION IS READY{% endif %}
+
+Hi {{ student_name }},
+
+{% if is_update %}
+Your instructor has updated the meeting details for your upcoming session. Please use the new link below to join.
+{% else %}
+Great news! Your instructor {{ instructor.get_full_name }} has shared the meeting link for your upcoming session.
+{% endif %}
+
+SESSION DETAILS
+--------------
+Booking ID: {{ booking.booking_id }}
+Subject: {{ session.subject }}
+Date & Time: {{ session.start_time|date:"F d, Y" }} at {{ session.start_time|time:"g:i A" }}
+Duration: {{ session.duration }} minutes
+Instructor: {{ instructor.get_full_name }}
+
+MEETING LINK
+--------------
+{{ meeting_link }}
+
+{% if meeting_password %}
+MEETING PASSWORD
+--------------
+{{ meeting_password }}
+{% endif %}
+
+PRO TIPS
+--------------
+- Join 5 minutes early to test your audio and video
+- Ensure you have a stable internet connection
+- Have your study materials ready
+- Find a quiet place for the session
+
+View your booking details: {{ booking_url }}
+
+If you have any questions, contact your instructor at {{ instructor.email }}
+
+---
+Levchary - Your Learning Platform
+© {{ current_year }} Levchary. All rights reserved.

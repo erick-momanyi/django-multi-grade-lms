@@ -31,7 +31,6 @@ urlpatterns = [
     path('settings/notifications/', views.settings_notifications, name='settings_notifications'),
     path('settings/delete-photo/', views.delete_profile_photo, name='delete_profile_photo'),
     path('settings/toggle-2fa/', views.toggle_two_factor, name='toggle_two_factor'),
-    path('settings/delete-account/', views.delete_account, name='delete_account'),
     
     # Booking Flow - AJAX Endpoints
     path('booking/update-price/', views.update_booking_price, name='update_booking_price'),

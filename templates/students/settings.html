@@ -81,7 +81,7 @@
                     <div class="col-md-6">
                         <div class="mb-3">
                             <label class="form-label">Phone Number <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" name="phone" value="{{ user.phone|default:'' }}" required readonly>
+                            <input type="text" class="form-control" name="phone" value="{{ user.phone|default:'' }}" required>
                         </div>
                     </div>
                     <div class="col-md-6">
@@ -257,71 +257,7 @@
 </div>
 {% endif %}
 
-<!-- Delete Account Modal -->
-<div class="modal fade" id="delete_account">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5>Delete Account</h5>
-                <button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close">
-                    <i class="isax isax-close-circle5"></i>
-                </button>
-            </div>
-            <form method="post" action="{% url 'students:delete_account' %}">
-                {% csrf_token %}
-                <div class="modal-body">
-                    <div class="mb-3">
-                        <h6 class="mb-1">Why Are You Deleting Your Account?</h6>
-                        <p>We're sorry to see you go! To help us improve, please let us know your reason for deleting your account</p>
-                    </div>
-                    <div>
-                        <div class="form-check mb-3">
-                            <input class="form-check-input" type="radio" name="reason" value="no_longer_using" id="reason1">
-                            <label class="fw-medium form-check-label text-gray-9" for="reason1">
-                                No longer using the service
-                            </label>
-                            <p>I no longer need this service and won't be using it in the future.</p>
-                        </div>
-                        <div class="form-check mb-3">
-                            <input class="form-check-input" type="radio" name="reason" value="privacy_concerns" id="reason2">
-                            <label class="fw-medium form-check-label text-gray-9" for="reason2">
-                                Privacy concerns
-                            </label>
-                            <p>I am concerned about how my data is handled and want to remove my information.</p>
-                        </div>
-                        <div class="form-check mb-3">
-                            <input class="form-check-input" type="radio" name="reason" value="too_many_notifications" id="reason3">
-                            <label class="fw-medium form-check-label text-gray-9" for="reason3">
-                                Too many notifications/emails
-                            </label>
-                            <p>I'm overwhelmed by the volume of notifications or emails.</p>
-                        </div>
-                        <div class="form-check mb-3">
-                            <input class="form-check-input" type="radio" name="reason" value="poor_experience" id="reason4">
-                            <label class="fw-medium form-check-label text-gray-9" for="reason4">
-                                Poor user experience
-                            </label>
-                            <p>I've had difficulty using the platform, and it didn't meet my expectations.</p>
-                        </div>
-                        <div class="form-check mb-3">
-                            <input class="form-check-input" type="radio" name="reason" value="other" id="reason5">
-                            <label class="fw-medium form-check-label text-gray-9" for="reason5">
-                                Other (Please specify)
-                            </label>
-                        </div>
-                        <div>
-                            <textarea rows="3" class="form-control" name="other_reason" placeholder="Please tell us more..."></textarea>
-                        </div>
-                    </div>
-                </div>
-                <div class="modal-footer">
-                    <button class="btn bg-gray-100 rounded-pill me-2" type="button" data-bs-dismiss="modal">Keep My Account</button>
-                    <button class="btn btn-danger rounded-pill" type="submit">Delete Account</button>
-                </div>
-            </form>
-        </div>
-    </div>
-</div>
+{% include 'users/includes/account_delete.html' %}
 
 <style>
     .settings-nav {

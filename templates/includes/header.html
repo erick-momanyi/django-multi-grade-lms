@@ -1,5 +1,12 @@
 {% load static %}
 
+<style>    
+    .modal .modal-footer {
+        display: flex;
+        justify-content: space-between
+    }
+</style>
+
 <header class="{% if header_class %}{{ header_class }}{% else %}header-two{% endif %}">
     <div class="container">
         {% if messages %}

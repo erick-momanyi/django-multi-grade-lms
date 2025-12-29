@@ -288,7 +288,7 @@ class Session(models.Model):
     STATUS_CHOICES = [
         ('active', 'Active'),
         ('inactive', 'Inactive'),
-        ('archived', 'Archived'),
+        ('pending', 'Pending Approval'),
     ]
     
     instructor = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='instructor_sessions', limit_choices_to={'role': 'instructor'})
@@ -299,7 +299,7 @@ class Session(models.Model):
     base_price = models.DecimalField(max_digits=10, decimal_places=2, help_text="Base price per student")
     group_discount_per_student = models.DecimalField(max_digits=5, decimal_places=2, default=0, validators=[MinValueValidator(0), MaxValueValidator(100)], help_text="Discount percentage per additional student (e.g., 5% off per student)")
     max_group_discount = models.DecimalField(max_digits=5, decimal_places=2, default=0, validators=[MinValueValidator(0), MaxValueValidator(100)], help_text="Maximum total discount percentage cap (e.g., max 25% off total)")
-    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='active')
+    status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     created_at = models.DateTimeField(auto_now_add=True)
     updated_at = models.DateTimeField(auto_now=True)
     

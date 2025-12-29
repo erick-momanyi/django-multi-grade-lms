@@ -879,21 +879,18 @@ def sessions(request):
 @admin_required
 def session_approve(request, session_id):
     """Approve a pending session"""
-    if request.method == 'POST':
-        session = get_object_or_404(Session, id=session_id)
-        
-        if session.status != 'pending':
-            messages.error(request, 'Only pending sessions can be approved.')
-            return redirect('admins:sessions')
-        
-        session.status = 'active'
-        session.save()
-        
-        messages.success(request, f'Session "{session.subject}" has been approved.')
-        
-        # TODO: Send email notification to instructor
-        
+    session = get_object_or_404(Session, id=session_id)
+    
+    if session.status != 'pending':
+        messages.error(request, 'Only pending sessions can be approved.')
         return redirect('admins:sessions')
+    
+    session.status = 'active'
+    session.save()
+    
+    messages.success(request, f'Session "{session.subject}" has been approved.')
+    
+    # TODO: Send email notification to instructor
     
     return redirect('admins:sessions')
 
@@ -901,22 +898,49 @@ def session_approve(request, session_id):
 @admin_required
 def session_reject(request, session_id):
     """Reject a pending session"""
-    if request.method == 'POST':
-        session = get_object_or_404(Session, id=session_id)
+    session = get_object_or_404(Session, id=session_id)
         
-        if session.status != 'pending':
-            messages.error(request, 'Only pending sessions can be rejected.')
-            return redirect('admins:sessions')
-        
-        session.status = 'inactive'
-        session.save()
-        
-        messages.success(request, f'Session "{session.subject}" has been rejected.')
-        
-        # TODO: Send email notification to instructor
-        
+    if session.status != 'pending':
+        messages.error(request, 'Only pending sessions can be rejected.')
         return redirect('admins:sessions')
     
+    session.status = 'inactive'
+    session.save()
+    
+    messages.success(request, f'Session "{session.subject}" has been rejected.')
+    
+    # TODO: Send email notification to instructor
+    
+    return redirect('admins:sessions')
+
+@admin_required
+def session_deactivate(request, session_id):
+    """Deactivate an active session"""
+    session = get_object_or_404(Session, id=session_id)
+    
+    if session.status != 'active':
+        messages.error(request, 'Only active sessions can be deactivated.')
+        return redirect('admins:sessions')
+    
+    session.status = 'inactive'
+    session.save()
+    
+    messages.success(request, f'Session "{session.subject}" has been deactivated.')
+    return redirect('admins:sessions')
+
+@admin_required
+def session_activate(request, session_id):
+    """Activate an inactive session"""
+    session = get_object_or_404(Session, id=session_id)
+    
+    if session.status != 'inactive':
+        messages.error(request, 'Only inactive sessions can be activated.')
+        return redirect('admins:sessions')
+    
+    session.status = 'active'
+    session.save()
+    
+    messages.success(request, f'Session "{session.subject}" has been activated.')
     return redirect('admins:sessions')
 
 

@@ -140,7 +140,7 @@
                                             </label>
                                         </div>
                                         <div class="">
-                                            <a href="{% url 'users:password_reset' %}" class="link-2">
+                                            <a href="{% url 'users:password_reset_request' %}" class="link-2">
                                                 Forgot Password ?
                                             </a>
                                         </div>
@@ -158,11 +158,11 @@
                                 <div class="d-flex align-items-center justify-content-center mb-3">
                                     <a href="javascript:void(0);" class="btn btn-light me-2"><img src="{% static 'img/icons/google.svg' %}" alt="img" class="me-2">Google</a>
                                     <a href="javascript:void(0);" class="btn btn-light"><img src="{% static 'img/icons/facebook.svg' %}" alt="img" class="me-2">Facebook</a>
-                                </div>
+                                </div>{% endcomment %}
 
                                 <div class="fs-14 fw-normal d-flex align-items-center justify-content-center">
-                                    Don't you have an account?<a href="{% url 'users:signup' %}" class="link-2 ms-1"> Sign up</a>
-                                </div> {% endcomment %}
+                                    Don't have an account?<a href="{% url 'users:signup' %}" class="link-2 ms-1"> Sign up</a>
+                                </div> 
 
                             </div>
                         </div>

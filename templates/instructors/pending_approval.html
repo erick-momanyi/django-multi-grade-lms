@@ -192,6 +192,16 @@
 <body class="error-page">
 
     <div class="main-wrapper">
+        {% if messages %}
+            <div class="container">
+                {% for message in messages %}
+                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
+                        {{ message }}
+                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close">X</button>
+                    </div>
+                {% endfor %}
+            </div>
+        {% endif %}
         <div class="error-box">
             <img src="{% static 'img/error/img-01.svg' %}" alt="img" class="img-fluid bg-01">
             <img src="{% static 'img/error/img-02.svg' %}" alt="img" class="img-fluid bg-02">

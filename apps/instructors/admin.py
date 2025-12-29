@@ -183,8 +183,9 @@ class SessionAdmin(admin.ModelAdmin):
                 '<span style="color: #4CAF50;" title="Group discount available">{}</span>',
                 info
             )
-        return format_html('<span style="color: #999;">No discount</span>')
-    group_discount_info.short_description = 'Group Discount'
+        # Fixed: No placeholder needed, so just return the HTML string directly
+        # OR use format_html without placeholders
+        return mark_safe('<span style="color: #999;">No discount</span>')
     
     def bookings_count(self, obj):
         count = obj.bookings.filter(status__in=['pending', 'confirmed', 'completed']).count()
