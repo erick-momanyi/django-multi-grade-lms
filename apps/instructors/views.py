@@ -1316,13 +1316,14 @@ def delete_ticket(request, ticket_id):
     
     return redirect('instructors:tickets')
 
-@login_required
+@instructor_required
 def instructor_settings(request):
     instructor_profile, created = InstructorProfile.objects.get_or_create(user=request.user)
     
     if request.method == 'POST':
         user = request.user
         
+        # Update user fields
         user.first_name = request.POST.get('first_name')
         user.last_name = request.POST.get('last_name')
         user.email = request.POST.get('email')
@@ -1337,6 +1338,7 @@ def instructor_settings(request):
         
         user.save()
         
+        # Update instructor profile fields
         instructor_profile.specialization = request.POST.get('specialization', '')
         instructor_profile.hourly_rate = request.POST.get('hourly_rate', 0)
         instructor_profile.experience_years = request.POST.get('experience_years', 0)
@@ -1344,11 +1346,17 @@ def instructor_settings(request):
         instructor_profile.certifications = request.POST.get('certifications', '')
         instructor_profile.availability = request.POST.get('availability', '')
         
+        # Update Stripe Account ID
+        stripe_account_id = request.POST.get('stripe_account_id', '').strip()
+        instructor_profile.stripe_account_id = stripe_account_id
+        
+        # Update subjects
         subjects_list = request.POST.getlist('subjects[]')
         instructor_profile.subjects = ', '.join(subjects_list) if subjects_list else ''
         
         instructor_profile.save()
         
+        # Update education
         user.education.all().delete()
         degrees = request.POST.getlist('education_degree[]')
         universities = request.POST.getlist('education_university[]')
@@ -1365,6 +1373,7 @@ def instructor_settings(request):
                     to_date=to_dates[i] if to_dates[i] else None
                 )
         
+        # Update experience
         user.experience.all().delete()
         companies = request.POST.getlist('experience_company[]')
         positions = request.POST.getlist('experience_position[]')
@@ -1390,7 +1399,7 @@ def instructor_settings(request):
     }
     return render(request, 'instructors/settings.html', context)
 
-@login_required
+@instructor_required
 def settings_availability(request):
     days_of_week = Availability.DAYS_OF_WEEK
     availabilities = Availability.objects.filter(instructor=request.user).order_by('day_of_week', 'start_time')
@@ -1434,7 +1443,7 @@ def settings_availability(request):
     return render(request, 'instructors/settings.html', context)
 
 
-@login_required
+@instructor_required
 def settings_security(request):
     if request.method == 'POST':
         user = request.user
@@ -1466,7 +1475,7 @@ def settings_security(request):
     }
     return render(request, 'instructors/settings.html', context)
 
-@login_required
+@instructor_required
 def settings_notifications(request):
     if request.method == 'POST':
         user = request.user
@@ -1489,7 +1498,7 @@ def settings_notifications(request):
     return render(request, 'instructors/settings.html', context)
 
 @require_POST
-@login_required
+@instructor_required
 def delete_profile_photo(request):
     try:
         user = request.user
@@ -1501,7 +1510,7 @@ def delete_profile_photo(request):
         return JsonResponse({'success': False, 'error': str(e)})
 
 @require_POST
-@login_required
+@instructor_required
 def toggle_two_factor(request):
     try:
         data = json.loads(request.body)
@@ -1516,7 +1525,7 @@ def toggle_two_factor(request):
         return JsonResponse({'success': False, 'error': str(e)})
 
 @require_POST
-@login_required
+@instructor_required
 def delete_account(request):
     reason = request.POST.get('reason')
     other_reason = request.POST.get('other_reason')

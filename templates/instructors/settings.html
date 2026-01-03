@@ -307,7 +307,7 @@
     <li><a href="{% url 'instructors:settings' %}" class="{% if active_tab == 'profile' %}active{% endif %}">Edit Profile</a></li>
     <li><a href="{% url 'instructors:settings_availability' %}" class="{% if active_tab == 'availability' %}active{% endif %}">Availability</a></li>
     <li><a href="{% url 'instructors:settings_security' %}" class="{% if active_tab == 'security' %}active{% endif %}">Security</a></li>
-    <li><a href="{% url 'instructors:settings_notifications' %}" class="{% if active_tab == 'notifications' %}active{% endif %}">Notifications</a></li>
+    {% comment %} <li><a href="{% url 'instructors:settings_notifications' %}" class="{% if active_tab == 'notifications' %}active{% endif %}">Notifications</a></li> {% endcomment %}
 </ul>
 
 {% if active_tab == 'profile' %}
@@ -477,6 +477,38 @@
                             <textarea rows="3" class="form-control" name="availability" placeholder="Describe your general availability...">{{ instructor_profile.availability|default:'' }}</textarea>
                             <small class="text-muted">e.g., Available weekdays 9 AM - 5 PM EST</small>
                         </div>
+                    </div>
+
+                    <div class="col-md-12">
+                        <div class="edit-profile-info mb-3 mt-3">
+                            <h5 class="mb-1">Payment Details</h5>
+                            <p>Manage your payment and payout information</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-12">
+                        <div class="mb-3">
+                            <label class="form-label">Stripe Account ID</label>
+                            <input type="text" class="form-control" name="stripe_account_id" 
+                                value="{{ instructor_profile.stripe_account_id|default:'' }}" 
+                                placeholder="acct_xxxxxxxxxxxxx">
+                            <small class="text-muted">Your Stripe Connect account ID for receiving payments</small>
+                        </div>
+                        {% if instructor_profile.stripe_account_id %}
+                        <div class="alert alert-success d-flex align-items-center" role="alert">
+                            <i class="isax isax-tick-circle me-2"></i>
+                            <div>
+                                <strong>Stripe Connected</strong> - You will soon start receiving payments automatically
+                            </div>
+                        </div>
+                        {% else %}
+                        <div class="alert alert-warning d-flex align-items-center" role="alert">
+                            <i class="isax isax-info-circle me-2"></i>
+                            <div>
+                                <strong>No Stripe Account</strong> - Connect your Stripe account to receive payments
+                            </div>
+                        </div>
+                        {% endif %}
                     </div>
 
 
@@ -728,7 +760,7 @@
     </div>
 </div>
 
-<div class="card mt-4">
+<div class="card mt-4" style="display: none;">
     <div class="card-body">
         <div class="edit-profile-info mb-3">
             <h5 class="mb-1">Two-Factor Authentication</h5>

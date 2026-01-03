@@ -218,6 +218,9 @@ class InstructorProfile(models.Model):
         return Booking.objects.filter(
             session__instructor=self.user
         ).count()
+        
+    def has_stripe_connected(self):
+        return bool(self.stripe_account_id and self.stripe_account_id.strip())
 
 
 class DiscountCoupon(models.Model):
