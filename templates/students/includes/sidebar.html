@@ -20,6 +20,11 @@
                 </a>
             </li>
             <li>
+                <a href="{% url 'students:announcements' %}" class="d-inline-flex align-items-center {% if 'announcements' in request.path %}active{% endif %}">
+                    <i class="isax isax-message-text5 me-2"></i>Announcements
+                </a>
+            </li>
+            <li>
                 <a href="{% url 'students:profile' %}" class="d-inline-flex align-items-center {% if 'profile' in request.path %}active{% endif %}">
                     <i class="fa-solid fa-user me-2"></i>My Profile
                 </a>

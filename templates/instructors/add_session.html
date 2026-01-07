@@ -146,6 +146,59 @@
         font-size: 14px;
         margin-bottom: 0;
     }
+
+    .session-type-checkbox {
+        display: flex;
+        align-items: center;
+        padding: 16px;
+        border: 2px solid #e5e7eb;
+        border-radius: 8px;
+        margin-bottom: 12px;
+        cursor: pointer;
+        transition: all 0.2s ease;
+        background: white;
+    }
+
+    .session-type-checkbox:hover {
+        border-color: #667eea;
+        background: rgba(102, 126, 234, 0.05);
+    }
+
+    .session-type-checkbox.checked {
+        border-color: #667eea;
+        background: rgba(102, 126, 234, 0.1);
+    }
+
+    .session-type-checkbox input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        margin-right: 12px;
+        cursor: pointer;
+    }
+
+    .session-type-checkbox label {
+        margin: 0;
+        cursor: pointer;
+        flex: 1;
+        font-weight: 500;
+        color: #374151;
+    }
+
+    .session-type-checkbox.checked label {
+        color: #667eea;
+        font-weight: 600;
+    }
+
+    .session-type-icon {
+        font-size: 24px;
+        margin-right: 12px;
+        color: #9ca3af;
+        transition: color 0.2s ease;
+    }
+
+    .session-type-checkbox.checked .session-type-icon {
+        color: #667eea;
+    }
 </style>
 {% endblock %}
 
@@ -161,7 +214,6 @@
                 <form method="post" enctype="multipart/form-data" id="sessionForm">
                     {% csrf_token %}
                     
-                    <!-- Cover Image Section -->
                     <div class="form-section">
                         <div class="section-header">
                             <i class="isax isax-gallery"></i>
@@ -210,7 +262,6 @@
                         </small>
                     </div>
                     
-                    <!-- Basic Information Section -->
                     <div class="form-section">
                         <div class="section-header">
                             <i class="isax isax-document-text"></i>
@@ -220,7 +271,7 @@
                         <div class="row">
                             <div class="col-md-12 mb-3">
                                 <label class="form-label">Session Title<span class="text-danger ms-1">*</span></label>
-                                <input type="text" name="subject" class="form-control" placeholder="e.g., Introduction to Python Programming" value="{{ session.subject|default:'' }}" required>
+                                <input type="text" name="title" class="form-control" placeholder="e.g., Introduction to Python Programming" value="{{ session.title|default:'' }}" required>
                                 <small class="text-muted">Choose a clear, descriptive title that tells students what they'll learn</small>
                             </div>
                             
@@ -230,56 +281,28 @@
                                 <small class="text-muted">Provide a detailed description including learning objectives, prerequisites, and what students can expect</small>
                             </div>
                             
-                            <div class="col-md-4 mb-3">
-                                <label class="form-label">Duration (Minutes)<span class="text-danger ms-1">*</span></label>
-                                <input type="number" name="duration" class="form-control" placeholder="e.g., 60" min="15" step="15" value="{{ session.duration|default:'60' }}" required>
-                                <small class="text-muted">Minimum 15 minutes, increments of 15</small>
-                            </div>
-                            
-                            <div class="col-md-4 mb-3">
-                                <label class="form-label">Base Price per Student ($)<span class="text-danger ms-1">*</span></label>
-                                <input type="number" name="base_price" class="form-control" placeholder="e.g., 50.00" min="0" step="0.01" value="{{ session.base_price|default:'0.00' }}" required>
-                                <small class="text-muted">Price for individual bookings</small>
-                            </div>
-                            
-                            <div class="col-md-4 mb-3">
-                                <label class="form-label">Status<span class="text-danger ms-1">*</span></label>
-                                <select name="status" class="form-select" required>
-                                    <option value="active" {% if session.status == 'active' or not session %}selected{% endif %}>Active</option>
-                                    <option value="inactive" {% if session.status == 'inactive' %}selected{% endif %}>Inactive</option>
-                                    <option value="archived" {% if session.status == 'archived' %}selected{% endif %}>Archived</option>
-                                </select>
-                                <small class="text-muted">Only active sessions are visible to students</small>
-                            </div>
-                        </div>
-                    </div>
-                    
-                    <!-- Group Discount Settings Section -->
-                    <div class="form-section">
-                        <div class="section-header">
-                            <i class="isax isax-percentage-circle"></i>
-                            <h6>Group Discount Settings</h6>
-                        </div>
-                        <p class="text-muted small mb-3">Configure discounts for group bookings to encourage multiple students</p>
-                        
-                        <div class="row">
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Discount Per Additional Student (%)</label>
-                                <input type="number" name="group_discount_per_student" class="form-control" placeholder="e.g., 5" min="0" max="100" step="0.01" value="{{ session.group_discount_per_student|default:'0.00' }}">
-                                <small class="text-muted">Percentage discount per additional student (e.g., 5% off per student)</small>
-                            </div>
-                            
-                            <div class="col-md-6 mb-3">
-                                <label class="form-label">Maximum Group Discount (%)</label>
-                                <input type="number" name="max_group_discount" class="form-control" placeholder="e.g., 25" min="0" max="100" step="0.01" value="{{ session.max_group_discount|default:'0.00' }}">
-                                <small class="text-muted">Maximum total discount cap (e.g., max 25% off total)</small>
+                            <div class="col-md-12 mb-3">
+                                <label class="form-label">Session Types<span class="text-danger ms-1">*</span></label>
+                                <div class="session-type-checkbox {% if not session or 'virtual' in session.get_session_types %}checked{% endif %}" data-type="virtual">
+                                    <input type="checkbox" name="session_types" value="virtual" id="type_virtual" 
+                                           {% if not session or 'virtual' in session.get_session_types %}checked{% endif %}>
+                                    <i class="isax isax-video session-type-icon"></i>
+                                    <label for="type_virtual">Virtual Session (Online)</label>
+                                </div>
+                                <div class="session-type-checkbox {% if session and 'physical' in session.get_session_types %}checked{% endif %}" data-type="physical">
+                                    <input type="checkbox" name="session_types" value="physical" id="type_physical"
+                                           {% if session and 'physical' in session.get_session_types %}checked{% endif %}>
+                                    <i class="isax isax-location session-type-icon"></i>
+                                    <label for="type_physical">Physical Session (In-Person)</label>
+                                </div>
+                                <small class="text-muted">Select at least one session type. You can offer both virtual and physical sessions.</small>
                             </div>
                         </div>
                         
                         <div class="info-box">
                             <i class="isax isax-info-circle me-2 fs-20"></i>
-                            <strong>How it works:</strong>
-                            <p>If you set 5% per student with a 25% max: 2 students = 5% off, 3 students = 10% off, 4 students = 15% off, 5 students = 20% off, 6+ students = 25% off (capped)</p>
+                            <strong>Note:</strong>
+                            <p>Session duration and pricing will be determined during the booking process based on your hourly rate and the student's selected duration.</p>
                         </div>
                     </div>
                     
@@ -304,14 +327,12 @@
 function previewImage(event) {
     const file = event.target.files[0];
     if (file) {
-        // Validate file size (5MB max)
         if (file.size > 5 * 1024 * 1024) {
             alert('File size must be less than 5MB');
             event.target.value = '';
             return;
         }
         
-        // Validate file type
         if (!file.type.match('image.*')) {
             alert('Please select an image file');
             event.target.value = '';
@@ -348,13 +369,9 @@ function removeImage() {
     const input = document.getElementById('coverImageInput');
     const preview = document.getElementById('imagePreview');
     
-    // Clear the file input
     input.value = '';
-    
-    // Reset preview
     preview.src = '';
     
-    // Show placeholder, hide preview
     if (placeholder) {
         placeholder.style.display = 'block';
     }
@@ -363,12 +380,9 @@ function removeImage() {
     }
     
     wrapper.classList.remove('has-image');
-    
-    // Set flag to remove image on server
     document.getElementById('removeImageFlag').value = 'true';
 }
 
-// Drag and drop functionality
 document.addEventListener('DOMContentLoaded', function() {
     const wrapper = document.getElementById('imageUploadWrapper');
     const input = document.getElementById('coverImageInput');
@@ -412,24 +426,39 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     }
     
-    // Pricing calculator
-    const basePriceInput = $('input[name="base_price"]');
-    const discountPerStudentInput = $('input[name="group_discount_per_student"]');
-    const maxDiscountInput = $('input[name="max_group_discount"]');
-    
-    function calculatePreview() {
-        const basePrice = parseFloat(basePriceInput.val()) || 0;
-        const discountPerStudent = parseFloat(discountPerStudentInput.val()) || 0;
-        const maxDiscount = parseFloat(maxDiscountInput.val()) || 0;
+    document.querySelectorAll('.session-type-checkbox').forEach(checkbox => {
+        const input = checkbox.querySelector('input[type="checkbox"]');
         
-        if (basePrice > 0 && discountPerStudent > 0) {
-            console.log('Preview calculation:', {basePrice, discountPerStudent, maxDiscount});
+        checkbox.addEventListener('click', function(e) {
+            if (e.target !== input) {
+                input.checked = !input.checked;
+                updateCheckboxState(checkbox, input.checked);
+            } else {
+                updateCheckboxState(checkbox, input.checked);
+            }
+        });
+        
+        input.addEventListener('change', function() {
+            updateCheckboxState(checkbox, this.checked);
+        });
+    });
+    
+    function updateCheckboxState(checkbox, isChecked) {
+        if (isChecked) {
+            checkbox.classList.add('checked');
+        } else {
+            checkbox.classList.remove('checked');
         }
     }
     
-    basePriceInput.on('input', calculatePreview);
-    discountPerStudentInput.on('input', calculatePreview);
-    maxDiscountInput.on('input', calculatePreview);
+    document.getElementById('sessionForm').addEventListener('submit', function(e) {
+        const checkedTypes = document.querySelectorAll('input[name="session_types"]:checked');
+        if (checkedTypes.length === 0) {
+            e.preventDefault();
+            alert('Please select at least one session type (Virtual or Physical)');
+            return false;
+        }
+    });
 });
 </script>
 {% endblock %}

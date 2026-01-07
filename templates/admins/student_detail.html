@@ -15,7 +15,8 @@
 <style>
     .profile-header-card {
         background: #fff;
-        border-bottom: 2px solid #e9ecef;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
         padding: 2rem;
         margin-bottom: 1.5rem;
     }
@@ -25,81 +26,93 @@
         height: 80px;
         border-radius: 50%;
         object-fit: cover;
+        border: 3px solid #f1f1f1;
     }
 
     .stat-box {
         background: #fff;
-        border-radius: 4px;
-        padding: 1rem;
-        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        padding: 1.25rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
         height: 100%;
+        border-left: 3px solid #e9ecef;
+        transition: all 0.3s ease;
     }
 
+    .stat-box:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        transform: translateY(-2px);
+    }
+
+    .stat-box.primary { border-left-color: #FF6B35; }
+    .stat-box.success { border-left-color: #28a745; }
+    .stat-box.warning { border-left-color: #ffc107; }
+    .stat-box.info { border-left-color: #17a2b8; }
+
     .stat-box-value {
-        font-size: 1.5rem;
-        font-weight: 600;
+        font-size: 1.75rem;
+        font-weight: 700;
         color: #212529;
-        margin: 0.5rem 0 0 0;
+        margin: 0.5rem 0 0.25rem;
     }
 
     .stat-box-label {
-        font-size: 0.813rem;
+        font-size: 0.875rem;
         color: #6c757d;
-        font-weight: 400;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
     }
 
     .info-card {
         background: #fff;
-        border-radius: 4px;
+        border-radius: 8px;
         padding: 1.5rem;
-        border: 1px solid #e9ecef;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
         margin-bottom: 1.5rem;
     }
 
     .info-card h6 {
-        font-size: 0.938rem;
+        font-size: 1rem;
         font-weight: 600;
         color: #212529;
-        margin-bottom: 1rem;
-        padding-bottom: 0;
-        border-bottom: none;
+        margin-bottom: 1.25rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid #f1f1f1;
     }
 
     .info-row {
         display: flex;
-        padding: 0.5rem 0;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #f8f9fa;
+    }
+
+    .info-row:last-child {
         border-bottom: none;
     }
 
     .info-label {
         font-weight: 600;
         color: #495057;
-        min-width: 140px;
-        font-size: 0.813rem;
+        min-width: 160px;
+        font-size: 0.875rem;
     }
 
     .info-value {
         color: #6c757d;
-        font-size: 0.813rem;
+        font-size: 0.875rem;
+        flex: 1;
     }
 
-    .subject-badge {
+    .interest-badge {
         display: inline-block;
-        padding: 0.25rem 0.625rem;
+        padding: 0.375rem 0.75rem;
         background: #f8f9fa;
-        border-radius: 3px;
-        font-size: 0.75rem;
+        border-radius: 6px;
+        font-size: 0.813rem;
         margin: 0.25rem;
         color: #495057;
         border: 1px solid #e9ecef;
-    }
-
-    .session-card {
-        background: #fff;
-        border-radius: 4px;
-        padding: 1rem;
-        border: 1px solid #e9ecef;
-        margin-bottom: 1rem;
     }
 
     .booking-avatar {
@@ -111,16 +124,16 @@
 
     .review-card {
         background: #fff;
-        padding: 1rem;
+        padding: 1.25rem;
         margin-bottom: 1rem;
-        border-radius: 4px;
-        border: 1px solid #e9ecef;
-        border-left: none;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        border-left: 3px solid #ffc107;
     }
 
     .rating-stars {
         color: #ffc107;
-        font-size: 0.813rem;
+        font-size: 0.875rem;
     }
 
     .action-btn-group {
@@ -130,49 +143,92 @@
     }
 
     .nav-tabs {
-        border-bottom: 1px solid #e9ecef;
+        border-bottom: 2px solid #f1f1f1;
+        margin-bottom: 1.5rem;
     }
 
     .nav-tabs .nav-link {
         border: none;
         color: #6c757d;
         font-weight: 500;
-        padding: 0.75rem 1rem;
+        padding: 0.875rem 1.25rem;
         border-bottom: 2px solid transparent;
-        margin-bottom: -1px;
+        margin-bottom: -2px;
         font-size: 0.875rem;
+        transition: all 0.3s ease;
     }
 
     .nav-tabs .nav-link:hover {
-        color: #212529;
+        color: #FF6B35;
         border-color: transparent;
     }
 
     .nav-tabs .nav-link.active {
-        color: #212529;
-        border-bottom-color: #212529;
+        color: #FF6B35;
+        border-bottom-color: #FF6B35;
         background: transparent;
     }
 
     .table {
-        font-size: 0.813rem;
+        font-size: 0.875rem;
     }
 
     .table thead th {
-        border-bottom: 1px solid #e9ecef;
+        border-bottom: 2px solid #f1f1f1;
         font-weight: 600;
         color: #495057;
         font-size: 0.75rem;
         text-transform: uppercase;
-        letter-spacing: 0.3px;
+        letter-spacing: 0.5px;
         background: #f8f9fa;
+        padding: 1rem;
+    }
+
+    .table tbody td {
+        padding: 1rem;
+        vertical-align: middle;
+    }
+
+    .favorite-instructor-card {
+        background: #fff;
+        padding: 1.25rem;
+        margin-bottom: 1rem;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        transition: all 0.3s ease;
+    }
+
+    .favorite-instructor-card:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        transform: translateY(-2px);
+    }
+
+    .instructor-small-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #f1f1f1;
+    }
+
+    @media (max-width: 991px) {
+        .action-btn-group {
+            justify-content: flex-start;
+        }
+
+        .info-row {
+            flex-direction: column;
+        }
+
+        .info-label {
+            margin-bottom: 0.25rem;
+        }
     }
 </style>
 {% endblock %}
 
 {% block dashboard_content %}
 
-<!-- Profile Header -->
 <div class="profile-header-card">
     <div class="row align-items-center">
         <div class="col-lg-8">
@@ -182,20 +238,20 @@
                     <h4 class="mb-1">
                         {{ student.get_full_name }}
                         {% if student.is_verified %}
-                            <i class="isax isax-verify" title="Verified"></i>
+                            <i class="isax isax-verify text-primary" title="Verified"></i>
                         {% endif %}
                     </h4>
-                    <p class="mb-2">{{ student.email }}</p>
-                    <div class="d-flex align-items-center gap-2">
+                    <p class="mb-2 text-muted">{{ student.email }}</p>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
                         {% if student.is_active %}
                             <span class="badge bg-success">Active</span>
                         {% else %}
                             <span class="badge bg-secondary">Inactive</span>
                         {% endif %}
-                        {% if student.student_profile %}
+                        {% if student.student_profile and student.student_profile.grade_level %}
                             <span class="badge bg-light text-dark">{{ student.student_profile.get_grade_level_display }}</span>
                         {% endif %}
-                        <span class="badge bg-light text-dark">Joined {{ student.created_at|date:"M d, Y" }}</span>
+                        <span class="badge bg-light text-dark">Joined {{ student.date_joined|date:"M d, Y" }}</span>
                     </div>
                 </div>
             </div>
@@ -205,21 +261,21 @@
                 {% if student.is_active %}
                 <form method="post" action="{% url 'admins:student_deactivate' student.id %}" class="d-inline">
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-warning" onclick="return confirm('Are you sure you want to deactivate this student?')">
+                    <button type="submit" class="btn btn-warning rounded-pill" onclick="return confirm('Are you sure you want to deactivate this student?')">
                         <i class="isax isax-close-circle me-1"></i>Deactivate
                     </button>
                 </form>
                 {% else %}
                 <form method="post" action="{% url 'admins:student_activate' student.id %}" class="d-inline">
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-success">
+                    <button type="submit" class="btn btn-success rounded-pill">
                         <i class="isax isax-tick-circle me-1"></i>Activate
                     </button>
                 </form>
                 {% endif %}
                 <form method="post" action="{% url 'admins:student_delete' student.id %}" class="d-inline">
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete this student? This action cannot be undone.')">
+                    <button type="submit" class="btn btn-danger rounded-pill" onclick="return confirm('Are you sure you want to delete this student? This action cannot be undone.')">
                         <i class="isax isax-trash me-1"></i>Delete
                     </button>
                 </form>
@@ -228,7 +284,6 @@
     </div>
 </div>
 
-<!-- Statistics -->
 <div class="row g-3 mb-4">
     <div class="col-xl-3 col-lg-6 col-md-6">
         <div class="stat-box primary">
@@ -244,8 +299,8 @@
     </div>
     <div class="col-xl-3 col-lg-6 col-md-6">
         <div class="stat-box warning">
-            <div class="stat-box-label">Pending Bookings</div>
-            <div class="stat-box-value">{{ pending_bookings }}</div>
+            <div class="stat-box-label">Completed</div>
+            <div class="stat-box-value">{{ completed_bookings }}</div>
         </div>
     </div>
     <div class="col-xl-3 col-lg-6 col-md-6">
@@ -256,8 +311,7 @@
     </div>
 </div>
 
-<!-- Tabs -->
-<ul class="nav nav-tabs mb-4" id="studentTabs" role="tablist">
+<ul class="nav nav-tabs" id="studentTabs" role="tablist">
     <li class="nav-item" role="presentation">
         <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab">
             <i class="isax isax-user me-1"></i>Overview
@@ -281,7 +335,6 @@
 </ul>
 
 <div class="tab-content" id="studentTabsContent">
-    <!-- Overview Tab -->
     <div class="tab-pane fade show active" id="overview" role="tabpanel">
         <div class="row">
             <div class="col-lg-6">
@@ -301,7 +354,7 @@
                     </div>
                     <div class="info-row">
                         <div class="info-label">Gender:</div>
-                        <div class="info-value">{{ student.get_gender_display_text }}</div>
+                        <div class="info-value">{{ student.get_gender_display|default:"Not specified" }}</div>
                     </div>
                     <div class="info-row">
                         <div class="info-label">Location:</div>
@@ -320,7 +373,7 @@
                     {% if student.student_profile %}
                     <div class="info-row">
                         <div class="info-label">Grade Level:</div>
-                        <div class="info-value">{{ student.student_profile.get_grade_level_display }}</div>
+                        <div class="info-value">{{ student.student_profile.get_grade_level_display|default:"Not provided" }}</div>
                     </div>
                     <div class="info-row">
                         <div class="info-label">School:</div>
@@ -339,7 +392,7 @@
                         <div class="info-value">{{ student.student_profile.parent_phone|default:"Not provided" }}</div>
                     </div>
                     {% else %}
-                    <p class="text-muted">No academic information available</p>
+                    <p class="text-muted mb-0">No academic information available</p>
                     {% endif %}
                 </div>
             </div>
@@ -393,13 +446,13 @@
                             {% if student.is_verified %}
                                 <span class="badge bg-success">Yes</span>
                             {% else %}
-                                <span class="badge bg-warning">No</span>
+                                <span class="badge bg-warning text-dark">No</span>
                             {% endif %}
                         </div>
                     </div>
                     <div class="info-row">
                         <div class="info-label">Member Since:</div>
-                        <div class="info-value">{{ student.created_at|date:"M d, Y" }}</div>
+                        <div class="info-value">{{ student.date_joined|date:"M d, Y" }}</div>
                     </div>
                     <div class="info-row">
                         <div class="info-label">Last Login:</div>
@@ -416,7 +469,7 @@
                         {% for interest in student.student_profile.get_interests_list %}
                             <span class="interest-badge">{{ interest }}</span>
                         {% empty %}
-                            <p class="text-muted">No interests listed</p>
+                            <p class="text-muted mb-0">No interests listed</p>
                         {% endfor %}
                     </div>
                 </div>
@@ -431,21 +484,29 @@
                 </div>
             </div>
             {% endif %}
+
+            {% if student.bio %}
+            <div class="col-12">
+                <div class="info-card">
+                    <h6><i class="isax isax-document-text me-2"></i>Bio</h6>
+                    <p class="mb-0">{{ student.bio }}</p>
+                </div>
+            </div>
+            {% endif %}
         </div>
     </div>
 
-    <!-- Bookings Tab -->
     <div class="tab-pane fade" id="bookings" role="tabpanel">
         {% if recent_bookings %}
         <div class="info-card">
             <div class="table-responsive">
-                <table class="table table-hover">
+                <table class="table table-hover mb-0">
                     <thead>
                         <tr>
                             <th>Booking ID</th>
                             <th>Instructor</th>
                             <th>Session</th>
-                            <th>Date</th>
+                            <th>Date & Time</th>
                             <th>Amount</th>
                             <th>Payment</th>
                             <th>Status</th>
@@ -454,16 +515,23 @@
                     <tbody>
                         {% for booking in recent_bookings %}
                         <tr>
-                            <td>{{ booking.booking_id }}</td>
+                            <td>
+                                <a href="{% url 'admins:booking_detail' booking.id %}" class="text-primary">
+                                    {{ booking.booking_id }}
+                                </a>
+                            </td>
                             <td>
                                 <div class="d-flex align-items-center">
                                     <img src="{{ booking.session.instructor.get_avatar }}" alt="{{ booking.session.instructor.get_full_name }}" class="booking-avatar me-2">
                                     <span>{{ booking.session.instructor.get_full_name }}</span>
                                 </div>
                             </td>
-                            <td>{{ booking.session.subject|truncatewords:5 }}</td>
-                            <td>{{ booking.scheduled_date|date:"M d, Y" }}<br><small class="text-muted">{{ booking.scheduled_time }}</small></td>
-                            <td>${{ booking.final_amount|floatformat:2 }}</td>
+                            <td>{{ booking.session.title|truncatewords:5 }}</td>
+                            <td>
+                                {{ booking.scheduled_date|date:"M d, Y" }}<br>
+                                <small class="text-muted">{{ booking.scheduled_time|time:"g:i A" }}</small>
+                            </td>
+                            <td class="fw-medium">${{ booking.final_amount|floatformat:2 }}</td>
                             <td>
                                 {% if booking.payment_status == 'completed' %}
                                     <span class="badge bg-success">Paid</span>
@@ -493,12 +561,11 @@
         {% else %}
             <div class="info-card text-center py-5">
                 <i class="isax isax-calendar-remove fs-1 text-muted mb-3 d-block"></i>
-                <p class="text-muted">No bookings yet</p>
+                <p class="text-muted mb-0">No bookings yet</p>
             </div>
         {% endif %}
     </div>
 
-    <!-- Reviews Tab -->
     <div class="tab-pane fade" id="reviews" role="tabpanel">
         {% if recent_reviews %}
             {% for review in recent_reviews %}
@@ -527,12 +594,11 @@
         {% else %}
             <div class="info-card text-center py-5">
                 <i class="isax isax-star fs-1 text-muted mb-3 d-block"></i>
-                <p class="text-muted">No reviews given yet</p>
+                <p class="text-muted mb-0">No reviews given yet</p>
             </div>
         {% endif %}
     </div>
 
-    <!-- Favorites Tab -->
     <div class="tab-pane fade" id="favorites" role="tabpanel">
         {% if favorite_instructors %}
             {% for favorite in favorite_instructors %}
@@ -541,7 +607,11 @@
                     <div class="d-flex align-items-center">
                         <img src="{{ favorite.instructor.get_avatar }}" alt="{{ favorite.instructor.get_full_name }}" class="instructor-small-avatar me-3">
                         <div>
-                            <h6 class="mb-0">{{ favorite.instructor.get_full_name }}</h6>
+                            <h6 class="mb-0">
+                                <a href="{% url 'admins:instructor_detail' favorite.instructor.instructor_profile.id %}" class="text-dark text-decoration-none">
+                                    {{ favorite.instructor.get_full_name }}
+                                </a>
+                            </h6>
                             <small class="text-muted">{{ favorite.instructor.email }}</small>
                             {% if favorite.instructor.instructor_profile %}
                             <div class="mt-1">
@@ -554,7 +624,7 @@
                                         {% endif %}
                                     {% endfor %}
                                 </span>
-                                <small class="text-muted ms-1">{{ favorite.instructor.instructor_profile.rating|floatformat:1 }}</small>
+                                <small class="text-muted ms-1">{{ favorite.instructor.instructor_profile.rating|floatformat:1 }} ({{ favorite.instructor.instructor_profile.total_reviews }} reviews)</small>
                             </div>
                             {% endif %}
                         </div>
@@ -568,27 +638,10 @@
         {% else %}
             <div class="info-card text-center py-5">
                 <i class="isax isax-heart fs-1 text-muted mb-3 d-block"></i>
-                <p class="text-muted">No favorite instructors yet</p>
+                <p class="text-muted mb-0">No favorite instructors yet</p>
             </div>
         {% endif %}
     </div>
 </div>
 
-{% endblock %}
-
-{% block extra_js %}
-<script>
-$(document).ready(function() {
-    // Initialize Bootstrap tabs
-    var triggerTabList = [].slice.call(document.querySelectorAll('#studentTabs button'))
-    triggerTabList.forEach(function (triggerEl) {
-        var tabTrigger = new bootstrap.Tab(triggerEl)
-        
-        triggerEl.addEventListener('click', function (event) {
-            event.preventDefault()
-            tabTrigger.show()
-        })
-    })
-});
-</script>
 {% endblock %}

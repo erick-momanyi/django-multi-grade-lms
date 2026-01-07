@@ -101,7 +101,7 @@
                     </span>
                     <div>
                         <span class="d-block">Your Earnings</span>
-                        <h4 class="fs-24 mt-1">${{ stats.instructor_earnings|floatformat:0|intcomma }}</h4>
+                        <h4 class="fs-24 mt-1">${{ stats.total_earnings|floatformat:0|intcomma }}</h4>
                     </div>
                 </div>
             </div>
@@ -144,7 +144,7 @@
                         </div>
                         <div>
                             <p class="fw-medium mb-0">
-                                <a href="{% url 'instructors:edit_session' session.id %}">{{ session.subject }}</a>
+                                <a href="{% url 'instructors:edit_session' session.id %}">{{ session.title }}</a>
                             </p>
                         </div>
                     </div>
@@ -265,7 +265,6 @@ document.addEventListener('DOMContentLoaded', function() {
     var chart = new ApexCharts(document.querySelector("#earnnings_chart"), options);
     chart.render();
     
-    // Date range picker
     $('.bookingrange').daterangepicker({
         opens: 'left',
         locale: {
@@ -279,4 +278,3 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 {% endblock %}
-    

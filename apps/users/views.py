@@ -1,11 +1,10 @@
-from django.shortcuts import render, redirect
+from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth import login, authenticate, logout
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
 from django.http import HttpResponse
 from .models import Account
 from django.utils import timezone
-from django.core.mail import send_mail
 from django.template.loader import render_to_string
 from django.utils.html import strip_tags
 from django.utils.http import urlsafe_base64_encode, urlsafe_base64_decode
@@ -72,23 +71,23 @@ def custom_signup(request):
         
         if role == 'instructor':
             from apps.instructors.models import InstructorProfile
+            from apps.admins.models import PlatformSettings
+            
+            settings_obj = PlatformSettings.get_settings()
+            
             InstructorProfile.objects.create(
                 user=user,
                 subjects='',
-                hourly_rate=0.00,
-                is_approved=False
+                is_approved=not settings_obj.instructor_approval_required
             )
         
-        # Generate verification token BEFORE logging in
         token = email_verification_token.make_token(user)
         uid = urlsafe_base64_encode(force_bytes(user.pk))
         
-        # Build verification URL
         verification_url = request.build_absolute_uri(
             f'/account/verify-email/{uid}/{token}/'
         )
         
-        # Send verification email
         try:
             context = {
                 'user': user,
@@ -119,8 +118,6 @@ def custom_signup(request):
             logger.error(f"Error sending verification email to {user.email}: {str(e)}")
             print(f"Error sending verification email: {e}")
         
-        # Log the user in AFTER generating and sending the token
-        # Use backend parameter to avoid authentication issues
         login(request, user, backend='django.contrib.auth.backends.ModelBackend')
         
         return redirect('users:signup_success')
@@ -153,7 +150,6 @@ def verify_email(request, uidb64, token):
         
         messages.success(request, 'Your email has been verified successfully! You can now access all features.')
         
-        # Log the user in if they're not already logged in
         if not request.user.is_authenticated:
             login(request, user, backend='django.contrib.auth.backends.ModelBackend')
         
@@ -166,7 +162,6 @@ def verify_email(request, uidb64, token):
     else:
         messages.error(request, 'The verification link is invalid or has expired. Please request a new verification email.')
         
-        # If user is logged in, redirect to resend page
         if request.user.is_authenticated and request.user == user:
             return redirect('users:signup_success')
         
@@ -184,16 +179,13 @@ def resend_verification_email(request):
         messages.info(request, 'Your email is already verified.')
         return redirect('main:home')
     
-    # Generate new verification token
     token = email_verification_token.make_token(user)
     uid = urlsafe_base64_encode(force_bytes(user.pk))
     
-    # Build verification URL
     verification_url = request.build_absolute_uri(
         f'/account/verify-email/{uid}/{token}/'
     )
     
-    # Send verification email
     try:
         context = {
             'user': user,
@@ -228,6 +220,7 @@ def resend_verification_email(request):
     
     return redirect('users:signup_success')
 
+
 def custom_login(request):
     if request.user.is_authenticated:
         if request.user.role == 'admin':
@@ -243,11 +236,7 @@ def custom_login(request):
         password = request.POST.get('password', '')
         remember_me = request.POST.get('remember_me')
         
-        print(f"Login attempt for username/email: {username}, remember_me: {remember_me}")
-        
         user = authenticate(request, username=username, password=password)
-        
-        print(f"Authentication result: {user}")
         
         if user is not None:
             if user.is_active:
@@ -278,6 +267,7 @@ def custom_login(request):
     
     return render(request, 'users/login.html')
 
+
 def custom_logout(request):
     user_name = request.user.get_full_name if request.user.is_authenticated else "User"
     logout(request)
@@ -307,11 +297,6 @@ def edit_profile(request):
     return HttpResponse("Edit Profile Page - Update your personal information")
 
 
-@login_required
-def change_password(request):
-    return HttpResponse("Change Password Page - Update your account password")
-
-
 def instructor_list(request):
     return HttpResponse("Instructor List Page - Browse all available instructors")
 
@@ -331,6 +316,7 @@ def student_detail(request, pk):
 @login_required
 def become_instructor(request):
     return HttpResponse("Become an Instructor Page - Apply to teach on our platform")
+
 
 @login_required
 def sessions_redirect(request):
@@ -352,6 +338,7 @@ def tickets(request):
     elif request.user.is_superuser:
         return redirect('admins:tickets')
     return redirect('main:home')
+
 
 @login_required
 def lock_screen(request):
@@ -385,6 +372,7 @@ def lock_screen(request):
     }
     return render(request, 'users/lock_screen.html', context)
 
+
 @login_required
 def delete_account(request):
     reason = request.POST.get('reason')
@@ -392,18 +380,16 @@ def delete_account(request):
     
     user = request.user
     
-    # Calculate user statistics
     total_sessions = Booking.objects.filter(student=user).count()
     total_spent = Booking.objects.filter(
         student=user,
         status__in=['confirmed', 'completed']
     ).aggregate(total=Sum('final_amount'))['total'] or Decimal('0.00')
     
-    # Create deletion log with actual model fields
     AccountDeletionLog.objects.create(
         user_email=user.email,
-        user_name=f"{user.first_name} {user.last_name}".strip() or user.username,
-        user_role='student',
+        user_name=f"{user.first_name} {user.last_name}".strip() or user.email,
+        user_role=user.role,
         reason=reason,
         other_reason=other_reason,
         user_joined_date=user.created_at,
@@ -411,14 +397,13 @@ def delete_account(request):
         total_spent=total_spent
     )
     
-    # Deactivate user account
     user.is_active = False
     user.save()
     
     messages.success(request, 'Your account has been deleted successfully.')
     return redirect('main:home')
 
-# Password Reset Request View
+
 def password_reset_request(request):
     if request.user.is_authenticated:
         return redirect('main:home')
@@ -433,16 +418,13 @@ def password_reset_request(request):
         try:
             user = Account.objects.get(email=email)
             
-            # Generate password reset token
             token = default_token_generator.make_token(user)
             uid = urlsafe_base64_encode(force_bytes(user.pk))
             
-            # Build reset URL
             reset_url = request.build_absolute_uri(
                 reverse('users:password_reset_confirm', kwargs={'uidb64': uid, 'token': token})
             )
             
-            # Send password reset email
             try:
                 context = {
                     'user': user,
@@ -478,19 +460,16 @@ def password_reset_request(request):
             return redirect('users:password_reset_done')
             
         except Account.DoesNotExist:
-            # Don't reveal that the email doesn't exist (security best practice)
             messages.success(request, 'If an account exists with this email, password reset instructions have been sent.')
             return redirect('users:password_reset_done')
     
     return render(request, 'users/password_reset_request.html')
 
 
-# Password Reset Done View
 def password_reset_done(request):
     return render(request, 'users/password_reset_done.html')
 
 
-# Password Reset Confirm View
 def password_reset_confirm(request, uidb64, token):
     try:
         uid = force_str(urlsafe_base64_decode(uidb64))
@@ -521,11 +500,9 @@ def password_reset_confirm(request, uidb64, token):
                     'token': token
                 })
             
-            # Set the new password
             user.set_password(password1)
             user.save()
             
-            # Update session to prevent logout
             update_session_auth_hash(request, user)
             
             logger.info(f"Password reset successful for user {user.email}")
@@ -543,12 +520,10 @@ def password_reset_confirm(request, uidb64, token):
         return render(request, 'users/password_reset_confirm.html', {'validlink': False})
 
 
-# Password Reset Complete View
 def password_reset_complete(request):
     return render(request, 'users/password_reset_complete.html')
 
 
-# Change Password View (for logged-in users)
 @login_required
 def change_password(request):
     if request.method == 'POST':
@@ -558,11 +533,9 @@ def change_password(request):
         
         errors = {}
         
-        # Validate current password
         if not request.user.check_password(current_password):
             errors['current_password'] = 'Current password is incorrect.'
         
-        # Validate new passwords
         if not new_password1 or not new_password2:
             errors['password'] = 'Both new password fields are required.'
         elif new_password1 != new_password2:
@@ -577,11 +550,9 @@ def change_password(request):
                 messages.error(request, error)
             return render(request, 'users/change_password.html')
         
-        # Change password
         request.user.set_password(new_password1)
         request.user.save()
         
-        # Update session to prevent logout
         update_session_auth_hash(request, request.user)
         
         logger.info(f"Password changed successfully for user {request.user.email}")

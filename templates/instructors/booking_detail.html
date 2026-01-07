@@ -18,7 +18,7 @@
         <div class="card mb-4">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h5 class="mb-0">Booking Information</h5>
-                <span class="badge bg-{% if booking.status == 'confirmed' %}info{% elif booking.status == 'completed' %}success{% elif booking.status == 'pending' %}warning{% else %}secondary{% endif %} fs-14">
+                <span class="badge bg-{% if booking.status == 'confirmed' %}info{% elif booking.status == 'completed' %}success{% elif booking.status == 'pending' %}warning{% elif booking.status == 'cancelled' %}danger{% else %}secondary{% endif %} fs-14">
                     {{ booking.get_status_display }}
                 </span>
             </div>
@@ -40,7 +40,10 @@
                 <div class="row mb-3">
                     <div class="col-md-12 mb-3">
                         <p class="text-muted mb-1">Session</p>
-                        <p class="fw-medium">{{ booking.session.subject }}</p>
+                        <p class="fw-medium">{{ booking.session.title }}</p>
+                        {% if booking.session.subject %}
+                        <small class="text-muted">{{ booking.session.subject.name }}</small>
+                        {% endif %}
                     </div>
                     <div class="col-md-6">
                         <p class="text-muted mb-1">Date</p>
@@ -53,6 +56,14 @@
                     <div class="col-md-6">
                         <p class="text-muted mb-1">Duration</p>
                         <p class="fw-medium">{{ booking.get_duration_display }}</p>
+                    </div>
+                    <div class="col-md-6">
+                        <p class="text-muted mb-1">Session Type</p>
+                        <p class="fw-medium">
+                            <span class="badge bg-{% if booking.session_type == 'virtual' %}info{% else %}warning{% endif %}">
+                                {{ booking.get_session_type_display }}
+                            </span>
+                        </p>
                     </div>
                     <div class="col-md-6">
                         <p class="text-muted mb-1">Number of Students</p>
@@ -74,8 +85,23 @@
                     </div>
                 </div>
                 
+                {% if booking.additional_students_info and booking.additional_students_info.students %}
+                <div class="mt-3">
+                    <h6 class="mb-2">Additional Students</h6>
+                    <ul class="list-unstyled">
+                        {% for student in booking.additional_students_info.students %}
+                        <li class="mb-2">
+                            <i class="isax isax-user me-1"></i>
+                            {{ student.first_name }} {{ student.last_name }}
+                            {% if student.email %}<small class="text-muted">({{ student.email }})</small>{% endif %}
+                        </li>
+                        {% endfor %}
+                    </ul>
+                </div>
+                {% endif %}
+                
                 {% if booking.notes %}
-                <div class="alert alert-info">
+                <div class="alert alert-info mt-3">
                     <strong>Student Notes:</strong><br>
                     {{ booking.notes }}
                 </div>
@@ -86,7 +112,9 @@
                 <div class="alert alert-danger">
                     <h6 class="alert-heading">Cancellation Information</h6>
                     <p class="mb-1"><strong>Cancelled At:</strong> {{ booking.cancelled_at|date:"d M Y, h:i A" }}</p>
+                    {% if booking.cancelled_by %}
                     <p class="mb-1"><strong>Cancelled By:</strong> {{ booking.cancelled_by.get_full_name }}</p>
+                    {% endif %}
                     {% if booking.cancellation_reason %}
                     <p class="mb-0"><strong>Reason:</strong> {{ booking.cancellation_reason }}</p>
                     {% endif %}
@@ -95,7 +123,7 @@
             </div>
         </div>
         
-        <!-- Meeting Link Card -->
+        {% if booking.session_type == 'virtual' %}
         <div class="card">
             <div class="card-header">
                 <h5 class="mb-0">Meeting Details</h5>
@@ -112,6 +140,8 @@
                     <p class="fw-medium">{{ booking.meeting_password }}</p>
                 </div>
                 {% endif %}
+                {% else %}
+                <p class="text-muted mb-3">No meeting link has been added yet.</p>
                 {% endif %}
                 
                 {% if booking.status in 'confirmed,pending' %}
@@ -121,59 +151,37 @@
                 {% endif %}
             </div>
         </div>
+        {% endif %}
     </div>
     
     <div class="col-lg-4">
         <div class="card mb-4">
             <div class="card-header">
-                <h5 class="mb-0">Payment Details</h5>
+                <h5 class="mb-0">Your Earnings</h5>
             </div>
             <div class="card-body">
-                <div class="d-flex justify-content-between mb-2">
-                    <span>Base Price ({{ booking.num_students }} × ${{ booking.base_price }})</span>
-                    <span>${{ booking.base_total|floatformat:2 }}</span>
-                </div>
-                {% if booking.group_discount_amount > 0 %}
-                <div class="d-flex justify-content-between mb-2 text-success">
-                    <span>Group Discount ({{ booking.group_discount_percentage }}%)</span>
-                    <span>-${{ booking.group_discount_amount|floatformat:2 }}</span>
-                </div>
-                {% endif %}
-                {% if booking.coupon_discount > 0 %}
-                <div class="d-flex justify-content-between mb-2 text-success">
-                    <span>Coupon Discount{% if booking.coupon %} ({{ booking.coupon.code }}){% endif %}</span>
-                    <span>-${{ booking.coupon_discount|floatformat:2 }}</span>
-                </div>
-                {% endif %}
-                {% if booking.tax_amount > 0 %}
-                <div class="d-flex justify-content-between mb-2">
-                    <span>Tax ({{ booking.tax_rate }}%)</span>
-                    <span>${{ booking.tax_amount|floatformat:2 }}</span>
-                </div>
-                {% endif %}
-                <div class="d-flex justify-content-between mb-2">
-                    <span>Platform Fee (10%)</span>
-                    <span>${{ booking.platform_fee|floatformat:2 }}</span>
-                </div>
-                <hr>
-                <div class="d-flex justify-content-between fw-bold">
-                    <span>Total Amount</span>
-                    <span>${{ booking.final_amount|floatformat:2 }}</span>
-                </div>
-                <div class="d-flex justify-content-between text-muted mt-2">
-                    <span>Your Earnings</span>
-                    <span>${{ booking.get_instructor_earnings|floatformat:2 }}</span>
+                <div class="text-center mb-3">
+                    <h2 class="text-success mb-1">${{ booking.instructor_earnings|floatformat:2 }}</h2>
+                    <p class="text-muted mb-0">For {{ booking.num_students }} student{{ booking.num_students|pluralize }}</p>
+                    <small class="text-muted">{{ booking.duration_hours }} hour{{ booking.duration_hours|floatformat:1|pluralize }}</small>
                 </div>
                 
+                <hr>
+                
                 <div class="mt-3">
-                    <span class="badge bg-{% if booking.payment_status == 'completed' %}success{% elif booking.payment_status == 'pending' %}warning{% else %}secondary{% endif %} w-100" style="font-size: inherit;">
+                    <span class="badge bg-{% if booking.payment_status == 'completed' %}success{% elif booking.payment_status == 'pending' %}warning{% elif booking.payment_status == 'failed' %}danger{% else %}secondary{% endif %} w-100 py-2">
                         Payment: {{ booking.get_payment_status_display }}
                     </span>
                 </div>
+                
+                {% if booking.paid_at %}
+                <div class="mt-2 text-center">
+                    <small class="text-muted">Paid on {{ booking.paid_at|date:"d M Y, h:i A" }}</small>
+                </div>
+                {% endif %}
             </div>
         </div>
         
-        <!-- Actions Card -->
         <div class="card">
             <div class="card-header">
                 <h5 class="mb-0">Actions</h5>
@@ -189,12 +197,18 @@
                 {% endif %}
                 
                 {% if booking.status in 'pending,confirmed' %}
-                <button type="button" class="btn btn-danger w-100" data-bs-toggle="modal" data-bs-target="#cancelModal">
+                <button type="button" class="btn btn-danger w-100 mb-2" data-bs-toggle="modal" data-bs-target="#cancelModal">
                     <i class="isax isax-close-circle me-1"></i>Cancel Booking
                 </button>
                 {% endif %}
                 
-                <a href="{% url 'instructors:bookings' %}" class="btn btn-light w-100 mt-2">
+                {% if booking.payment_status == 'completed' %}
+                <a href="{% url 'instructors:view_invoice' booking.booking_id %}" class="btn btn-outline-primary w-100 mb-2" target="_blank">
+                    <i class="isax isax-document-text me-1"></i>View Invoice
+                </a>
+                {% endif %}
+                
+                <a href="{% url 'instructors:bookings' %}" class="btn btn-light w-100">
                     <i class="isax isax-arrow-left me-1"></i>Back to Bookings
                 </a>
             </div>
@@ -202,7 +216,7 @@
     </div>
 </div>
 
-<!-- Meeting Link Modal -->
+{% if booking.session_type == 'virtual' and booking.status in 'confirmed,pending' %}
 <div class="modal fade" id="meetingLinkModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -215,11 +229,16 @@
                 <div class="modal-body">
                     <div class="mb-3">
                         <label class="form-label">Meeting Link <span class="text-danger">*</span></label>
-                        <input type="url" name="meeting_link" class="form-control" value="{{ booking.meeting_link }}" required>
+                        <input type="url" name="meeting_link" class="form-control" value="{{ booking.meeting_link }}" placeholder="https://zoom.us/j/..." required>
+                        <small class="text-muted">Enter your Zoom, Google Meet, or other meeting link</small>
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Meeting Password (Optional)</label>
-                        <input type="text" name="meeting_password" class="form-control" value="{{ booking.meeting_password }}">
+                        <input type="text" name="meeting_password" class="form-control" value="{{ booking.meeting_password }}" placeholder="Enter meeting password if any">
+                    </div>
+                    <div class="alert alert-info">
+                        <i class="isax isax-info-circle me-1"></i>
+                        The meeting link will be sent to the student(s) via email.
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -230,8 +249,9 @@
         </div>
     </div>
 </div>
+{% endif %}
 
-<!-- Cancel Modal -->
+{% if booking.status in 'pending,confirmed' %}
 <div class="modal fade" id="cancelModal" tabindex="-1">
     <div class="modal-dialog">
         <div class="modal-content">
@@ -244,7 +264,7 @@
                 <div class="modal-body">
                     <div class="alert alert-warning">
                         <i class="isax isax-warning-2 me-2"></i>
-                        Are you sure you want to cancel this booking?
+                        Are you sure you want to cancel this booking? This action cannot be undone.
                     </div>
                     <div class="mb-3">
                         <label class="form-label">Cancellation Reason</label>
@@ -259,5 +279,6 @@
         </div>
     </div>
 </div>
+{% endif %}
 
 {% endblock %}

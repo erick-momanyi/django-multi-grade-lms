@@ -112,10 +112,6 @@
         background: linear-gradient(135deg, #38bdf8 0%, #0284c7 100%);
     }
 
-    .bg-purple-gradient {
-        background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
-    }
-
     .page-title {
         margin-bottom: 1.5rem;
     }
@@ -206,31 +202,53 @@
         opacity: 0.5;
     }
 
-    .price-badge {
+    .session-status-badge {
         position: absolute;
         top: 16px;
         right: 16px;
-        background: white;
-        color: var(--primary);
-        padding: 8px 16px;
-        border-radius: 8px;
-        font-size: 18px;
-        font-weight: 700;
-        box-shadow: 0 4px 12px rgba(0,0,0,0.1);
-    }
-
-    .discount-badge {
-        position: absolute;
-        top: 16px;
-        left: 16px;
-        background: var(--success);
-        color: white;
         padding: 6px 12px;
         border-radius: 6px;
         font-size: 12px;
         font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.5px;
+    }
+
+    .session-types-badge {
+        position: absolute;
+        bottom: 16px;
+        left: 16px;
+        display: flex;
+        gap: 8px;
+        flex-wrap: wrap;
+        max-width: calc(100% - 32px);
+    }
+
+    .session-type-tag {
+        background: rgba(255, 255, 255, 0.95);
+        color: #667eea;
+        padding: 6px 12px;
+        border-radius: 6px;
+        font-size: 11px;
+        font-weight: 600;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        backdrop-filter: blur(10px);
+    }
+
+    .session-type-tag i {
+        font-size: 14px;
+    }
+
+    .session-type-tag.virtual {
+        color: #667eea;
+    }
+
+    .session-type-tag.in-person {
+        color: #10b981;
     }
 
     .session-card .card-body {
@@ -264,7 +282,7 @@
     .session-meta {
         display: flex;
         align-items: center;
-        justify-content: space-between;
+        justify-content: center;
         padding: 16px 0;
     }
 
@@ -280,42 +298,6 @@
     .session-meta-item i {
         font-size: 18px;
         color: var(--primary);
-    }
-
-    .session-badges {
-        display: flex;
-        gap: 8px;
-        flex-wrap: wrap;
-        margin-bottom: 16px;
-    }
-
-    .session-badge {
-        padding: 6px 12px;
-        border-radius: 6px;
-        font-size: 12px;
-        font-weight: 600;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-
-    .badge-active {
-        background: rgba(16, 185, 129, 0.1);
-        color: var(--success);
-    }
-
-    .badge-inactive {
-        background: rgba(220, 38, 38, 0.1);
-        color: var(--danger);
-    }
-
-    .badge-archived {
-        background: rgba(107, 114, 128, 0.1);
-        color: #6b7280;
-    }
-
-    .badge-discount {
-        background: rgba(245, 158, 11, 0.1);
-        color: var(--warning);
     }
 
     .session-actions {
@@ -397,6 +379,10 @@
         .tab-list .nav-item {
             min-width: 100%;
         }
+
+        .session-types-badge {
+            max-width: calc(100% - 16px);
+        }
     }
 </style>
 {% endblock %}
@@ -423,21 +409,21 @@
         </div>
     </div>
     <div class="col-xxl col-lg-4 col-md-6">
-        <div class="stats-card bg-info-gradient">
-            <div class="stats-card-content">
-                <h6>Draft Sessions</h6>
-                <h4>{{ stats.draft }}</h4>
-            </div>
-            <i class="isax isax-document-text stats-card-icon"></i>
-        </div>
-    </div>
-    <div class="col-xxl col-lg-4 col-md-6">
         <div class="stats-card bg-skyblue-gradient">
             <div class="stats-card-content">
                 <h6>Inactive Sessions</h6>
                 <h4>{{ stats.inactive }}</h4>
             </div>
             <i class="isax isax-pause-circle stats-card-icon"></i>
+        </div>
+    </div>
+    <div class="col-xxl col-lg-4 col-md-6">
+        <div class="stats-card bg-info-gradient">
+            <div class="stats-card-content">
+                <h6>Total Sessions</h6>
+                <h4>{{ stats.total }}</h4>
+            </div>
+            <i class="isax isax-book stats-card-icon"></i>
         </div>
     </div>
 </div>
@@ -462,11 +448,6 @@
             </a>
         </li>
         <li class="nav-item" role="presentation">
-            <a href="?status=draft" class="{% if current_status == 'draft' %}active{% endif %}">
-                Draft ({{ stats.draft }})
-            </a>
-        </li>
-        <li class="nav-item" role="presentation">
             <a href="?status=inactive" class="{% if current_status == 'inactive' %}active{% endif %}">
                 Inactive ({{ stats.inactive }})
             </a>
@@ -480,37 +461,39 @@
         <div class="card session-card">
             <div class="session-image-wrapper">
                 {% if session.cover_image %}
-                    <img src="{{ session.cover_image.url }}" alt="{{ session.subject }}" class="session-image">
+                    <img src="{{ session.cover_image.url }}" alt="{{ session.title }}" class="session-image">
                 {% else %}
                     <div class="session-image-placeholder">
                         <i class="isax isax-book"></i>
                     </div>
                 {% endif %}
                 
-                <span class="price-badge">
-                    ${{ session.base_price }}
+                <span class="session-status-badge bg-{% if session.status == 'active' %}success{% elif session.status == 'pending' %}warning{% else %}secondary{% endif %}">
+                    {{ session.get_status_display }}
                 </span>
                 
-                {% if session.max_group_discount > 0 %}
-                <span class="discount-badge">
-                    Up to {{ session.max_group_discount }}% Off
-                </span>
-                {% endif %}
+                <div class="session-types-badge">
+                    {% for session_type in session.get_session_types %}
+                        <span class="session-type-tag {% if session_type == 'virtual' %}virtual{% else %}in-person{% endif %}">
+                            {% if session_type == 'virtual' %}
+                                <i class="isax isax-video-circle"></i> Virtual
+                            {% else %}
+                                <i class="isax isax-location"></i> In-Person
+                            {% endif %}
+                        </span>
+                    {% endfor %}
+                </div>
             </div>
             
             <div class="card-body">
                 <h6 class="session-title">
-                    <a href="{% url 'main:session_detail' session.id %}">{{ session.subject }}</a>
+                    <a href="{% url 'main:session_detail' session.id %}">{{ session.title }}</a>
                 </h6>
                 
                 <div class="session-meta">
                     <span class="session-meta-item">
-                        <i class="isax isax-clock"></i>
-                        {{ session.duration }} mins
-                    </span>
-                    <span class="session-meta-item">
                         <i class="isax isax-profile-2user"></i>
-                        {{ session.get_total_students_booked }} student{{ session.get_total_students_booked|pluralize }}
+                        {{ session.enrolled_count }} enrolled
                     </span>
                 </div>
                 
@@ -521,7 +504,7 @@
                     </a>
                     <a href="{% url 'instructors:delete_session' session.id %}" 
                        class="session-action-btn btn-delete"
-                       onclick="return confirm('Are you sure you want to delete this session?')">
+                       onclick="return confirm('Are you sure you want to delete this session? It will be set as pending and unlisted until deleted by admin.')">
                         <i class="isax isax-trash"></i>
                         Delete
                     </a>

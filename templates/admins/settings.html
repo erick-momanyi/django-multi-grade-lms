@@ -1,5 +1,5 @@
 {% extends 'admins/base.html' %}
-{% load static %}
+{% load static humanize %}
 
 {% block title %}Settings | Levchary{% endblock %}
 
@@ -12,6 +12,14 @@
 
 {% block extra_css %}
 <style>
+    :root {
+        --primary: #FF6B35;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #dc2626;
+        --info: #0dcaf0;
+    }
+
     .settings-nav {
         list-style: none;
         padding: 0;
@@ -19,6 +27,9 @@
         background: #f9fafb;
         border-radius: 12px;
         padding: 8px;
+        display: flex;
+        flex-wrap: wrap;
+        gap: 8px;
     }
     
     .settings-nav li {
@@ -30,10 +41,9 @@
         padding: 12px 24px;
         color: #6c757d;
         text-decoration: none;
-        font-weight: 500;
+        font-weight: 600;
         border-radius: 8px;
         transition: all 0.3s ease;
-        margin-right: 8px;
     }
     
     .settings-nav a:hover {
@@ -42,9 +52,9 @@
     }
     
     .settings-nav a.active {
-        color: #FF6B35;
-        background: rgba(255, 107, 53, 0.15);
-        font-weight: 600;
+        color: white;
+        background: var(--primary);
+        box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
     }
     
     .profile-upload-group {
@@ -98,8 +108,8 @@
     }
     
     .form-switch .form-check-input:checked {
-        background-color: #FF6B35;
-        border-color: #FF6B35;
+        background-color: var(--primary);
+        border-color: var(--primary);
     }
     
     .avatar-xxxl {
@@ -135,7 +145,7 @@
         color: #495057;
         border: none;
         padding: 8px 20px;
-        border-radius: 20px;
+        border-radius: 8px;
         font-size: 14px;
         font-weight: 500;
         transition: all 0.3s ease;
@@ -148,17 +158,17 @@
     
     .btn-delete {
         background: rgba(220, 38, 38, 0.1);
-        color: #dc2626;
+        color: var(--danger);
         border: none;
         padding: 8px 20px;
-        border-radius: 20px;
+        border-radius: 8px;
         font-size: 14px;
         font-weight: 500;
         transition: all 0.3s ease;
     }
     
     .btn-delete:hover {
-        background: #dc2626;
+        background: var(--danger);
         color: white;
     }
 
@@ -166,7 +176,7 @@
         background: #f9fafb;
         padding: 20px;
         border-radius: 12px;
-        border-left: 4px solid #FF6B35;
+        border-left: 4px solid var(--primary);
     }
 
     .security-card h6 {
@@ -186,7 +196,7 @@
         background: linear-gradient(135deg, rgba(255, 107, 53, 0.1) 0%, rgba(255, 107, 53, 0.05) 100%);
         padding: 20px;
         border-radius: 12px;
-        border-left: 4px solid #FF6B35;
+        border-left: 4px solid var(--primary);
         margin-bottom: 24px;
     }
 
@@ -195,6 +205,9 @@
         font-weight: 600;
         color: #212529;
         margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 8px;
     }
 
     .platform-info-card p {
@@ -229,12 +242,30 @@
     }
 
     .last-updated i {
-        color: #FF6B35;
+        color: var(--primary);
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 8px;
+    }
+
+    .form-control, .form-select {
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-size: 14px;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
     }
 
     /* FAQ Styles */
     .faq-item {
-        background: #f9fafb;
+        background: #fff;
         border: 1px solid #e5e7eb;
         border-radius: 12px;
         padding: 20px;
@@ -243,13 +274,13 @@
     }
 
     .faq-item:hover {
-        border-color: #FF6B35;
+        border-color: var(--primary);
         box-shadow: 0 2px 8px rgba(255, 107, 53, 0.1);
     }
 
     .faq-item.inactive {
         opacity: 0.6;
-        background: #f3f4f6;
+        background: #f9fafb;
     }
 
     .faq-question {
@@ -272,16 +303,18 @@
         gap: 16px;
         font-size: 12px;
         color: #9ca3af;
+        flex-wrap: wrap;
     }
 
     .faq-actions {
         display: flex;
         gap: 8px;
         margin-top: 12px;
+        flex-wrap: wrap;
     }
 
     .badge-order {
-        background: #FF6B35;
+        background: var(--primary);
         color: white;
         padding: 4px 12px;
         border-radius: 12px;
@@ -290,7 +323,7 @@
     }
 
     .badge-active {
-        background: #10b981;
+        background: var(--success);
         color: white;
         padding: 4px 12px;
         border-radius: 12px;
@@ -299,7 +332,7 @@
     }
 
     .badge-inactive {
-        background: #ef4444;
+        background: var(--danger);
         color: white;
         padding: 4px 12px;
         border-radius: 12px;
@@ -322,13 +355,28 @@
     }
 
     .empty-state h6 {
-        color: #6c757d;
+        color: #212529;
+        font-weight: 600;
         margin-bottom: 8px;
     }
 
     .empty-state p {
-        color: #9ca3af;
+        color: #6c757d;
         font-size: 14px;
+    }
+
+    .empty-state .isax.isax-add {
+        font-size: inherit !important;
+    }
+
+    .modal-header {
+        background: #f9fafb;
+        border-bottom: 2px solid #e5e7eb;
+    }
+
+    .modal-title {
+        font-weight: 600;
+        color: #212529;
     }
     
     @media (max-width: 768px) {
@@ -338,8 +386,6 @@
         
         .settings-nav a {
             display: block;
-            margin-right: 0;
-            margin-bottom: 8px;
             text-align: center;
         }
         
@@ -365,15 +411,19 @@
 
 {% block dashboard_content %}
 
-<div class="page-title d-flex align-items-center justify-content-between mb-4">
-    <h5 class="fw-bold mb-0">Settings</h5>
-</div>
-
-<ul class="settings-nav d-flex align-items-center flex-wrap mb-4">
-    <li><a href="{% url 'admins:settings' %}" class="{% if active_tab == 'profile' %}active{% endif %}">Edit Profile</a></li>
-    <li><a href="{% url 'admins:settings_security' %}" class="{% if active_tab == 'security' %}active{% endif %}">Security</a></li>
-    <li><a href="{% url 'admins:settings_platform' %}" class="{% if active_tab == 'platform' %}active{% endif %}">Platform</a></li>
-    <li><a href="{% url 'admins:settings_faqs' %}" class="{% if active_tab == 'faqs' %}active{% endif %}">FAQs</a></li>
+<ul class="settings-nav mb-4">
+    <li><a href="{% url 'admins:settings' %}" class="{% if active_tab == 'profile' %}active{% endif %}">
+        <i class="isax isax-user-edit me-1"></i>Edit Profile
+    </a></li>
+    <li><a href="{% url 'admins:settings_security' %}" class="{% if active_tab == 'security' %}active{% endif %}">
+        <i class="isax isax-shield-tick me-1"></i>Security
+    </a></li>
+    <li><a href="{% url 'admins:settings_platform' %}" class="{% if active_tab == 'platform' %}active{% endif %}">
+        <i class="isax isax-setting-2 me-1"></i>Platform
+    </a></li>
+    <li><a href="{% url 'admins:settings_faqs' %}" class="{% if active_tab == 'faqs' %}active{% endif %}">
+        <i class="isax isax-message-question me-1"></i>FAQs
+    </a></li>
 </ul>
 
 {% if active_tab == 'profile' %}
@@ -393,11 +443,15 @@
                             <div class="d-flex justify-content-between align-items-center mt-2">
                                 <div class="image-upload position-relative mb-0 me-2">
                                     <input type="file" name="profile_photo" accept="image/*" id="profilePhotoInput">
-                                    <button type="button" class="btn btn-upload image-uploads mt-2" onclick="document.getElementById('profilePhotoInput').click()">Upload</button>
+                                    <button type="button" class="btn btn-upload image-uploads mt-2" onclick="document.getElementById('profilePhotoInput').click()">
+                                        <i class="isax isax-gallery-add me-1"></i>Upload
+                                    </button>
                                 </div>
                                 {% if user.profile_picture %}
                                 <div class="img-delete mt-2">
-                                    <button type="button" class="btn btn-delete" onclick="deletePhoto()">Delete</button>
+                                    <button type="button" class="btn btn-delete" onclick="deletePhoto()">
+                                        <i class="isax isax-trash me-1"></i>Delete
+                                    </button>
                                 </div>
                                 {% endif %}
                             </div>
@@ -406,10 +460,9 @@
                 </div>
             </div>
 
-
             <div>
                 <div class="edit-profile-info mb-3">
-                    <h5 class="mb-1">Personal Details</h5>
+                    <h5 class="mb-1"><i class="isax isax-user me-2"></i>Personal Details</h5>
                     <p>Edit your personal information</p>
                 </div>
                 <div class="row">
@@ -433,19 +486,18 @@
                     </div>
                     <div class="col-md-6">
                         <div class="mb-3">
-                            <label class="form-label">Phone Number <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" name="phone" value="{{ user.phone|default:'' }}" required>
+                            <label class="form-label">Phone Number</label>
+                            <input type="text" class="form-control" name="phone" value="{{ user.phone|default:'' }}">
                         </div>
                     </div>
                     <div class="col-md-6">
                         <div class="mb-3">
                             <label class="form-label">Gender</label>
                             <select class="form-select" name="gender">
-                                <option value="">Select</option>
+                                <option value="4" {% if user.gender == 4 %}selected{% endif %}>Prefer not to say</option>
                                 <option value="1" {% if user.gender == 1 %}selected{% endif %}>Male</option>
                                 <option value="2" {% if user.gender == 2 %}selected{% endif %}>Female</option>
                                 <option value="3" {% if user.gender == 3 %}selected{% endif %}>Other</option>
-                                <option value="4" {% if user.gender == 4 %}selected{% endif %}>Prefer not to say</option>
                             </select>
                         </div>
                     </div>
@@ -485,7 +537,7 @@
         <form method="post">
             {% csrf_token %}
             <div class="edit-profile-info mb-3">
-                <h5 class="mb-1">Change Password</h5>
+                <h5 class="mb-1"><i class="isax isax-lock me-2"></i>Change Password</h5>
                 <p>Update your password to keep your account secure</p>
             </div>
             <div class="row">
@@ -499,7 +551,7 @@
                     <div class="mb-3">
                         <label class="form-label">New Password <span class="text-danger">*</span></label>
                         <input type="password" class="form-control" name="new_password" required>
-                        <small class="text-muted">Must be at least 8 characters</small>
+                        <small class="help-text">Must be at least 8 characters</small>
                     </div>
                 </div>
                 <div class="col-md-6">
@@ -518,99 +570,10 @@
     </div>
 </div>
 
-<div class="card" style="display: none;">
-    <div class="card-body">
-        <div class="edit-profile-info mb-3">
-            <h5 class="mb-1">Two-Factor Authentication</h5>
-            <p>Add an extra layer of security to your account</p>
-        </div>
-        <div class="security-card">
-            <div class="d-flex align-items-center justify-content-between">
-                <div>
-                    <h6 class="mb-1">Enable Two-Factor Authentication</h6>
-                    <p class="mb-0">Secure your account with 2FA via SMS or email</p>
-                </div>
-                <div class="form-check form-switch">
-                    <input class="form-check-input" type="checkbox" id="twoFactorSwitch" {% if user.two_factor_enabled %}checked{% endif %}>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-{% comment %} 
-{% elif active_tab == 'notifications' %}
-<div class="card">
-    <div class="card-body">
-        <form method="post">
-            {% csrf_token %}
-            <div class="edit-profile-info mb-3">
-                <h5 class="mb-1">Notification Preferences</h5>
-                <p>Manage how you receive notifications</p>
-            </div>
-
-            <div class="mb-4">
-                <h6 class="mb-3">Email Notifications</h6>
-                <div class="form-check mb-2">
-                    <input class="form-check-input" type="checkbox" name="email_booking_notifications" id="emailBooking" {% if user.email_booking_notifications %}checked{% endif %}>
-                    <label class="form-check-label" for="emailBooking">
-                        <strong>Booking Notifications</strong>
-                        <p class="mb-0">Get notified about new bookings and cancellations</p>
-                    </label>
-                </div>
-                <div class="form-check mb-2">
-                    <input class="form-check-input" type="checkbox" name="email_payment_updates" id="emailPayment" {% if user.email_payment_updates %}checked{% endif %}>
-                    <label class="form-check-label" for="emailPayment">
-                        <strong>Payment Updates</strong>
-                        <p class="mb-0">Receive notifications about payments and transactions</p>
-                    </label>
-                </div>
-                <div class="form-check mb-2">
-                    <input class="form-check-input" type="checkbox" name="email_new_messages" id="emailMessages" {% if user.email_new_messages %}checked{% endif %}>
-                    <label class="form-check-label" for="emailMessages">
-                        <strong>New Messages</strong>
-                        <p class="mb-0">Get notified when you receive new messages</p>
-                    </label>
-                </div>
-                <div class="form-check mb-2">
-                    <input class="form-check-input" type="checkbox" name="email_promotions" id="emailPromo" {% if user.email_promotions %}checked{% endif %}>
-                    <label class="form-check-label" for="emailPromo">
-                        <strong>Promotions & Updates</strong>
-                        <p class="mb-0">Receive news, offers, and platform updates</p>
-                    </label>
-                </div>
-            </div>
-
-            <div class="mb-4">
-                <h6 class="mb-3">SMS Notifications</h6>
-                <div class="form-check mb-2">
-                    <input class="form-check-input" type="checkbox" name="sms_booking_reminders" id="smsBooking" {% if user.sms_booking_reminders %}checked{% endif %}>
-                    <label class="form-check-label" for="smsBooking">
-                        <strong>Booking Reminders</strong>
-                        <p class="mb-0">Get SMS reminders for upcoming sessions</p>
-                    </label>
-                </div>
-                <div class="form-check mb-2">
-                    <input class="form-check-input" type="checkbox" name="sms_urgent_updates" id="smsUrgent" {% if user.sms_urgent_updates %}checked{% endif %}>
-                    <label class="form-check-label" for="smsUrgent">
-                        <strong>Urgent Updates</strong>
-                        <p class="mb-0">Receive SMS for urgent account or session updates</p>
-                    </label>
-                </div>
-            </div>
-
-            <div>
-                <button class="btn btn-primary" type="submit">
-                    <i class="isax isax-tick-circle me-1"></i>Save Preferences
-                </button>
-            </div>
-        </form>
-    </div>
-</div> {% endcomment %}
-
 {% elif active_tab == 'platform' %}
 <div class="platform-info-card">
-    <h6><i class="isax isax-info-circle me-2"></i>Platform Configuration</h6>
-    <p>These settings control the financial structure of your platform. Changes will affect all future bookings and payouts.</p>
+    <h6><i class="isax isax-info-circle"></i>Platform Configuration</h6>
+    <p>These settings control the operational parameters of your platform. Changes will affect all future bookings.</p>
 </div>
 
 <div class="card">
@@ -618,33 +581,11 @@
         <form method="post">
             {% csrf_token %}
             <div class="edit-profile-info mb-4">
-                <h5 class="mb-1">Financial Settings</h5>
-                <p>Configure platform fees, revenue sharing, and payout thresholds</p>
+                <h5 class="mb-1"><i class="isax isax-setting-2 me-2"></i>Platform Settings</h5>
+                <p>Configure booking rules, approvals, and operational limits</p>
             </div>
 
             <div class="row">
-                <div class="col-md-6">
-                    <div class="mb-4">
-                        <label class="form-label">Platform Fee Per Student <span class="text-danger">*</span></label>
-                        <div class="input-group">
-                            <span class="input-group-text">$</span>
-                            <input type="number" step="0.01" min="0" class="form-control" name="platform_fee_per_student" value="{{ platform_settings.platform_fee_per_student }}" required>
-                        </div>
-                        <small class="help-text">Fixed fee charged per student in each booking</small>
-                    </div>
-                </div>
-
-                <div class="col-md-6">
-                    <div class="mb-4">
-                        <label class="form-label">Instructor Share Percentage <span class="text-danger">*</span></label>
-                        <div class="input-group">
-                            <input type="number" step="0.01" min="0" max="100" class="form-control" name="instructor_share_percentage" value="{{ platform_settings.instructor_share_percentage }}" required>
-                            <span class="input-group-text">%</span>
-                        </div>
-                        <small class="help-text">Percentage of revenue (after platform fees) paid to instructors</small>
-                    </div>
-                </div>
-
                 <div class="col-md-6">
                     <div class="mb-4">
                         <label class="form-label">Minimum Payout Amount <span class="text-danger">*</span></label>
@@ -658,12 +599,53 @@
 
                 <div class="col-md-6">
                     <div class="mb-4">
-                        <label class="form-label">Tax Percentage <span class="text-danger">*</span></label>
-                        <div class="input-group">
-                            <input type="number" step="0.01" min="0" max="100" class="form-control" name="tax_percentage" value="{{ platform_settings.tax_percentage }}" required>
-                            <span class="input-group-text">%</span>
+                        <label class="form-label">Max Students Per Booking <span class="text-danger">*</span></label>
+                        <input type="number" min="1" class="form-control" name="max_students_per_booking" value="{{ platform_settings.max_students_per_booking }}" required>
+                        <small class="help-text">Maximum number of students allowed per booking</small>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="mb-4">
+                        <label class="form-label">Booking Cancellation Hours <span class="text-danger">*</span></label>
+                        <input type="number" min="0" class="form-control" name="booking_cancellation_hours" value="{{ platform_settings.booking_cancellation_hours }}" required>
+                        <small class="help-text">Minimum hours before session to allow cancellation</small>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="mb-4">
+                        <label class="form-label">Operational Settings</label>
+                        <div class="security-card">
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" name="session_approval_required" id="sessionApproval" {% if platform_settings.session_approval_required %}checked{% endif %}>
+                                <label class="form-check-label" for="sessionApproval">
+                                    <strong>Session Approval Required</strong>
+                                    <p>Require admin approval for new sessions</p>
+                                </label>
+                            </div>
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" name="instructor_approval_required" id="instructorApproval" {% if platform_settings.instructor_approval_required %}checked{% endif %}>
+                                <label class="form-check-label" for="instructorApproval">
+                                    <strong>Instructor Approval Required</strong>
+                                    <p>Require admin approval for new instructors</p>
+                                </label>
+                            </div>
+                            <div class="form-check form-switch mb-3">
+                                <input class="form-check-input" type="checkbox" name="allow_group_bookings" id="groupBookings" {% if platform_settings.allow_group_bookings %}checked{% endif %}>
+                                <label class="form-check-label" for="groupBookings">
+                                    <strong>Allow Group Bookings</strong>
+                                    <p>Allow students to book for multiple people</p>
+                                </label>
+                            </div>
+                            <div class="form-check form-switch">
+                                <input class="form-check-input" type="checkbox" name="site_maintenance_mode" id="maintenanceMode" {% if platform_settings.site_maintenance_mode %}checked{% endif %}>
+                                <label class="form-check-label" for="maintenanceMode">
+                                    <strong>Maintenance Mode</strong>
+                                    <p>Enable site-wide maintenance mode</p>
+                                </label>
+                            </div>
                         </div>
-                        <small class="help-text">Tax percentage applied to bookings (0 if not applicable)</small>
                     </div>
                 </div>
 
@@ -689,57 +671,14 @@
     </div>
 </div>
 
-<div class="card" style="display: none;">
-    <div class="card-body">
-        <div class="edit-profile-info mb-3">
-            <h5 class="mb-1">Revenue Calculation Example</h5>
-            <p>Understanding how revenue is distributed</p>
-        </div>
-        <div class="row">
-            <div class="col-md-12">
-                <div class="mb-3">
-                    <label class="form-label">Base Session Fee</label>
-                    <div class="input-group" style="max-width: 300px;">
-                        <span class="input-group-text">$</span>
-                        <input type="number" step="0.01" min="0" class="form-control" id="baseSessionFee" value="50.00">
-                    </div>
-                    <small class="help-text">Enter an amount to see how revenue is calculated</small>
-                </div>
-                
-                <div class="mb-3">
-                    <label class="form-label">Number of Students</label>
-                    <div class="input-group" style="max-width: 300px;">
-                        <input type="number" min="1" class="form-control" id="numStudents" value="3">
-                        <span class="input-group-text">students</span>
-                    </div>
-                </div>
-                
-                <div class="security-card">
-                    <h6>Calculation Breakdown</h6>
-                    <div class="mt-3">
-                        <p class="mb-2"><strong>Base Session Fee:</strong> $<span id="calc-base-fee">50.00</span></p>
-                        <p class="mb-2"><strong>Number of Students:</strong> <span id="calc-num-students">3</span></p>
-                        <p class="mb-2"><strong>Total Booking Amount:</strong> $<span id="calc-total-amount">0.00</span></p>
-                        <p class="mb-2"><strong>Platform Fees ($<span id="calc-fee-per-student">0.00</span> × <span id="calc-students-count">3</span> students):</strong> $<span id="calc-platform-fees">0.00</span></p>
-                        <p class="mb-2"><strong>Amount After Platform Fees:</strong> $<span id="calc-after-fees">0.00</span></p>
-                        <p class="mb-2"><strong>Instructor Share (<span id="calc-instructor-pct">0.00</span>%):</strong> $<span id="calc-instructor-share">0.00</span></p>
-                        <p class="mb-0"><strong>Platform Earnings:</strong> $<span id="calc-platform-earnings">0.00</span></p>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
-</div>
-
 {% elif active_tab == 'faqs' %}
-<!-- FAQs TAB - NEW -->
 <div class="d-flex justify-content-between align-items-center mb-4">
     <div class="edit-profile-info">
-        <h5 class="mb-1">Frequently Asked Questions</h5>
+        <h5 class="mb-1"><i class="isax isax-message-question me-2"></i>Frequently Asked Questions</h5>
         <p>Manage FAQs displayed on your website</p>
     </div>
     <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#addFaqModal">
-        <i class="isax isax-add me-1" style="font-size: inherit;"></i>Add New FAQ
+        <i class="isax isax-add me-1"></i>Add New FAQ
     </button>
 </div>
 
@@ -754,9 +693,9 @@
                     <div class="faq-meta">
                         <span class="badge-order">Order: {{ faq.order }}</span>
                         {% if faq.is_active %}
-                            <span class="badge-active">Active</span>
+                            <span class="badge-active"><i class="isax isax-tick-circle me-1"></i>Active</span>
                         {% else %}
-                            <span class="badge-inactive">Inactive</span>
+                            <span class="badge-inactive"><i class="isax isax-close-circle me-1"></i>Inactive</span>
                         {% endif %}
                         <span><i class="isax isax-clock"></i> Updated: {{ faq.updated_at|date:"M d, Y" }}</span>
                     </div>
@@ -783,7 +722,7 @@
         <h6>No FAQs Yet</h6>
         <p>Start by adding your first frequently asked question</p>
         <button class="btn btn-primary mt-3" data-bs-toggle="modal" data-bs-target="#addFaqModal">
-            <i class="isax isax-add me-1" style="font-size: inherit;"></i>Add Your First FAQ
+            <i class="isax isax-add me-1"></i>Add Your First FAQ
         </button>
     </div>
 {% endif %}
@@ -829,7 +768,7 @@
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
                     <button type="submit" class="btn btn-primary">
-                        <i class="isax isax-add me-1" style="font-size: inherit;"></i>Add FAQ
+                        <i class="isax isax-add me-1"></i>Add FAQ
                     </button>
                 </div>
             </form>
@@ -893,39 +832,6 @@
 
 {% block extra_js %}
 <script>
-    function calculateRevenue() {
-    const baseSessionFee = parseFloat(document.getElementById('baseSessionFee').value) || 0;
-    const numStudents = parseInt(document.getElementById('numStudents').value) || 1;
-    const platformFeePerStudent = parseFloat('{{ platform_settings.platform_fee_per_student|default:"0" }}');
-    const instructorSharePct = parseFloat('{{ platform_settings.instructor_share_percentage|default:"0" }}');
-    
-    const totalAmount = baseSessionFee * numStudents;
-    const totalPlatformFees = platformFeePerStudent * numStudents;
-    const amountAfterFees = totalAmount - totalPlatformFees;
-    const instructorShare = (amountAfterFees * instructorSharePct) / 100;
-    const platformEarnings = amountAfterFees - instructorShare;
-    
-    document.getElementById('calc-base-fee').textContent = baseSessionFee.toFixed(2);
-    document.getElementById('calc-num-students').textContent = numStudents;
-    document.getElementById('calc-total-amount').textContent = totalAmount.toFixed(2);
-    document.getElementById('calc-fee-per-student').textContent = platformFeePerStudent.toFixed(2);
-    document.getElementById('calc-students-count').textContent = numStudents;
-    document.getElementById('calc-platform-fees').textContent = totalPlatformFees.toFixed(2);
-    document.getElementById('calc-after-fees').textContent = amountAfterFees.toFixed(2);
-    document.getElementById('calc-instructor-pct').textContent = instructorSharePct.toFixed(2);
-    document.getElementById('calc-instructor-share').textContent = instructorShare.toFixed(2);
-    document.getElementById('calc-platform-earnings').textContent = platformEarnings.toFixed(2);
-}
-
-document.addEventListener('DOMContentLoaded', function() {
-    if (document.getElementById('baseSessionFee')) {
-        calculateRevenue();
-        
-        document.getElementById('baseSessionFee').addEventListener('input', calculateRevenue);
-        document.getElementById('numStudents').addEventListener('input', calculateRevenue);
-    }
-});
-
 function deletePhoto() {
     if (confirm('Are you sure you want to delete your profile photo?')) {
         fetch('{% url "admins:delete_profile_photo" %}', {
@@ -949,36 +855,10 @@ function deletePhoto() {
     }
 }
 
-document.getElementById('twoFactorSwitch')?.addEventListener('change', function() {
-    const enabled = this.checked;
-    fetch('{% url "admins:toggle_two_factor" %}', {
-        method: 'POST',
-        headers: {
-            'X-CSRFToken': '{{ csrf_token }}',
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ enabled: enabled })
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            alert(enabled ? '2FA has been enabled successfully!' : '2FA has been disabled.');
-        } else {
-            alert('Error: ' + (data.error || 'Unknown error'));
-            this.checked = !enabled;
-        }
-    })
-    .catch(error => {
-        alert('Error: ' + error.message);
-        this.checked = !enabled;
-    });
-});
-
 // Preview profile photo before upload with validation
 document.getElementById('profilePhotoInput')?.addEventListener('change', function(e) {
     const file = e.target.files[0];
     if (file) {
-        // Validate file type
         const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
         if (!validTypes.includes(file.type)) {
             alert('Please select a valid image file (JPG, PNG, GIF, or WebP)');
@@ -986,32 +866,24 @@ document.getElementById('profilePhotoInput')?.addEventListener('change', functio
             return;
         }
         
-        // Validate file size (max 5MB)
-        const maxSize = 5 * 1024 * 1024; // 5MB in bytes
+        const maxSize = 5 * 1024 * 1024;
         if (file.size > maxSize) {
             alert('Image size should not exceed 5MB');
             this.value = '';
             return;
         }
         
-        // Read and preview the image
         const reader = new FileReader();
         reader.onload = function(e) {
             const img = document.getElementById('adminProfilePhotoPreview');
             if (img) {
                 img.src = e.target.result;
-                console.log('Admin profile photo preview loaded successfully');
-            } else {
-                console.error('Could not find admin profile image element');
             }
-        };
-        reader.onerror = function() {
-            alert('Error reading file. Please try again.');
-            console.error('FileReader error:', reader.error);
         };
         reader.readAsDataURL(file);
     }
 });
+
 // FAQ Management Functions
 function editFaq(id, question, answer, order, isActive) {
     document.getElementById('editFaqId').value = id;

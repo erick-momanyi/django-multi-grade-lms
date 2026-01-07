@@ -8,15 +8,14 @@ from datetime import datetime
 from decimal import Decimal
 from apps.users.decorators import instructor_required
 from apps.instructors.models import (
-    Session, Booking, InstructorProfile, Announcement, Assignment, 
-    GradeScale, GradeLevel, AssignmentSubmission, Quiz, QuizQuestion, 
-    QuizChoice, QuizAttempt, PayoutRequest, Education, Experience, 
-    PlatformSettings, Availability
+    Session, Booking, InstructorProfile, PayoutRequest, Education, Experience, 
+    Availability, Review, InstructorDocument
 )
+from apps.admins.models import PlatformSettings, Subject, AnnouncementRead, Announcement
 from django.core.paginator import Paginator, EmptyPage, PageNotAnInteger
-from apps.users.models import Account as User
+from apps.users.models import Account
 from apps.users.models import SupportTicket
-import json
+import json, os
 from django.views.decorators.http import require_POST
 from django.contrib.auth import update_session_auth_hash
 from django.urls import reverse
@@ -59,7 +58,6 @@ def instructor_dashboard(request):
         'total_students': instructor_profile.get_unique_students_count(),
         'total_sessions': Session.objects.filter(instructor=user).count(),
         'total_earnings': instructor_profile.get_total_earnings(),
-        'instructor_earnings': instructor_profile.get_instructor_earnings(),
     }
     
     all_sessions = Session.objects.filter(instructor=user)
@@ -108,6 +106,7 @@ def instructor_dashboard(request):
     
     return render(request, 'instructors/dashboard.html', context)
 
+
 def pending_approval(request):
     if not request.user.is_authenticated:
         return redirect('users:login')
@@ -128,7 +127,6 @@ def pending_approval(request):
     }
     return render(request, 'instructors/pending_approval.html', context)
 
-
 @instructor_required
 def instructor_profile(request):
     user = request.user
@@ -143,7 +141,7 @@ def instructor_profile(request):
             'total_sessions': Session.objects.filter(instructor=user).count(),
             'completed_bookings': instructor_profile.get_completed_bookings_count(),
             'total_students': instructor_profile.get_unique_students_count(),
-            'total_earnings': instructor_profile.get_instructor_earnings(),
+            'total_earnings': instructor_profile.get_total_earnings(),
         }
     else:
         stats = {
@@ -170,12 +168,11 @@ def instructor_sessions(request):
     stats = {
         'active': all_sessions.filter(status='active').count(),
         'pending': all_sessions.filter(status='pending').count(),
-        'draft': all_sessions.filter(status='draft').count(),
         'inactive': all_sessions.filter(status='inactive').count(),
         'total': all_sessions.count(),
     }
     
-    if current_status in ['active', 'pending', 'draft', 'inactive']:
+    if current_status in ['active', 'pending', 'inactive']:
         sessions_list = all_sessions.filter(status=current_status)
     else:
         sessions_list = all_sessions.filter(status='active')
@@ -207,27 +204,25 @@ def instructor_sessions(request):
 def add_session(request):
     if request.method == 'POST':
         try:
-            subject = request.POST.get('subject')
+            title = request.POST.get('title')
             description = request.POST.get('description')
-            duration = request.POST.get('duration')
-            base_price = request.POST.get('base_price')
-            group_discount_per_student = request.POST.get('group_discount_per_student', 0)
-            max_group_discount = request.POST.get('max_group_discount', 0)
-            status = request.POST.get('status', 'active')
+            available_session_types = request.POST.getlist('session_types')
             cover_image = request.FILES.get('cover_image')
             
-            if not all([subject, description, duration, base_price]):
+            if not all([title, description, available_session_types]):
                 messages.error(request, 'Please fill in all required fields.')
                 return redirect('instructors:add_session')
+                
+            session_types_str = ','.join(available_session_types)
+            
+            settings = PlatformSettings.get_settings()
+            status = 'pending' if settings.session_approval_required else 'active'
             
             session = Session.objects.create(
                 instructor=request.user,
-                subject=subject,
+                title=title,
                 description=description,
-                duration=int(duration),
-                base_price=Decimal(base_price),
-                group_discount_per_student=Decimal(group_discount_per_student) if group_discount_per_student else Decimal('0.00'),
-                max_group_discount=Decimal(max_group_discount) if max_group_discount else Decimal('0.00'),
+                available_session_types=session_types_str,
                 status=status
             )
             
@@ -235,12 +230,12 @@ def add_session(request):
                 session.cover_image = cover_image
                 session.save()
             
-            messages.success(request, 'Session created successfully!')
+            if status == 'pending':
+                messages.success(request, 'Session created successfully! Waiting for admin approval.')
+            else:
+                messages.success(request, 'Session created successfully!')
             return redirect('instructors:sessions')
             
-        except ValueError as e:
-            messages.error(request, f'Invalid input: {str(e)}')
-            return redirect('instructors:add_session')
         except Exception as e:
             messages.error(request, f'Error creating session: {str(e)}')
             return redirect('instructors:add_session')
@@ -256,13 +251,12 @@ def edit_session(request, session_id):
     
     if request.method == 'POST':
         try:
-            session.subject = request.POST.get('subject')
+            session.title = request.POST.get('title')
             session.description = request.POST.get('description')
-            session.duration = int(request.POST.get('duration'))
-            session.base_price = Decimal(request.POST.get('base_price'))
-            session.group_discount_per_student = Decimal(request.POST.get('group_discount_per_student', 0))
-            session.max_group_discount = Decimal(request.POST.get('max_group_discount', 0))
-            session.status = request.POST.get('status', 'active')
+            
+            available_session_types = request.POST.getlist('session_types')
+            if available_session_types:
+                session.available_session_types = ','.join(available_session_types)
             
             remove_image = request.POST.get('remove_image') == 'true'
             if remove_image and session.cover_image:
@@ -275,13 +269,12 @@ def edit_session(request, session_id):
                     session.cover_image.delete(save=False)
                 session.cover_image = cover_image
             
+            session.status = 'pending'
             session.save()
             
-            messages.success(request, 'Session updated successfully!')
+            messages.success(request, 'Session updated successfully! Status is currently pending awaiting approval.')
             return redirect('instructors:sessions')
             
-        except ValueError as e:
-            messages.error(request, f'Invalid input: {str(e)}')
         except Exception as e:
             messages.error(request, f'Error updating session: {str(e)}')
     
@@ -299,7 +292,7 @@ def delete_session(request, session_id):
         has_bookings = session.bookings.filter(status__in=['confirmed', 'pending']).exists()
         
         if has_bookings:
-            messages.error(request, 'Cannot delete session with active bookings. Please archive it instead.')
+            messages.error(request, 'Cannot delete session with active bookings. Please set it to inactive instead.')
             return redirect('instructors:sessions')
         
         if session.cover_image:
@@ -311,359 +304,11 @@ def delete_session(request, session_id):
     return redirect('instructors:sessions')
 
 @instructor_required
-def announcements(request):
-    user = request.user
-    current_status = request.GET.get('status', 'all')
-    search_query = request.GET.get('search', '')
-    
-    all_announcements = Announcement.objects.filter(instructor=user)
-    
-    stats = {
-        'total': all_announcements.count(),
-        'published': all_announcements.filter(status='published').count(),
-        'draft': all_announcements.filter(status='draft').count(),
-    }
-    
-    if current_status in ['published', 'draft']:
-        announcements_list = all_announcements.filter(status=current_status)
-    else:
-        announcements_list = all_announcements
-    
-    if search_query:
-        announcements_list = announcements_list.filter(
-            Q(title__icontains=search_query) | 
-            Q(description__icontains=search_query)
-        )
-    
-    announcements_list = announcements_list.select_related('session')
-    
-    sessions = Session.objects.filter(instructor=user, status='active')
-    
-    context = {
-        'announcements': announcements_list,
-        'sessions': sessions,
-        'stats': stats,
-        'current_status': current_status,
-        'search_query': search_query,
-    }
-    
-    return render(request, 'instructors/announcements.html', context)
-
-@instructor_required
-def add_announcement(request):
-    if request.method == 'POST':
-        title = request.POST.get('title')
-        description = request.POST.get('description', '')
-        session_id = request.POST.get('session')
-        status = request.POST.get('status', 'draft')
-        
-        announcement = Announcement.objects.create(
-            instructor=request.user,
-            title=title,
-            description=description,
-            status=status
-        )
-        
-        if session_id:
-            try:
-                session = Session.objects.get(id=session_id, instructor=request.user)
-                announcement.session = session
-                announcement.save()
-            except Session.DoesNotExist:
-                pass
-        
-        messages.success(request, 'Announcement created successfully!')
-        return redirect('instructors:announcements')
-    
-    return redirect('instructors:announcements')
-
-@instructor_required
-def edit_announcement(request, announcement_id):
-    announcement = get_object_or_404(Announcement, id=announcement_id, instructor=request.user)
-    
-    if request.method == 'POST':
-        announcement.title = request.POST.get('title')
-        announcement.description = request.POST.get('description', '')
-        announcement.status = request.POST.get('status', 'draft')
-        
-        session_id = request.POST.get('session')
-        if session_id:
-            try:
-                session = Session.objects.get(id=session_id, instructor=request.user)
-                announcement.session = session
-            except Session.DoesNotExist:
-                announcement.session = None
-        else:
-            announcement.session = None
-        
-        announcement.save()
-        messages.success(request, 'Announcement updated successfully!')
-        return redirect('instructors:announcements')
-    
-    return redirect('instructors:announcements')
-
-@instructor_required
-def delete_announcement(request, announcement_id):
-    announcement = get_object_or_404(Announcement, id=announcement_id, instructor=request.user)
-    
-    if request.method == 'POST':
-        announcement.delete()
-        messages.success(request, 'Announcement deleted successfully!')
-    
-    return redirect('instructors:announcements')
-
-@instructor_required
-def assignments(request):
-    user = request.user
-    current_status = request.GET.get('status', 'all')
-    search_query = request.GET.get('search', '')
-    
-    all_assignments = Assignment.objects.filter(instructor=user)
-    
-    stats = {
-        'total': all_assignments.count(),
-        'published': all_assignments.filter(status='published').count(),
-        'draft': all_assignments.filter(status='draft').count(),
-    }
-    
-    if current_status in ['published', 'draft']:
-        assignments_list = all_assignments.filter(status=current_status)
-    else:
-        assignments_list = all_assignments
-    
-    if search_query:
-        assignments_list = assignments_list.filter(
-            Q(title__icontains=search_query) | 
-            Q(description__icontains=search_query) |
-            Q(instructions__icontains=search_query)
-        )
-    
-    assignments_list = assignments_list.select_related('session', 'grade_scale')
-    sessions = Session.objects.filter(instructor=user, status='active')
-    grade_scales = GradeScale.objects.filter(instructor=user)
-    
-    context = {
-        'assignments': assignments_list,
-        'sessions': sessions,
-        'grade_scales': grade_scales,
-        'stats': stats,
-        'current_status': current_status,
-        'search_query': search_query,
-    }
-    
-    return render(request, 'instructors/assignments.html', context)
-
-@instructor_required
-def add_assignment(request):
-    if request.method == 'POST':
-        title = request.POST.get('title')
-        description = request.POST.get('description', '')
-        instructions = request.POST.get('instructions')
-        total_marks = request.POST.get('total_marks', 100)
-        due_date = request.POST.get('due_date')
-        session_id = request.POST.get('session')
-        grade_scale_id = request.POST.get('grade_scale')
-        status = request.POST.get('status', 'draft')
-        attachment = request.FILES.get('attachment')
-        
-        assignment = Assignment.objects.create(
-            instructor=request.user,
-            title=title,
-            description=description,
-            instructions=instructions,
-            total_marks=total_marks,
-            due_date=due_date,
-            status=status,
-            attachment=attachment
-        )
-        
-        if session_id:
-            try:
-                session = Session.objects.get(id=session_id, instructor=request.user)
-                assignment.session = session
-            except Session.DoesNotExist:
-                pass
-        
-        if grade_scale_id:
-            try:
-                grade_scale = GradeScale.objects.get(id=grade_scale_id, instructor=request.user)
-                assignment.grade_scale = grade_scale
-            except GradeScale.DoesNotExist:
-                pass
-        
-        assignment.save()
-        messages.success(request, 'Assignment created successfully!')
-        return redirect('instructors:assignments')
-    
-    return redirect('instructors:assignments')
-
-@instructor_required
-def edit_assignment(request, assignment_id):
-    assignment = get_object_or_404(Assignment, id=assignment_id, instructor=request.user)
-    
-    if request.method == 'POST':
-        assignment.title = request.POST.get('title')
-        assignment.description = request.POST.get('description', '')
-        assignment.instructions = request.POST.get('instructions')
-        assignment.total_marks = request.POST.get('total_marks', 100)
-        assignment.due_date = request.POST.get('due_date')
-        assignment.status = request.POST.get('status', 'draft')
-        
-        if 'attachment' in request.FILES:
-            assignment.attachment = request.FILES['attachment']
-        
-        session_id = request.POST.get('session')
-        if session_id:
-            try:
-                session = Session.objects.get(id=session_id, instructor=request.user)
-                assignment.session = session
-            except Session.DoesNotExist:
-                assignment.session = None
-        else:
-            assignment.session = None
-        
-        grade_scale_id = request.POST.get('grade_scale')
-        if grade_scale_id:
-            try:
-                grade_scale = GradeScale.objects.get(id=grade_scale_id, instructor=request.user)
-                assignment.grade_scale = grade_scale
-            except GradeScale.DoesNotExist:
-                assignment.grade_scale = None
-        else:
-            assignment.grade_scale = None
-        
-        assignment.save()
-        messages.success(request, 'Assignment updated successfully!')
-        return redirect('instructors:assignments')
-    
-    return redirect('instructors:assignments')
-
-@instructor_required
-def delete_assignment(request, assignment_id):
-    assignment = get_object_or_404(Assignment, id=assignment_id, instructor=request.user)
-    
-    if request.method == 'POST':
-        assignment.delete()
-        messages.success(request, 'Assignment deleted successfully!')
-    
-    return redirect('instructors:assignments')
-
-@instructor_required
-def grade_scales(request):
-    user = request.user
-    scales = GradeScale.objects.filter(instructor=user).prefetch_related('grade_levels')
-    
-    context = {
-        'scales': scales,
-    }
-    
-    return render(request, 'instructors/grade_scales.html', context)
-
-@instructor_required
-def add_grade_scale(request):
-    if request.method == 'POST':
-        name = request.POST.get('name')
-        is_default = request.POST.get('is_default') == 'on'
-        
-        scale = GradeScale.objects.create(
-            instructor=request.user,
-            name=name,
-            is_default=is_default
-        )
-        
-        messages.success(request, 'Grade scale created successfully!')
-        return redirect('instructors:grade_scales')
-    
-    return redirect('instructors:grade_scales')
-
-@instructor_required
-def edit_grade_scale(request, scale_id):
-    scale = get_object_or_404(GradeScale, id=scale_id, instructor=request.user)
-    
-    if request.method == 'POST':
-        scale.name = request.POST.get('name')
-        scale.is_default = request.POST.get('is_default') == 'on'
-        scale.save()
-        
-        messages.success(request, 'Grade scale updated successfully!')
-        return redirect('instructors:grade_scales')
-    
-    return redirect('instructors:grade_scales')
-
-@instructor_required
-def delete_grade_scale(request, scale_id):
-    scale = get_object_or_404(GradeScale, id=scale_id, instructor=request.user)
-    
-    if request.method == 'POST':
-        scale.delete()
-        messages.success(request, 'Grade scale deleted successfully!')
-    
-    return redirect('instructors:grade_scales')
-
-@instructor_required
-def add_grade_level(request, scale_id):
-    scale = get_object_or_404(GradeScale, id=scale_id, instructor=request.user)
-    
-    if request.method == 'POST':
-        letter = request.POST.get('letter')
-        min_percentage = request.POST.get('min_percentage')
-        max_percentage = request.POST.get('max_percentage')
-        gpa_value = request.POST.get('gpa_value')
-        color = request.POST.get('color', '#4CAF50')
-        description = request.POST.get('description', '')
-        
-        try:
-            GradeLevel.objects.create(
-                grade_scale=scale,
-                letter=letter,
-                min_percentage=min_percentage,
-                max_percentage=max_percentage,
-                gpa_value=gpa_value if gpa_value else None,
-                color=color,
-                description=description
-            )
-            messages.success(request, 'Grade level added successfully!')
-        except Exception as e:
-            messages.error(request, f'Error adding grade level: {str(e)}')
-    
-    return redirect('instructors:grade_scales')
-
-@instructor_required
-def edit_grade_level(request, level_id):
-    level = get_object_or_404(GradeLevel, id=level_id, grade_scale__instructor=request.user)
-    
-    if request.method == 'POST':
-        level.letter = request.POST.get('letter')
-        level.min_percentage = request.POST.get('min_percentage')
-        level.max_percentage = request.POST.get('max_percentage')
-        level.gpa_value = request.POST.get('gpa_value') if request.POST.get('gpa_value') else None
-        level.color = request.POST.get('color', '#4CAF50')
-        level.description = request.POST.get('description', '')
-        
-        try:
-            level.save()
-            messages.success(request, 'Grade level updated successfully!')
-        except Exception as e:
-            messages.error(request, f'Error updating grade level: {str(e)}')
-    
-    return redirect('instructors:grade_scales')
-
-@instructor_required
-def delete_grade_level(request, level_id):
-    level = get_object_or_404(GradeLevel, id=level_id, grade_scale__instructor=request.user)
-    
-    if request.method == 'POST':
-        level.delete()
-        messages.success(request, 'Grade level deleted successfully!')
-    
-    return redirect('instructors:grade_scales')
-
-@instructor_required
 def students(request):
     user = request.user
     search_query = request.GET.get('search', '')
     
-    students_list = User.objects.filter(
+    students_list = Account.objects.filter(
         role='student',
         student_bookings__session__instructor=user
     ).distinct().annotate(
@@ -692,14 +337,14 @@ def students(request):
         'search_query': search_query,
     }
     
-    return render(request, 'instructors/students_list.html', context)
+    return render(request, 'instructors/students.html', context)
 
 @instructor_required
 def students_grid(request):
     user = request.user
     search_query = request.GET.get('search', '')
     
-    students_list = User.objects.filter(
+    students_list = Account.objects.filter(
         role='student',
         student_bookings__session__instructor=user
     ).distinct().annotate(
@@ -728,14 +373,14 @@ def students_grid(request):
         'search_query': search_query,
     }
     
-    return render(request, 'instructors/students_grid.html', context)
+    return render(request, 'instructors/students_list.html', context)
 
 @instructor_required
 def student_detail(request, student_id):
     user = request.user
     
     student = get_object_or_404(
-        User,
+        Account,
         id=student_id,
         role='student',
     )
@@ -743,274 +388,23 @@ def student_detail(request, student_id):
     bookings = Booking.objects.filter(
         student=student,
         session__instructor=user
-    ).select_related('session').order_by('-scheduled_date')
-    
-    submissions = AssignmentSubmission.objects.filter(
-        student=student,
-        assignment__instructor=user
-    ).select_related('assignment').order_by('-submitted_at')
+    ).select_related('session', 'session__subject').order_by('-scheduled_date')
     
     total_bookings = bookings.count()
     completed_bookings = bookings.filter(status='completed').count()
     total_spent = bookings.filter(
         payment_status='completed'
-    ).aggregate(total=Sum('final_amount'))['total'] or 0
+    ).aggregate(total=Sum('final_amount'))['total'] or Decimal('0.00')
     
     context = {
         'student': student,
         'bookings': bookings,
-        'submissions': submissions,
         'total_bookings': total_bookings,
         'completed_bookings': completed_bookings,
         'total_spent': total_spent,
     }
     
     return render(request, 'instructors/student_detail.html', context)
-
-@instructor_required
-def quiz(request):
-    user = request.user
-    search_query = request.GET.get('search', '')
-    
-    quizzes_list = Quiz.objects.filter(instructor=user).annotate(
-        questions_count=Count('questions'),
-        attempts_count=Count('attempts')
-    )
-    
-    if search_query:
-        quizzes_list = quizzes_list.filter(
-            Q(title__icontains=search_query) |
-            Q(description__icontains=search_query)
-        )
-    
-    quizzes_list = quizzes_list.select_related('session').order_by('-created_at')
-    
-    sessions = Session.objects.filter(instructor=user, status='active')
-    
-    context = {
-        'quizzes': quizzes_list,
-        'sessions': sessions,
-        'search_query': search_query,
-    }
-    
-    return render(request, 'instructors/quiz.html', context)
-
-@instructor_required
-def add_quiz(request):
-    if request.method == 'POST':
-        title = request.POST.get('title')
-        session_id = request.POST.get('session')
-        duration_minutes = request.POST.get('duration_minutes')
-        total_marks = request.POST.get('total_marks', 100)
-        pass_marks = request.POST.get('pass_marks')
-        status = request.POST.get('status', 'draft')
-        
-        quiz = Quiz.objects.create(
-            instructor=request.user,
-            title=title,
-            duration_minutes=duration_minutes,
-            total_marks=total_marks,
-            pass_marks=pass_marks,
-            status=status
-        )
-        
-        if session_id:
-            try:
-                session = Session.objects.get(id=session_id, instructor=request.user)
-                quiz.session = session
-                quiz.save()
-            except Session.DoesNotExist:
-                pass
-        
-        messages.success(request, 'Quiz created successfully!')
-        return redirect('instructors:quiz_questions', quiz_id=quiz.id)
-    
-    return redirect('instructors:quiz')
-
-@instructor_required
-def edit_quiz(request, quiz_id):
-    quiz = get_object_or_404(Quiz, id=quiz_id, instructor=request.user)
-    
-    if request.method == 'POST':
-        quiz.title = request.POST.get('title')
-        quiz.duration_minutes = request.POST.get('duration_minutes')
-        quiz.total_marks = request.POST.get('total_marks', 100)
-        quiz.pass_marks = request.POST.get('pass_marks')
-        quiz.status = request.POST.get('status', 'draft')
-        
-        session_id = request.POST.get('session')
-        if session_id:
-            try:
-                session = Session.objects.get(id=session_id, instructor=request.user)
-                quiz.session = session
-            except Session.DoesNotExist:
-                quiz.session = None
-        else:
-            quiz.session = None
-        
-        quiz.save()
-        messages.success(request, 'Quiz updated successfully!')
-        return redirect('instructors:quiz')
-    
-    return redirect('instructors:quiz')
-
-@instructor_required
-def delete_quiz(request, quiz_id):
-    quiz = get_object_or_404(Quiz, id=quiz_id, instructor=request.user)
-    
-    if request.method == 'POST':
-        quiz.delete()
-        messages.success(request, 'Quiz deleted successfully!')
-    
-    return redirect('instructors:quiz')
-
-@instructor_required
-def quiz_questions(request, quiz_id):
-    quiz = get_object_or_404(Quiz, id=quiz_id, instructor=request.user)
-    questions = quiz.questions.prefetch_related('choices').all()
-    
-    context = {
-        'quiz': quiz,
-        'questions': questions,
-    }
-    
-    return render(request, 'instructors/quiz_questions.html', context)
-
-@instructor_required
-def add_question(request, quiz_id):
-    quiz = get_object_or_404(Quiz, id=quiz_id, instructor=request.user)
-    
-    if request.method == 'POST':
-        question_text = request.POST.get('question_text')
-        question_type = request.POST.get('question_type', 'multiple_choice')
-        marks = request.POST.get('marks', 1)
-        
-        last_question = quiz.questions.order_by('-order').first()
-        order = (last_question.order + 1) if last_question else 1
-        
-        question = QuizQuestion.objects.create(
-            quiz=quiz,
-            question_text=question_text,
-            question_type=question_type,
-            marks=marks,
-            order=order
-        )
-        
-        choice_texts = request.POST.getlist('choice_text[]')
-        correct_answers = request.POST.getlist('is_correct[]')
-        
-        for i, choice_text in enumerate(choice_texts):
-            if choice_text.strip():
-                QuizChoice.objects.create(
-                    question=question,
-                    choice_text=choice_text,
-                    is_correct=str(i) in correct_answers,
-                    order=i + 1
-                )
-        
-        messages.success(request, 'Question added successfully!')
-        return redirect('instructors:quiz_questions', quiz_id=quiz.id)
-    
-    return redirect('instructors:quiz_questions', quiz_id=quiz.id)
-
-@instructor_required
-def edit_question(request, question_id):
-    question = get_object_or_404(QuizQuestion, id=question_id, quiz__instructor=request.user)
-    
-    if request.method == 'POST':
-        question.question_text = request.POST.get('question_text')
-        question.question_type = request.POST.get('question_type', 'multiple_choice')
-        question.marks = request.POST.get('marks', 1)
-        question.save()
-        
-        question.choices.all().delete()
-        
-        choice_texts = request.POST.getlist('choice_text[]')
-        correct_answers = request.POST.getlist('is_correct[]')
-        
-        for i, choice_text in enumerate(choice_texts):
-            if choice_text.strip():
-                QuizChoice.objects.create(
-                    question=question,
-                    choice_text=choice_text,
-                    is_correct=str(i) in correct_answers,
-                    order=i + 1
-                )
-        
-        messages.success(request, 'Question updated successfully!')
-        return redirect('instructors:quiz_questions', quiz_id=question.quiz.id)
-    
-    return redirect('instructors:quiz_questions', quiz_id=question.quiz.id)
-
-@instructor_required
-def delete_question(request, question_id):
-    question = get_object_or_404(QuizQuestion, id=question_id, quiz__instructor=request.user)
-    quiz_id = question.quiz.id
-    
-    if request.method == 'POST':
-        question.delete()
-        messages.success(request, 'Question deleted successfully!')
-    
-    return redirect('instructors:quiz_questions', quiz_id=quiz_id)
-
-@instructor_required
-def quiz_results(request):
-    user = request.user
-    
-    quizzes = Quiz.objects.filter(instructor=user).annotate(
-        total_attempts=Count('attempts', filter=Q(attempts__status='completed')),
-        avg_score=Avg('attempts__percentage', filter=Q(attempts__status='completed'))
-    ).order_by('-created_at')
-    
-    context = {
-        'quizzes': quizzes,
-    }
-    
-    return render(request, 'instructors/quiz_results.html', context)
-
-@instructor_required
-def quiz_results_detail(request, quiz_id):
-    user = request.user
-    quiz = get_object_or_404(Quiz, id=quiz_id, instructor=user)
-    
-    attempts_list = QuizAttempt.objects.filter(
-        quiz=quiz,
-        status='completed'
-    ).select_related('student').order_by('-completed_at')
-    
-    total_participants = attempts_list.values('student').distinct().count()
-    total_attempts = attempts_list.count()
-    average_score = attempts_list.aggregate(avg=Avg('percentage'))['avg'] or 0
-    average_time = attempts_list.aggregate(avg=Avg('time_taken_seconds'))['avg'] or 0
-    
-    stats = {
-        'total_participants': total_participants,
-        'total_attempts': total_attempts,
-        'average_score': round(average_score, 2),
-        'average_time': average_time,
-    }
-    
-    paginator = Paginator(attempts_list, 10)
-    page = request.GET.get('page')
-    
-    try:
-        attempts = paginator.page(page)
-    except PageNotAnInteger:
-        attempts = paginator.page(1)
-    except EmptyPage:
-        attempts = paginator.page(paginator.num_pages)
-    
-    context = {
-        'quiz': quiz,
-        'attempts': attempts,
-        'stats': stats,
-    }
-    
-    return render(request, 'instructors/quiz_results_detail.html', context)
-
-@instructor_required
-def certificates(request):
-    return HttpResponse("Certificates - Issue and manage student completion certificates")
 
 @instructor_required
 def earnings(request):
@@ -1038,10 +432,8 @@ def earnings(request):
     instructor_profile = user.instructor_profile
     
     if instructor_profile:
-        total_revenue = instructor_profile.get_instructor_earnings()
-        platform_fee = instructor_profile.get_platform_fees()
+        total_earnings = instructor_profile.get_total_earnings()
         total_students = instructor_profile.get_total_students_taught()
-        instructor_share_percentage = PlatformSettings.get_settings().instructor_share_percentage
         
         monthly_earnings_data = instructor_profile.get_monthly_earnings(year)
         monthly_data = []
@@ -1051,24 +443,20 @@ def earnings(request):
                 'earnings': float(item['earnings'])
             })
     else:
-        total_revenue = Decimal('0.00')
-        platform_fee = Decimal('0.00')
+        total_earnings = Decimal('0.00')
         total_students = 0
-        instructor_share_percentage = 0
         monthly_data = []
     
     all_bookings = Booking.objects.filter(
         session__instructor=user,
         payment_status='completed',
         status='completed'
-    ).select_related('session', 'student').order_by('-scheduled_date')
+    ).select_related('session', 'session__subject', 'student').order_by('-scheduled_date')
     
     context = {
-        'total_revenue': total_revenue,
-        'platform_fee': platform_fee,
+        'total_earnings': total_earnings,
         'rating': instructor_profile.rating if instructor_profile else 0,
         'total_students': total_students,
-        'instructor_share_percentage': instructor_share_percentage,
         'monthly_data': monthly_data,
         'all_bookings': all_bookings,
         'start_date': start_date,
@@ -1086,7 +474,7 @@ def payout(request):
     try:
         instructor_profile = user.instructor_profile
         available_balance = instructor_profile.get_available_balance()
-        total_earnings = instructor_profile.get_instructor_earnings()
+        total_earnings = instructor_profile.get_total_earnings()
     except InstructorProfile.DoesNotExist:
         available_balance = Decimal('0.00')
         total_earnings = Decimal('0.00')
@@ -1097,7 +485,6 @@ def payout(request):
     ).aggregate(total=Sum('amount'))['total'] or Decimal('0.00')
     
     status_filter = request.GET.get('status')
-    payment_method_filter = request.GET.get('payment_method')
     search_query = request.GET.get('search', '')
     
     payouts_list = PayoutRequest.objects.filter(instructor=user)
@@ -1125,7 +512,7 @@ def payout(request):
     
     try:
         instructor_profile = user.instructor_profile
-        has_stripe_account = bool(instructor_profile.stripe_account_id)
+        has_stripe_account = instructor_profile.has_stripe_connected()
     except InstructorProfile.DoesNotExist:
         has_stripe_account = False
     
@@ -1136,7 +523,6 @@ def payout(request):
         'payouts': payouts,
         'has_stripe_account': has_stripe_account,
         'status_filter': status_filter,
-        'payment_method_filter': payment_method_filter,
         'search_query': search_query,
         'minimum_payout': settings.minimum_payout_amount,
     }
@@ -1167,6 +553,10 @@ def request_payout(request):
                 messages.error(request, f'Insufficient balance. Available: ${available_balance}')
                 return redirect('instructors:payout')
             
+            if not instructor_profile.has_stripe_connected():
+                messages.error(request, 'Please setup your payment method first.')
+                return redirect('instructors:payout')
+            
             PayoutRequest.objects.create(
                 instructor=request.user,
                 amount=amount,
@@ -1193,7 +583,7 @@ def statements(request):
     bookings_list = Booking.objects.filter(
         session__instructor=user,
         payment_status='completed'
-    ).select_related('session', 'student', 'coupon')
+    ).select_related('session', 'session__subject', 'student', 'coupon')
     
     if status_filter:
         bookings_list = bookings_list.filter(status=status_filter)
@@ -1204,7 +594,7 @@ def statements(request):
     if search_query:
         bookings_list = bookings_list.filter(
             Q(booking_id__icontains=search_query) |
-            Q(session__subject__icontains=search_query) |
+            Q(session__title__icontains=search_query) |
             Q(student__first_name__icontains=search_query) |
             Q(student__last_name__icontains=search_query)
         )
@@ -1244,10 +634,6 @@ def view_invoice(request, booking_id):
     }
     
     return render(request, 'instructors/invoice.html', context)
-
-@instructor_required
-def messages_view(request):
-    return HttpResponse("Messages - Inbox and messaging system with students")
 
 @instructor_required
 def tickets(request):
@@ -1319,14 +705,13 @@ def delete_ticket(request, ticket_id):
 @instructor_required
 def instructor_settings(request):
     instructor_profile, created = InstructorProfile.objects.get_or_create(user=request.user)
+    subjects = Subject.objects.filter(is_active=True).order_by('name')
     
     if request.method == 'POST':
         user = request.user
         
-        # Update user fields
         user.first_name = request.POST.get('first_name')
         user.last_name = request.POST.get('last_name')
-        user.email = request.POST.get('email')
         user.phone = request.POST.get('phone')
         user.gender = request.POST.get('gender') or None
         user.date_of_birth = request.POST.get('date_of_birth') or None
@@ -1338,25 +723,17 @@ def instructor_settings(request):
         
         user.save()
         
-        # Update instructor profile fields
         instructor_profile.specialization = request.POST.get('specialization', '')
-        instructor_profile.hourly_rate = request.POST.get('hourly_rate', 0)
-        instructor_profile.experience_years = request.POST.get('experience_years', 0)
+        instructor_profile.experience_years = request.POST.get('experience_years') or 0
         instructor_profile.languages = request.POST.get('languages', '')
         instructor_profile.certifications = request.POST.get('certifications', '')
         instructor_profile.availability = request.POST.get('availability', '')
         
-        # Update Stripe Account ID
         stripe_account_id = request.POST.get('stripe_account_id', '').strip()
         instructor_profile.stripe_account_id = stripe_account_id
         
-        # Update subjects
-        subjects_list = request.POST.getlist('subjects[]')
-        instructor_profile.subjects = ', '.join(subjects_list) if subjects_list else ''
-        
         instructor_profile.save()
         
-        # Update education
         user.education.all().delete()
         degrees = request.POST.getlist('education_degree[]')
         universities = request.POST.getlist('education_university[]')
@@ -1373,7 +750,6 @@ def instructor_settings(request):
                     to_date=to_dates[i] if to_dates[i] else None
                 )
         
-        # Update experience
         user.experience.all().delete()
         companies = request.POST.getlist('experience_company[]')
         positions = request.POST.getlist('experience_position[]')
@@ -1393,30 +769,31 @@ def instructor_settings(request):
         messages.success(request, 'Profile updated successfully!')
         return redirect('instructors:settings')
     
+    instructor_documents = InstructorDocument.objects.filter(instructor=request.user)
+    
     context = {
         'active_tab': 'profile',
-        'instructor_profile': instructor_profile
+        'instructor_profile': instructor_profile,
+        'subjects': subjects,
+        'instructor_documents': instructor_documents,
     }
     return render(request, 'instructors/settings.html', context)
+
 
 @instructor_required
 def settings_availability(request):
     days_of_week = Availability.DAYS_OF_WEEK
     availabilities = Availability.objects.filter(instructor=request.user).order_by('day_of_week', 'start_time')
     
-    # Get active days
     active_days = list(availabilities.values_list('day_of_week', flat=True).distinct())
     
     if request.method == 'POST':
-        # Delete all existing availability slots
         Availability.objects.filter(instructor=request.user).delete()
         
-        # Process each day
         for day_num, day_name in days_of_week:
             start_times = request.POST.getlist(f'start_time_{day_num}[]')
             end_times = request.POST.getlist(f'end_time_{day_num}[]')
             
-            # Create new availability slots
             for start_time, end_time in zip(start_times, end_times):
                 if start_time and end_time:
                     try:
@@ -1475,27 +852,6 @@ def settings_security(request):
     }
     return render(request, 'instructors/settings.html', context)
 
-@instructor_required
-def settings_notifications(request):
-    if request.method == 'POST':
-        user = request.user
-        
-        user.email_booking_notifications = 'email_booking_notifications' in request.POST
-        user.email_payment_updates = 'email_payment_updates' in request.POST
-        user.email_new_messages = 'email_new_messages' in request.POST
-        user.email_promotions = 'email_promotions' in request.POST
-        user.sms_booking_reminders = 'sms_booking_reminders' in request.POST
-        user.sms_urgent_updates = 'sms_urgent_updates' in request.POST
-        
-        user.save()
-        
-        messages.success(request, 'Notification preferences updated successfully!')
-        return redirect('instructors:settings_notifications')
-    
-    context = {
-        'active_tab': 'notifications'
-    }
-    return render(request, 'instructors/settings.html', context)
 
 @require_POST
 @instructor_required
@@ -1509,39 +865,68 @@ def delete_profile_photo(request):
     except Exception as e:
         return JsonResponse({'success': False, 'error': str(e)})
 
+
 @require_POST
 @instructor_required
-def toggle_two_factor(request):
+def upload_document(request):
     try:
-        data = json.loads(request.body)
-        enabled = data.get('enabled', False)
+        document_type = request.POST.get('document_type')
+        document_file = request.FILES.get('document_file')
+        document_name = request.POST.get('document_name', '')
         
-        user = request.user
-        user.two_factor_enabled = enabled
-        user.save()
+        if not document_type or not document_file:
+            return JsonResponse({'success': False, 'error': 'Document type and file are required'})
+        
+        allowed_extensions = ['.pdf', '.jpg', '.jpeg', '.png', '.doc', '.docx']
+        file_ext = os.path.splitext(document_file.name)[1].lower()
+        if file_ext not in allowed_extensions:
+            return JsonResponse({'success': False, 'error': 'Invalid file type. Allowed: PDF, JPG, PNG, DOC, DOCX'})
+        
+        if document_file.size > 10 * 1024 * 1024:
+            return JsonResponse({'success': False, 'error': 'File size must be less than 10MB'})
+        
+        if not document_name:
+            document_name = document_file.name
+        
+        document = InstructorDocument.objects.create(
+            instructor=request.user,
+            document_type=document_type,
+            document_file=document_file,
+            document_name=document_name,
+            status='pending'
+        )
+        
+        return JsonResponse({
+            'success': True,
+            'document': {
+                'id': document.id,
+                'name': document.document_name,
+                'type': document.get_document_type_display(),
+                'status': document.get_status_display(),
+                'uploaded_at': document.uploaded_at.strftime('%d %b %Y'),
+            }
+        })
+    except Exception as e:
+        return JsonResponse({'success': False, 'error': str(e)})
+
+
+@require_POST
+@instructor_required
+def delete_document(request, document_id):
+    try:
+        document = get_object_or_404(InstructorDocument, id=document_id, instructor=request.user)
+        
+        if document.status == 'approved':
+            return JsonResponse({'success': False, 'error': 'Cannot delete approved documents'})
+        
+        if document.document_file:
+            document.document_file.delete()
+        document.delete()
         
         return JsonResponse({'success': True})
     except Exception as e:
         return JsonResponse({'success': False, 'error': str(e)})
 
-@require_POST
-@instructor_required
-def delete_account(request):
-    reason = request.POST.get('reason')
-    other_reason = request.POST.get('other_reason')
-    
-    user = request.user
-    user.is_active = False
-    user.deletion_reason = reason
-    user.deletion_other_reason = other_reason
-    user.save()
-    
-    messages.success(request, 'Your account has been deactivated.')
-    return redirect('main:home')
-
-@instructor_required
-def availability(request):
-    return HttpResponse("Availability - Set weekly schedule for student bookings")
 
 @instructor_required
 def bookings(request):
@@ -1552,7 +937,7 @@ def bookings(request):
     
     all_bookings = Booking.objects.filter(
         session__instructor=user
-    ).select_related('session', 'student')
+    ).select_related('session', 'session__subject', 'student')
     
     bookings = all_bookings.order_by('scheduled_date', 'scheduled_time')
     
@@ -1571,7 +956,7 @@ def bookings(request):
             Q(student__first_name__icontains=search_query) |
             Q(student__last_name__icontains=search_query) |
             Q(student__email__icontains=search_query) |
-            Q(session__subject__icontains=search_query)
+            Q(session__title__icontains=search_query)
         )
     
     today = timezone.now().date()
@@ -1600,10 +985,11 @@ def bookings(request):
     
     return render(request, 'instructors/bookings.html', context)
 
+
 @instructor_required
 def booking_detail(request, booking_id):
     booking = get_object_or_404(
-        Booking,
+        Booking.objects.select_related('session', 'session__subject', 'student', 'coupon', 'cancelled_by'),
         booking_id=booking_id,
         session__instructor=request.user
     )
@@ -1613,6 +999,7 @@ def booking_detail(request, booking_id):
     }
     
     return render(request, 'instructors/booking_detail.html', context)
+
 
 @instructor_required
 @require_POST
@@ -1632,6 +1019,7 @@ def mark_booking_completed(request, booking_id):
     
     messages.success(request, f'Booking {booking.booking_id} marked as completed successfully!')
     return redirect('instructors:booking_detail', booking_id=booking_id)
+
 
 @instructor_required
 @require_POST
@@ -1658,6 +1046,7 @@ def cancel_booking(request, booking_id):
     
     return redirect('instructors:booking_detail', booking_id=booking_id)
 
+
 @instructor_required
 @require_POST
 def update_meeting_link(request, booking_id):
@@ -1674,35 +1063,28 @@ def update_meeting_link(request, booking_id):
         messages.error(request, 'Meeting link is required.')
         return redirect('instructors:booking_detail', booking_id=booking_id)
     
-    # Check if meeting link is being updated (not first time)
     is_update = bool(booking.meeting_link)
     
     booking.meeting_link = meeting_link
     booking.meeting_password = meeting_password
     booking.save()
     
-    # Send meeting link to all students
     try:
-        # Collect all student emails
-        recipients = [booking.student_email]
+        recipients = [booking.student.email]
         
-        # Get primary student name
-        primary_student_name = booking.get_student_full_name()
+        primary_student_name = booking.student.get_full_name
         
-        # Add additional students if any
         if booking.additional_students_info and 'students' in booking.additional_students_info:
             for student in booking.additional_students_info['students']:
                 if student.get('email'):
                     recipients.append(student['email'])
         
-        # Remove duplicates
         recipients = list(set(filter(None, recipients)))
         
         if not recipients:
             messages.warning(request, 'Meeting details updated, but no student email found.')
             return redirect('instructors:booking_detail', booking_id=booking_id)
         
-        # Prepare email context
         context = {
             'booking': booking,
             'student_name': primary_student_name,
@@ -1717,15 +1099,12 @@ def update_meeting_link(request, booking_id):
             'current_year': timezone.now().year,
         }
         
-        # Render email templates
         html_content = render_to_string('emails/meeting_link_notification.html', context)
         text_content = strip_tags(html_content)
         
-        # Email subject
         subject = f'{"Updated " if is_update else ""}Meeting Link for Your Session - {booking.booking_id} | Levchary'
         from_email = settings.EMAIL_HOST_USER
         
-        # Create and send email
         email_message = EmailMultiAlternatives(
             subject=subject,
             body=text_content,
@@ -1744,22 +1123,106 @@ def update_meeting_link(request, booking_id):
     except Exception as e:
         logger.error(f"Failed to send meeting link email for booking {booking.booking_id}: {str(e)}")
         messages.warning(request, 'Meeting details updated, but failed to send email notification. Please share the link manually.')
-        print(f"Error sending meeting link email: {e}")
     
     return redirect('instructors:booking_detail', booking_id=booking_id)
 
 @instructor_required
-def booking_details(request, booking_id):
-    return redirect('instructors:booking_detail', booking_id=booking_id)
-
-@instructor_required
 def reviews(request):
-    return HttpResponse("Reviews - View all student reviews and ratings")
+    user = request.user
+    
+    reviews_list = Review.objects.filter(
+        instructor=user,
+        is_approved=True
+    ).select_related('student', 'booking').order_by('-created_at')
+    
+    avg_rating = reviews_list.aggregate(avg=Avg('rating'))['avg'] or 0
+    total_reviews = reviews_list.count()
+    
+    rating_distribution = {
+        5: reviews_list.filter(rating=5).count(),
+        4: reviews_list.filter(rating=4).count(),
+        3: reviews_list.filter(rating=3).count(),
+        2: reviews_list.filter(rating=2).count(),
+        1: reviews_list.filter(rating=1).count(),
+    }
+    
+    paginator = Paginator(reviews_list, 10)
+    page = request.GET.get('page')
+    
+    try:
+        reviews = paginator.page(page)
+    except PageNotAnInteger:
+        reviews = paginator.page(1)
+    except EmptyPage:
+        reviews = paginator.page(paginator.num_pages)
+    
+    context = {
+        'reviews': reviews,
+        'avg_rating': round(avg_rating, 2),
+        'total_reviews': total_reviews,
+        'rating_distribution': rating_distribution,
+    }
+    
+    return render(request, 'instructors/reviews.html', context)
 
 @instructor_required
-def coupons(request):
-    return HttpResponse("Coupons - Create and manage discount coupons for sessions")
+def announcements_list(request):
+    now = timezone.now()
+    current_filter = request.GET.get('filter', 'all')
+    
+    announcements = Announcement.objects.filter(
+        target_audience__in=['all', 'instructors'],
+        is_active=True,
+        expires_at__gt=now
+    ).order_by('-created_at')
+    
+    read_announcement_ids = list(
+        AnnouncementRead.objects.filter(
+            user=request.user
+        ).values_list('announcement_id', flat=True)
+    )
+    
+    if current_filter == 'unread':
+        announcements = announcements.exclude(id__in=read_announcement_ids)
+    elif current_filter == 'read':
+        announcements = announcements.filter(id__in=read_announcement_ids)
+    
+    stats = {
+        'total': Announcement.objects.filter(
+            target_audience__in=['all', 'instructors'],
+            is_active=True,
+            expires_at__gt=now
+        ).count(),
+        'unread': Announcement.objects.filter(
+            target_audience__in=['all', 'instructors'],
+            is_active=True,
+            expires_at__gt=now
+        ).exclude(id__in=read_announcement_ids).count(),
+        'read': len(read_announcement_ids)
+    }
+    
+    paginator = Paginator(announcements, 10)
+    page = request.GET.get('page')
+    announcements = paginator.get_page(page)
+    
+    context = {
+        'announcements': announcements,
+        'stats': stats,
+        'current_filter': current_filter,
+        'read_announcement_ids': read_announcement_ids,
+    }
+    
+    return render(request, 'instructors/announcements.html', context)
+
 
 @instructor_required
-def create_coupon(request):
-    return HttpResponse("Create Coupon - Form to create new discount coupon with validity dates")
+def mark_announcement_read(request, announcement_id):
+    if request.method == 'POST':
+        announcement = get_object_or_404(Announcement, id=announcement_id)
+        AnnouncementRead.objects.get_or_create(
+            announcement=announcement,
+            user=request.user
+        )
+        return JsonResponse({'success': True})
+    
+    return JsonResponse({'success': False})

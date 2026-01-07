@@ -81,35 +81,6 @@
         margin-bottom: 0;
     }
     
-    .form-check-label strong {
-        display: block;
-        color: var(--gray-900);
-        font-size: 15px;
-        font-weight: 600;
-        margin-bottom: 4px;
-    }
-    
-    .form-check-label p {
-        font-size: 13px;
-        color: var(--gray-600);
-        margin-bottom: 0;
-    }
-    
-    .form-check {
-        padding-left: 2.5rem;
-    }
-    
-    .form-check-input {
-        width: 1.25rem;
-        height: 1.25rem;
-        margin-top: 0.25rem;
-    }
-    
-    .form-switch .form-check-input {
-        width: 3rem;
-        height: 1.5rem;
-    }
-    
     .avatar-xxxl {
         width: 120px;
         height: 120px;
@@ -130,10 +101,6 @@
         background-color: var(--gray-50) !important;
     }
     
-    .text-gray-9 {
-        color: var(--gray-900);
-    }
-    
     .bg-gray-100 {
         background-color: var(--gray-100);
         color: #495057;
@@ -142,33 +109,6 @@
     .bg-gray-100:hover {
         background-color: #e9ecef;
         color: #495057;
-    }
-    
-    .custom-btn-close {
-        background: transparent;
-        border: none;
-        font-size: 24px;
-        color: var(--gray-600);
-        opacity: 1;
-        padding: 0;
-    }
-    
-    .custom-btn-close:hover {
-        color: #495057;
-    }
-    
-    .modal-header {
-        border-bottom: 1px solid #dee2e6;
-        padding: 1.5rem;
-    }
-    
-    .modal-footer {
-        border-top: 1px solid #dee2e6;
-        padding: 1.5rem;
-    }
-    
-    .modal-body {
-        padding: 1.5rem;
     }
 
     .education-item, .experience-item {
@@ -189,30 +129,52 @@
         color: #b91c1c;
     }
 
-    .subject-tag {
-    background: var(--gray-100);
-    border: 1px solid #dee2e6;
-    transition: all 0.3s ease;
-}
+    .subject-checkbox-group {
+        max-height: 200px;
+        overflow-y: auto;
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 15px;
+        background: var(--gray-50);
+    }
 
-.subject-tag:hover {
-    background: #e9ecef;
-}
+    .subject-checkbox-group .form-check {
+        margin-bottom: 8px;
+    }
 
-.subject-tag i {
-    cursor: pointer;
-    color: var(--gray-600);
-    font-size: 14px;
-}
+    .document-item {
+        background: var(--gray-50);
+        border: 1px solid #dee2e6;
+        border-radius: 8px;
+        padding: 15px;
+        margin-bottom: 10px;
+        transition: all 0.3s ease;
+    }
 
-.subject-tag i:hover {
-    color: var(--danger);
-}
+    .document-item:hover {
+        border-color: var(--primary);
+    }
 
-.cursor-pointer {
-    cursor: pointer;
-}
+    .document-status {
+        font-size: 12px;
+        padding: 4px 8px;
+        border-radius: 4px;
+    }
 
+    .document-status.pending {
+        background: #fef3c7;
+        color: #92400e;
+    }
+
+    .document-status.approved {
+        background: #d1fae5;
+        color: #065f46;
+    }
+
+    .document-status.rejected {
+        background: #fee2e2;
+        color: #991b1b;
+    }
     
     @media (max-width: 768px) {
         .settings-nav {
@@ -235,65 +197,61 @@
             margin: 0 auto 1rem auto;
         }
     }
+
     .availability-day-section {
-    border-bottom: 1px solid #e5e7eb;
-    padding-bottom: 1.5rem;
-}
-
-.availability-day-section:last-child {
-    border-bottom: none;
-}
-
-.time-slot-item {
-    background: var(--gray-50);
-    border: 1px solid #e5e7eb;
-    transition: all 0.3s ease;
-}
-
-.time-slot-item:hover {
-    border-color: var(--primary);
-    box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
-}
-
-.remove-slot-btn {
-    width: 32px;
-    height: 32px;
-    padding: 0;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-}
-
-.add-slot-btn:disabled {
-    opacity: 0.5;
-    cursor: not-allowed;
-}
-
-.day-toggle {
-    cursor: pointer;
-}
-
-.no-slots-message {
-    font-size: 14px;
-    background: var(--gray-50);
-    border-radius: 8px;
-}
-
-.time-slots-container {
-    animation: fadeIn 0.3s ease;
-}
-
-@keyframes fadeIn {
-    from {
-        opacity: 0;
-        transform: translateY(-10px);
+        border-bottom: 1px solid #e5e7eb;
+        padding-bottom: 1.5rem;
     }
-    to {
-        opacity: 1;
-        transform: translateY(0);
-    }
-}
 
+    .availability-day-section:last-child {
+        border-bottom: none;
+    }
+
+    .time-slot-item {
+        background: var(--gray-50);
+        border: 1px solid #e5e7eb;
+        transition: all 0.3s ease;
+    }
+
+    .time-slot-item:hover {
+        border-color: var(--primary);
+        box-shadow: 0 2px 8px rgba(102, 126, 234, 0.1);
+    }
+
+    .remove-slot-btn {
+        width: 32px;
+        height: 32px;
+        padding: 0;
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+    }
+
+    .add-slot-btn:disabled {
+        opacity: 0.5;
+        cursor: not-allowed;
+    }
+
+    .no-slots-message {
+        font-size: 14px;
+        background: var(--gray-50);
+        border-radius: 8px;
+    }
+
+    .time-slots-container {
+        animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+        from {
+            opacity: 0;
+            transform: translateY(-10px);
+        }
+        to {
+            opacity: 1;
+            transform: translateY(0);
+        }
+    }
 </style>
 {% endblock %}
 
@@ -307,7 +265,6 @@
     <li><a href="{% url 'instructors:settings' %}" class="{% if active_tab == 'profile' %}active{% endif %}">Edit Profile</a></li>
     <li><a href="{% url 'instructors:settings_availability' %}" class="{% if active_tab == 'availability' %}active{% endif %}">Availability</a></li>
     <li><a href="{% url 'instructors:settings_security' %}" class="{% if active_tab == 'security' %}active{% endif %}">Security</a></li>
-    {% comment %} <li><a href="{% url 'instructors:settings_notifications' %}" class="{% if active_tab == 'notifications' %}active{% endif %}">Notifications</a></li> {% endcomment %}
 </ul>
 
 {% if active_tab == 'profile' %}
@@ -361,7 +318,8 @@
                     <div class="col-md-6">
                         <div class="mb-3">
                             <label class="form-label">Email <span class="text-danger">*</span></label>
-                            <input type="email" class="form-control" name="email" value="{{ user.email }}" required readonly>
+                            <input type="email" class="form-control" value="{{ user.email }}" readonly disabled>
+                            <small class="text-muted">Email cannot be changed</small>
                         </div>
                     </div>
                     <div class="col-md-6">
@@ -404,7 +362,7 @@
                     <div class="col-md-12">
                         <div class="edit-profile-info mb-3 mt-3">
                             <h5 class="mb-1">Professional Details</h5>
-                            <p>Edit your teaching subjects and specialization</p>
+                            <p>Edit your teaching specialization and experience</p>
                         </div>
                     </div>
 
@@ -413,14 +371,6 @@
                             <label class="form-label">Specialization</label>
                             <input type="text" class="form-control" name="specialization" value="{{ instructor_profile.specialization|default:'' }}" placeholder="e.g., Mathematics Teacher">
                             <small class="text-muted">Your primary area of expertise</small>
-                        </div>
-                    </div>
-
-                    <div class="col-md-6">
-                        <div class="mb-3">
-                            <label class="form-label">Hourly Rate ($) <span class="text-danger">*</span></label>
-                            <input type="number" step="0.01" class="form-control" name="hourly_rate" value="{{ instructor_profile.hourly_rate|default:'' }}" required>
-                            <small class="text-muted">Your base hourly teaching rate</small>
                         </div>
                     </div>
 
@@ -439,35 +389,11 @@
                         </div>
                     </div>
 
-                    <div class="col-md-12">
-                        <div class="mb-3">
-                            <label class="form-label">Teaching Subjects <span class="text-danger">*</span></label>
-                            <div id="subjects-container" class="mb-2">
-                                {% if instructor_profile.subjects %}
-                                    {% for subject in instructor_profile.get_subjects_list %}
-                                    <div class="subject-tag d-inline-flex align-items-center bg-light rounded-pill px-3 py-2 me-2 mb-2">
-                                        <span>{{ subject }}</span>
-                                        <i class="fas fa-times ms-2 cursor-pointer" onclick="removeSubject(this)"></i>
-                                        <input type="hidden" name="subjects[]" value="{{ subject }}">
-                                    </div>
-                                    {% endfor %}
-                                {% endif %}
-                            </div>
-                            <div class="input-group">
-                                <input type="text" class="form-control" id="subjectInput" placeholder="Add a subject (e.g., Mathematics, Physics)">
-                                <button class="btn btn-secondary" type="button" onclick="addSubject()">
-                                    <i class="isax isax-add"></i> Add
-                                </button>
-                            </div>
-                            <small class="text-muted">Add subjects you can teach. Press Enter or click Add button.</small>
-                        </div>
-                    </div>
-
-                    <div class="col-md-12">
+                    <div class="col-md-6">
                         <div class="mb-3">
                             <label class="form-label">Certifications</label>
-                            <textarea rows="3" class="form-control" name="certifications" placeholder="List your certifications (comma-separated)">{{ instructor_profile.certifications|default:'' }}</textarea>
-                            <small class="text-muted">e.g., TEFL Certificate, PhD in Mathematics</small>
+                            <input type="text" class="form-control" name="certifications" value="{{ instructor_profile.certifications|default:'' }}" placeholder="e.g., TEFL, PhD">
+                            <small class="text-muted">Comma-separated list of certifications</small>
                         </div>
                     </div>
 
@@ -494,11 +420,11 @@
                                 placeholder="acct_xxxxxxxxxxxxx">
                             <small class="text-muted">Your Stripe Connect account ID for receiving payments</small>
                         </div>
-                        {% if instructor_profile.stripe_account_id %}
+                        {% if instructor_profile.has_stripe_connected %}
                         <div class="alert alert-success d-flex align-items-center" role="alert">
                             <i class="isax isax-tick-circle me-2"></i>
                             <div>
-                                <strong>Stripe Connected</strong> - You will soon start receiving payments automatically
+                                <strong>Stripe Connected</strong> - You will receive payments automatically
                             </div>
                         </div>
                         {% else %}
@@ -509,6 +435,67 @@
                             </div>
                         </div>
                         {% endif %}
+                    </div>
+
+                    <div class="col-md-12">
+                        <div class="edit-profile-info mb-3 mt-3">
+                            <h5 class="mb-1">Required Documents</h5>
+                            <p>Upload your ID, resume, and certifications for verification</p>
+                        </div>
+                    </div>
+
+                    <div class="col-md-12">
+                        <div class="mb-4">
+                            <div id="documents-container">
+                                {% for doc in instructor_documents %}
+                                <div class="document-item d-flex justify-content-between align-items-center" data-id="{{ doc.id }}">
+                                    <div class="d-flex align-items-center flex-grow-1">
+                                        <i class="isax isax-document-text fs-24 text-primary me-3"></i>
+                                        <div class="flex-grow-1">
+                                            <p class="mb-0 fw-medium">{{ doc.document_name }}</p>
+                                            <small class="text-muted">{{ doc.get_document_type_display }} • Uploaded {{ doc.uploaded_at|date:"d M Y" }}</small>
+                                            {% if doc.status == 'rejected' and doc.notes %}
+                                            <div class="mt-1">
+                                                <small class="text-danger">
+                                                    <i class="isax isax-info-circle"></i> <strong>Reason:</strong> {{ doc.notes }}
+                                                </small>
+                                            </div>
+                                            {% endif %}
+                                        </div>
+                                    </div>
+                                    <div class="d-flex align-items-center">
+                                        <span class="document-status {{ doc.status }} me-3">{{ doc.get_status_display }}</span>
+                                        <a href="{{ doc.document_file.url }}" target="_blank" class="btn btn-sm btn-light me-2" title="View">
+                                            <i class="isax isax-eye"></i>
+                                        </a>
+                                        {% comment %} {% if doc.status != 'approved' %}
+                                        <button type="button" class="btn btn-sm btn-danger" onclick="deleteDocument({{ doc.id }})" title="Delete">
+                                            <i class="fas fa-times"></i>
+                                        </button>
+                                        {% endif %} {% endcomment %}
+                                    </div>
+                                </div>
+                                {% empty %}
+                                <div class="text-center py-4 text-muted" id="no-documents-message">
+                                    <i class="isax isax-document-upload fs-1 mb-2 d-block"></i>
+                                    <p class="mb-0">No documents uploaded yet</p>
+                                </div>
+                                {% endfor %}
+                            </div>
+                            
+                            <button type="button" class="btn btn-outline-primary mt-3" data-bs-toggle="modal" data-bs-target="#uploadDocumentModal">
+                                <i class="isax isax-add me-1"></i> Upload Document
+                            </button>
+                        </div>
+
+                        <div class="alert alert-info">
+                            <h6 class="alert-heading mb-2"><i class="isax isax-info-circle me-1"></i> Required Documents</h6>
+                            <ul class="mb-0 ps-3">
+                                <li><strong>ID/Passport:</strong> Government-issued identification</li>
+                                <li><strong>Resume/CV:</strong> Your professional resume</li>
+                                <li><strong>Certificates:</strong> Teaching certifications or degrees</li>
+                            </ul>
+                        </div>
                     </div>
 
 
@@ -622,6 +609,48 @@
     </div>
 </div>
 
+<div class="modal fade" id="uploadDocumentModal" tabindex="-1">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Upload Document</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+            </div>
+            <form id="documentUploadForm" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label">Document Type <span class="text-danger">*</span></label>
+                        <select name="document_type" class="form-select" required>
+                            <option value="">Select type</option>
+                            <option value="id">ID/Passport</option>
+                            <option value="resume">Resume/CV</option>
+                            <option value="certificate">Certificate</option>
+                            <option value="degree">Degree</option>
+                            <option value="other">Other</option>
+                        </select>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Document Name</label>
+                        <input type="text" name="document_name" class="form-control" placeholder="e.g., National ID, Teaching Certificate">
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label">Document File <span class="text-danger">*</span></label>
+                        <input type="file" name="document_file" class="form-control" accept=".pdf,.jpg,.jpeg,.png,.doc,.docx" required>
+                        <small class="text-muted">Allowed: PDF, JPG, PNG, DOC, DOCX (Max 10MB)</small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary" id="uploadDocBtn">
+                        <span class="spinner-border spinner-border-sm d-none me-1" id="uploadSpinner"></span>
+                        Upload Document
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
 
 {% elif active_tab == 'availability' %}
 <div class="card">
@@ -677,7 +706,6 @@
                                     </button>
                                 </div>
                             </div>
-                            <input type="hidden" name="slot_id_{{ day_num }}[]" value="{{ slot.id }}">
                         </div>
                         {% endif %}
                     {% endfor %}
@@ -722,7 +750,6 @@
     </div>
 </div>
 
-
 {% elif active_tab == 'security' %}
 <div class="card">
     <div class="card-body">
@@ -759,91 +786,6 @@
         </form>
     </div>
 </div>
-
-<div class="card mt-4" style="display: none;">
-    <div class="card-body">
-        <div class="edit-profile-info mb-3">
-            <h5 class="mb-1">Two-Factor Authentication</h5>
-            <p>Add an extra layer of security to your account</p>
-        </div>
-        <div class="d-flex align-items-center justify-content-between">
-            <div>
-                <h6 class="mb-1">Enable Two-Factor Authentication</h6>
-                <p class="mb-0 text-muted">Secure your account with 2FA via SMS or email</p>
-            </div>
-            <div class="form-check form-switch">
-                <input class="form-check-input" type="checkbox" id="twoFactorSwitch" {% if user.two_factor_enabled %}checked{% endif %}>
-            </div>
-        </div>
-    </div>
-</div>
-
-{% elif active_tab == 'notifications' %}
-<div class="card">
-    <div class="card-body">
-        <form method="post">
-            {% csrf_token %}
-            <div class="edit-profile-info mb-3">
-                <h5 class="mb-1">Notification Preferences</h5>
-                <p>Manage how you receive notifications</p>
-            </div>
-
-            <div class="mb-4">
-                <h6 class="mb-3">Email Notifications</h6>
-                <div class="form-check mb-3">
-                    <input class="form-check-input" type="checkbox" name="email_booking_notifications" id="emailBooking" {% if user.email_booking_notifications %}checked{% endif %}>
-                    <label class="form-check-label" for="emailBooking">
-                        <strong>Booking Notifications</strong>
-                        <p class="mb-0 text-muted">Get notified about new bookings and cancellations</p>
-                    </label>
-                </div>
-                <div class="form-check mb-3">
-                    <input class="form-check-input" type="checkbox" name="email_payment_updates" id="emailPayment" {% if user.email_payment_updates %}checked{% endif %}>
-                    <label class="form-check-label" for="emailPayment">
-                        <strong>Payment Updates</strong>
-                        <p class="mb-0 text-muted">Receive notifications about payments and earnings</p>
-                    </label>
-                </div>
-                <div class="form-check mb-3">
-                    <input class="form-check-input" type="checkbox" name="email_new_messages" id="emailMessages" {% if user.email_new_messages %}checked{% endif %}>
-                    <label class="form-check-label" for="emailMessages">
-                        <strong>New Messages</strong>
-                        <p class="mb-0 text-muted">Get notified when you receive new messages</p>
-                    </label>
-                </div>
-                <div class="form-check mb-3">
-                    <input class="form-check-input" type="checkbox" name="email_promotions" id="emailPromo" {% if user.email_promotions %}checked{% endif %}>
-                    <label class="form-check-label" for="emailPromo">
-                        <strong>Promotions & Updates</strong>
-                        <p class="mb-0 text-muted">Receive news, offers, and platform updates</p>
-                    </label>
-                </div>
-            </div>
-
-            <div class="mb-4">
-                <h6 class="mb-3">SMS Notifications</h6>
-                <div class="form-check mb-3">
-                    <input class="form-check-input" type="checkbox" name="sms_booking_reminders" id="smsBooking" {% if user.sms_booking_reminders %}checked{% endif %}>
-                    <label class="form-check-label" for="smsBooking">
-                        <strong>Booking Reminders</strong>
-                        <p class="mb-0 text-muted">Get SMS reminders for upcoming sessions</p>
-                    </label>
-                </div>
-                <div class="form-check mb-3">
-                    <input class="form-check-input" type="checkbox" name="sms_urgent_updates" id="smsUrgent" {% if user.sms_urgent_updates %}checked{% endif %}>
-                    <label class="form-check-label" for="smsUrgent">
-                        <strong>Urgent Updates</strong>
-                        <p class="mb-0 text-muted">Receive SMS for urgent account or session updates</p>
-                    </label>
-                </div>
-            </div>
-
-            <div>
-                <button class="btn btn-secondary rounded-pill" type="submit">Save Preferences</button>
-            </div>
-        </form>
-    </div>
-</div>
 {% endif %}
 
 {% include 'users/includes/account_delete.html' %}
@@ -875,42 +817,15 @@ function deletePhoto() {
     }
 }
 
-document.getElementById('twoFactorSwitch')?.addEventListener('change', function() {
-    const enabled = this.checked;
-    fetch('{% url "instructors:toggle_two_factor" %}', {
-        method: 'POST',
-        headers: {
-            'X-CSRFToken': '{{ csrf_token }}',
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ enabled: enabled })
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            alert(enabled ? '2FA has been enabled successfully!' : '2FA has been disabled.');
-        } else {
-            alert('Error: ' + (data.error || 'Unknown error'));
-            this.checked = !enabled;
-        }
-    })
-    .catch(error => {
-        alert('Error: ' + error.message);
-        this.checked = !enabled;
-    });
-});
-
 document.getElementById('profilePhotoInput')?.addEventListener('change', function(e) {
     const file = e.target.files[0];
     if (file) {
-        // Validate file type
         if (!file.type.startsWith('image/')) {
             alert('Please select an image file');
             this.value = '';
             return;
         }
         
-        // Validate file size (max 5MB)
         if (file.size > 5 * 1024 * 1024) {
             alert('Image size should not exceed 5MB');
             this.value = '';
@@ -922,9 +837,6 @@ document.getElementById('profilePhotoInput')?.addEventListener('change', functio
             const img = document.getElementById('profilePhotoPreview');
             if (img) {
                 img.src = e.target.result;
-                console.log('Image preview updated successfully');
-            } else {
-                console.error('Profile photo preview element not found');
             }
         };
         reader.onerror = function() {
@@ -934,6 +846,103 @@ document.getElementById('profilePhotoInput')?.addEventListener('change', functio
     }
 });
 
+document.getElementById('documentUploadForm')?.addEventListener('submit', function(e) {
+    e.preventDefault();
+    
+    const formData = new FormData(this);
+    const uploadBtn = document.getElementById('uploadDocBtn');
+    const spinner = document.getElementById('uploadSpinner');
+    
+    uploadBtn.disabled = true;
+    spinner.classList.remove('d-none');
+    
+    fetch('{% url "instructors:upload_document" %}', {
+        method: 'POST',
+        body: formData,
+        headers: {
+            'X-CSRFToken': '{{ csrf_token }}'
+        }
+    })
+    .then(response => response.json())
+    .then(data => {
+        if (data.success) {
+            const container = document.getElementById('documents-container');
+            const noDocsMessage = document.getElementById('no-documents-message');
+            if (noDocsMessage) {
+                noDocsMessage.remove();
+            }
+            
+            const docHtml = `
+                <div class="document-item d-flex justify-content-between align-items-center" data-id="${data.document.id}">
+                    <div class="d-flex align-items-center">
+                        <i class="isax isax-document-text fs-24 text-primary me-3"></i>
+                        <div>
+                            <p class="mb-0 fw-medium">${data.document.name}</p>
+                            <small class="text-muted">${data.document.type} • Uploaded ${data.document.uploaded_at}</small>
+                        </div>
+                    </div>
+                    <div class="d-flex align-items-center">
+                        <span class="document-status pending me-3">${data.document.status}</span>
+                        <button type="button" class="btn btn-sm btn-danger" onclick="deleteDocument(${data.document.id})" title="Delete">
+                            <i class="fas fa-times"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+            container.insertAdjacentHTML('beforeend', docHtml);
+            
+            bootstrap.Modal.getInstance(document.getElementById('uploadDocumentModal')).hide();
+            this.reset();
+            
+            alert('Document uploaded successfully!');
+        } else {
+            alert('Error: ' + (data.error || 'Unknown error'));
+        }
+    })
+    .catch(error => {
+        alert('Error uploading document: ' + error.message);
+    })
+    .finally(() => {
+        uploadBtn.disabled = false;
+        spinner.classList.add('d-none');
+    });
+});
+
+function deleteDocument(docId) {
+    if (confirm('Are you sure you want to delete this document?')) {
+        fetch(`/instructors/documents/${docId}/delete/`, {
+            method: 'POST',
+            headers: {
+                'X-CSRFToken': '{{ csrf_token }}',
+                'Content-Type': 'application/json',
+            },
+        })
+        .then(response => response.json())
+        .then(data => {
+            if (data.success) {
+                const docItem = document.querySelector(`.document-item[data-id="${docId}"]`);
+                if (docItem) {
+                    docItem.remove();
+                }
+                
+                const container = document.getElementById('documents-container');
+                if (container.querySelectorAll('.document-item').length === 0) {
+                    container.innerHTML = `
+                        <div class="text-center py-4 text-muted" id="no-documents-message">
+                            <i class="isax isax-document-upload fs-1 mb-2 d-block"></i>
+                            <p class="mb-0">No documents uploaded yet</p>
+                        </div>
+                    `;
+                }
+            } else {
+                alert('Error: ' + (data.error || 'Unknown error'));
+            }
+        })
+        .catch(error => {
+            alert('Error deleting document: ' + error.message);
+        });
+    }
+}
 
 function addEducation() {
     const container = document.getElementById('education-container');
@@ -1022,44 +1031,7 @@ function addExperience() {
 function removeExperience(btn) {
     btn.closest('.experience-item').remove();
 }
-function addSubject() {
-    const input = document.getElementById('subjectInput');
-    const subject = input.value.trim();
-    
-    if (subject) {
-        const container = document.getElementById('subjects-container');
-        const existingSubjects = Array.from(container.querySelectorAll('input[name="subjects[]"]')).map(inp => inp.value);
-        
-        if (existingSubjects.includes(subject)) {
-            alert('This subject has already been added.');
-            return;
-        }
-        
-        const tag = document.createElement('div');
-        tag.className = 'subject-tag d-inline-flex align-items-center bg-light rounded-pill px-3 py-2 me-2 mb-2';
-        tag.innerHTML = `
-            <span>${subject}</span>
-            <i class="fas fa-times ms-2 cursor-pointer" onclick="removeSubject(this)"></i>
-            <input type="hidden" name="subjects[]" value="${subject}">
-        `;
-        
-        container.appendChild(tag);
-        input.value = '';
-    }
-}
 
-function removeSubject(btn) {
-    btn.closest('.subject-tag').remove();
-}
-
-document.getElementById('subjectInput')?.addEventListener('keypress', function(e) {
-    if (e.key === 'Enter') {
-        e.preventDefault();
-        addSubject();
-    }
-});
-
-// Day toggle functionality
 document.querySelectorAll('.day-toggle').forEach(toggle => {
     toggle.addEventListener('change', function() {
         const day = this.dataset.day;
@@ -1072,7 +1044,6 @@ document.querySelectorAll('.day-toggle').forEach(toggle => {
             noSlotsMessage.style.display = 'none';
             addButton.disabled = false;
             
-            // Add a default slot if none exists
             if (slotsContainer.children.length === 0) {
                 addTimeSlot(day);
             }
@@ -1080,14 +1051,11 @@ document.querySelectorAll('.day-toggle').forEach(toggle => {
             slotsContainer.style.display = 'none';
             noSlotsMessage.style.display = 'block';
             addButton.disabled = true;
-            
-            // Clear all slots for this day
             slotsContainer.innerHTML = '';
         }
     });
 });
 
-// Add time slot
 document.querySelectorAll('.add-slot-btn').forEach(btn => {
     btn.addEventListener('click', function() {
         const day = this.dataset.day;
@@ -1118,7 +1086,6 @@ function addTimeSlot(day) {
                     </button>
                 </div>
             </div>
-            <input type="hidden" name="slot_id_${day}[]" value="">
         </div>
     `;
     container.insertAdjacentHTML('beforeend', slotHtml);
@@ -1131,7 +1098,6 @@ function removeSlot(btn) {
     
     slotItem.remove();
     
-    // If no more slots, show no slots message
     if (container.children.length === 0) {
         document.getElementById(`no_slots_${day}`).style.display = 'block';
         document.getElementById(`day_${day}`).checked = false;
@@ -1145,7 +1111,6 @@ function resetAvailability() {
     }
 }
 
-// Form validation
 document.getElementById('availabilityForm')?.addEventListener('submit', function(e) {
     const activeDays = document.querySelectorAll('.day-toggle:checked');
     let hasError = false;
@@ -1172,7 +1137,5 @@ document.getElementById('availabilityForm')?.addEventListener('submit', function
         e.preventDefault();
     }
 });
-
-
 </script>
 {% endblock %}

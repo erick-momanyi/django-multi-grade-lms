@@ -5,6 +5,7 @@ import hashlib
 import uuid
 from django.utils import timezone
 
+
 class Account(AbstractBaseUser):
     ROLE_CHOICES = [
         ('student', 'Student'),
@@ -33,10 +34,8 @@ class Account(AbstractBaseUser):
     bio = models.TextField(null=True, blank=True)
     details = models.TextField(null=True, blank=True)
     
-    # Security
     two_factor_enabled = models.BooleanField(default=False)
     
-    # Notification Preferences
     email_session_reminders = models.BooleanField(default=True)
     email_payment_updates = models.BooleanField(default=True)
     email_new_messages = models.BooleanField(default=True)
@@ -123,6 +122,7 @@ class Favorite(models.Model):
     def __str__(self):
         return f"{self.student.get_full_name} -> {self.instructor.get_full_name}"
 
+
 class AccountDeletionLog(models.Model):
     REASON_CHOICES = [
         ('no_longer_using', 'No longer using the service'),
@@ -152,11 +152,11 @@ class AccountDeletionLog(models.Model):
     
     @property
     def account_age_days(self):
-        """Calculate how long the account existed"""
         if self.user_joined_date:
             delta = self.deleted_at - self.user_joined_date
             return delta.days
         return 0
+
 
 class SupportTicket(models.Model):
     CATEGORY_CHOICES = [
@@ -186,21 +186,9 @@ class SupportTicket(models.Model):
     category = models.CharField(max_length=20, choices=CATEGORY_CHOICES)
     priority = models.CharField(max_length=10, choices=PRIORITY_CHOICES, default='medium')
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='opened', db_index=True)
-    attachment = models.FileField(
-        upload_to='support_tickets/attachments/%Y/%m/', 
-        null=True, 
-        blank=True,
-        help_text='Accepted formats: JPG, PNG, PDF, DOC, DOCX, TXT (Max 5MB)'
-    )
+    attachment = models.FileField(upload_to='support_tickets/attachments/%Y/%m/', null=True, blank=True)
     admin_response = models.TextField(null=True, blank=True)
-    responded_by = models.ForeignKey(
-        Account, 
-        on_delete=models.SET_NULL, 
-        null=True, 
-        blank=True, 
-        related_name='ticket_responses',
-        limit_choices_to={'role__in': ['admin', 'staff']}
-    )
+    responded_by = models.ForeignKey(Account, on_delete=models.SET_NULL, null=True, blank=True, related_name='ticket_responses', limit_choices_to={'role__in': ['admin', 'staff']})
     responded_at = models.DateTimeField(null=True, blank=True)
     created_at = models.DateTimeField(auto_now_add=True, db_index=True)
     updated_at = models.DateTimeField(auto_now=True)
@@ -219,17 +207,14 @@ class SupportTicket(models.Model):
     
     def save(self, *args, **kwargs):
         if not self.ticket_id:
-            # Generate unique ticket ID
             self.ticket_id = self._generate_ticket_id()
         
-        # Set responded_at timestamp when admin_response is added
         if self.admin_response and not self.responded_at:
             self.responded_at = timezone.now()
         
         super().save(*args, **kwargs)
     
     def _generate_ticket_id(self):
-        """Generate a unique ticket ID"""
         while True:
             ticket_id = f"TKT{uuid.uuid4().hex[:8].upper()}"
             if not SupportTicket.objects.filter(ticket_id=ticket_id).exists():
@@ -237,22 +222,18 @@ class SupportTicket(models.Model):
     
     @property
     def is_open(self):
-        """Check if ticket is still open"""
         return self.status in ['opened', 'inprogress']
     
     @property
     def is_closed(self):
-        """Check if ticket is closed"""
         return self.status == 'closed'
     
     @property
     def has_response(self):
-        """Check if admin has responded"""
         return bool(self.admin_response)
     
     @property
     def priority_color(self):
-        """Get color code for priority"""
         colors = {
             'low': 'success',
             'medium': 'primary',
@@ -262,7 +243,6 @@ class SupportTicket(models.Model):
     
     @property
     def status_color(self):
-        """Get color code for status"""
         colors = {
             'opened': 'purple',
             'inprogress': 'warning',
@@ -271,14 +251,12 @@ class SupportTicket(models.Model):
         return colors.get(self.status, 'secondary')
     
     def close_ticket(self, admin_user=None):
-        """Close the ticket"""
         self.status = 'closed'
         if admin_user:
             self.responded_by = admin_user
         self.save()
     
     def reopen_ticket(self):
-        """Reopen a closed ticket"""
         if self.status == 'closed':
             self.status = 'opened'
             self.save()

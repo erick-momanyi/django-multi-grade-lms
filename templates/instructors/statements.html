@@ -35,6 +35,7 @@
                             <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
                             <option value="confirmed" {% if status_filter == 'confirmed' %}selected{% endif %}>Confirmed</option>
                             <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                            <option value="cancelled" {% if status_filter == 'cancelled' %}selected{% endif %}>Cancelled</option>
                         </select>
                     </form>
                 </div>
@@ -62,6 +63,7 @@
                 <th>Session</th>
                 <th>Student</th>
                 <th>Date</th>
+                <th>Students</th>
                 <th>Amount</th>
                 <th>Payment Method</th>
                 <th>Status</th>
@@ -72,28 +74,36 @@
             {% for booking in bookings %}
             <tr>
                 <td class="order">
-                    <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#view_invoice_{{ booking.id }}">
+                    <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#view_invoice_{{ booking.id }}" class="text-primary fw-medium">
                         {{ booking.booking_id }}
                     </a>
                 </td>
                 <td>
-                    <a href="#">{{ booking.session.subject|truncatewords:5 }}</a>
+                    <div class="text-truncate" style="max-width: 200px;" title="{{ booking.session.title }}">
+                        {{ booking.session.title }}
+                    </div>
+                    <small class="text-muted">{{ booking.session.subject.name }}</small>
                 </td>
                 <td>{{ booking.student.get_full_name }}</td>
                 <td>{{ booking.scheduled_date|date:"d M Y" }}</td>
-                <td><strong>${{ booking.final_amount }}</strong></td>
+                <td>
+                    <span class="badge bg-{% if booking.num_students > 1 %}success{% else %}primary{% endif %}">
+                        {{ booking.num_students }}
+                    </span>
+                </td>
+                <td><strong>${{ booking.final_amount|floatformat:2 }}</strong></td>
                 <td>{{ booking.payment_method|default:"Stripe"|title }}</td>
                 <td>
-                    <span class="badge badge-sm bg-{% if booking.status == 'completed' %}success{% elif booking.status == 'confirmed' %}info{% else %}warning{% endif %} d-inline-flex align-items-center">
+                    <span class="badge badge-sm bg-{% if booking.status == 'completed' %}success{% elif booking.status == 'confirmed' %}info{% elif booking.status == 'cancelled' %}danger{% else %}warning{% endif %} d-inline-flex align-items-center">
                         <i class="fa-solid fa-circle fs-5 me-1"></i>{{ booking.get_status_display }}
                     </span>
                 </td>
                 <td>
                     <div class="d-flex align-items-center">
-                        <a href="javascript:void(0);" class="d-inline-flex fs-14 me-1 action-icon" data-bs-toggle="modal" data-bs-target="#view_invoice_{{ booking.id }}">
+                        <a href="javascript:void(0);" class="d-inline-flex fs-14 me-1 action-icon" data-bs-toggle="modal" data-bs-target="#view_invoice_{{ booking.id }}" title="View Invoice">
                             <i class="isax isax-eye"></i>
                         </a>
-                        <a href="{% url 'instructors:view_invoice' booking.booking_id %}" class="d-inline-flex fs-14 action-icon" target="_blank">
+                        <a href="{% url 'instructors:view_invoice' booking.booking_id %}" class="d-inline-flex fs-14 action-icon" target="_blank" title="Download Invoice">
                             <i class="isax isax-import"></i>
                         </a>
                     </div>
@@ -157,7 +167,7 @@
 {% else %}
 <div class="card">
     <div class="card-body text-center py-5">
-        <i class="isax isax-shopping-cart fs-1 text-muted mb-3 d-block"></i>
+        <i class="isax isax-document-text fs-1 text-muted mb-3 d-block"></i>
         <h6 class="fw-bold">No Statements Found</h6>
         <p class="text-muted">Your transaction statements will appear here.</p>
     </div>
@@ -231,10 +241,13 @@
                             </thead>
                             <tbody>
                                 <tr>
-                                    <td>{{ booking.session.subject|truncatewords:8 }}</td>
+                                    <td>
+                                        <div>{{ booking.session.title }}</div>
+                                        <small class="text-muted">{{ booking.session.subject.name }}</small>
+                                    </td>
                                     <td class="text-center">{{ booking.num_students }}</td>
-                                    <td class="text-end">${{ booking.base_price }}</td>
-                                    <td class="text-end">${{ booking.base_total }}</td>
+                                    <td class="text-end">${{ booking.base_price_per_student|floatformat:2 }}</td>
+                                    <td class="text-end">${{ booking.base_total|floatformat:2 }}</td>
                                 </tr>
                             </tbody>
                         </table>
@@ -247,33 +260,23 @@
                         <div class="col-md-6">
                             <div class="d-flex justify-content-between mb-2">
                                 <span>Sub Total:</span>
-                                <span class="fw-medium">${{ booking.base_total }}</span>
+                                <span class="fw-medium">${{ booking.base_total|floatformat:2 }}</span>
                             </div>
                             {% if booking.group_discount_amount > 0 %}
                             <div class="d-flex justify-content-between mb-2">
-                                <span>Group Discount ({{ booking.group_discount_percentage }}%):</span>
-                                <span class="fw-medium text-success">-${{ booking.group_discount_amount }}</span>
+                                <span>Group Discount ({{ booking.group_discount_percentage|floatformat:1 }}%):</span>
+                                <span class="fw-medium text-success">-${{ booking.group_discount_amount|floatformat:2 }}</span>
                             </div>
                             {% endif %}
                             {% if booking.coupon_discount > 0 %}
                             <div class="d-flex justify-content-between mb-2">
-                                <span>Coupon Discount:</span>
-                                <span class="fw-medium text-success">-${{ booking.coupon_discount }}</span>
-                            </div>
-                            {% endif %}
-                            <div class="d-flex justify-content-between mb-2">
-                                <span>Platform Fee:</span>
-                                <span class="fw-medium">${{ booking.platform_fee }}</span>
-                            </div>
-                            {% if booking.tax_amount > 0 %}
-                            <div class="d-flex justify-content-between mb-2">
-                                <span>Tax:</span>
-                                <span class="fw-medium">${{ booking.tax_amount }}</span>
+                                <span>Coupon Discount{% if booking.coupon %} ({{ booking.coupon.code }}){% endif %}:</span>
+                                <span class="fw-medium text-success">-${{ booking.coupon_discount|floatformat:2 }}</span>
                             </div>
                             {% endif %}
                             <div class="d-flex justify-content-between pt-2 border-top">
                                 <strong>Total Amount:</strong>
-                                <strong class="text-secondary">${{ booking.final_amount }}</strong>
+                                <strong class="text-secondary">${{ booking.final_amount|floatformat:2 }}</strong>
                             </div>
                         </div>
                     </div>
@@ -282,11 +285,12 @@
                 <div>
                     <h6 class="mb-2">Session Details</h6>
                     <p class="mb-1 fs-14">Date: {{ booking.scheduled_date|date:"F d, Y" }} at {{ booking.scheduled_time|time:"h:i A" }}</p>
-                    <p class="mb-1 fs-14">Duration: {{ booking.session.duration }} minutes</p>
+                    <p class="mb-1 fs-14">Session Type: <span class="badge bg-{% if booking.session_type == 'virtual' %}info{% else %}warning{% endif %}">{{ booking.get_session_type_display }}</span></p>
                     {% if booking.is_group_booking %}
                     <p class="mb-1 fs-14">Group Booking: {{ booking.num_students }} students</p>
                     {% endif %}
-                    <p class="mb-0 fs-14">Payment Status: <span class="badge bg-success">{{ booking.get_payment_status_display }}</span></p>
+                    <p class="mb-1 fs-14">Payment Status: <span class="badge bg-success">{{ booking.get_payment_status_display }}</span></p>
+                    <p class="mb-0 fs-14">Booking Status: <span class="badge bg-{% if booking.status == 'completed' %}success{% elif booking.status == 'confirmed' %}info{% elif booking.status == 'cancelled' %}danger{% else %}warning{% endif %}">{{ booking.get_status_display }}</span></p>
                 </div>
             </div>
             <div class="modal-footer">

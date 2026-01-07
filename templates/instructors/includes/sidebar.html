@@ -32,36 +32,12 @@
                     <i class="isax isax-profile-2user5 me-2"></i>Students
                 </a>
             </li>
-        </ul>
-        {% comment %} <hr>
-        <h6 class="mb-3">Course Management</h6>
-        <ul class="mb-3 pb-1">
             <li>
                 <a href="{% url 'instructors:announcements' %}" class="d-inline-flex align-items-center {% if 'announcements' in request.path %}active{% endif %}">
-                    <i class="isax isax-volume-high5 me-2"></i>Announcements
+                    <i class="isax isax-message-text5 me-2"></i>Announcements
                 </a>
             </li>
-            <li>
-                <a href="{% url 'instructors:assignments' %}" class="d-inline-flex align-items-center {% if 'assignments' in request.path %}active{% endif %}">
-                    <i class="isax isax-clipboard-text5 me-2"></i>Assignments
-                </a>
-            </li>
-            <li>
-                <a href="{% url 'instructors:grade_scales' %}" class="d-inline-flex align-items-center {% if 'grade' in request.path %}active{% endif %}">
-                    <i class="isax isax-chart5 me-2"></i>Grade Scales
-                </a>
-            </li>
-            <li>
-                <a href="{% url 'instructors:quiz' %}" class="d-inline-flex align-items-center {% if 'quiz' in request.path and 'results' not in request.path %}active{% endif %}">
-                    <i class="isax isax-award5 me-2"></i>Quiz
-                </a>
-            </li>
-            <li>
-                <a href="{% url 'instructors:quiz_results' %}" class="d-inline-flex align-items-center {% if 'quiz/results' in request.path %}active{% endif %}">
-                    <i class="isax isax-medal-star5 me-2"></i>Quiz Results
-                </a>
-            </li>
-        </ul> {% endcomment %}
+        </ul>
         <hr>
         <h6 class="mb-3">Finance & Support</h6>
         <ul class="mb-3 pb-1">
@@ -73,11 +49,6 @@
             <li>
                 <a href="{% url 'instructors:payout' %}" class="d-inline-flex align-items-center {% if 'payout' in request.path %}active{% endif %}">
                     <i class="isax isax-coin-15 me-2"></i>Payout
-                </a>
-            </li>
-            <li>
-                <a href="{% url 'instructors:statements' %}" class="d-inline-flex align-items-center {% if 'statements' in request.path %}active{% endif %}">
-                    <i class="isax isax-shopping-cart5 me-2"></i>Statements
                 </a>
             </li>
             <li>
@@ -105,11 +76,6 @@
             <li>
                 <a href="{% url 'instructors:settings_security' %}" class="d-inline-flex align-items-center {% if 'security' in request.path %}active{% endif %}">
                     <i class="isax isax-lock-15 me-2"></i>Security
-                </a>
-            </li>
-            <li>
-                <a href="{% url 'instructors:settings_notifications' %}" class="d-inline-flex align-items-center {% if 'notifications' in request.path %}active{% endif %}">
-                    <i class="isax isax-notification5 me-2"></i>Notifications
                 </a>
             </li>
             <li>

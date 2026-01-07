@@ -21,10 +21,10 @@
                             <div class="form-inner1">
                                 <div class="input-group">
                                     <span class="drop-detail">
-                                        <select class="form-control select" name="subject">
-                                            <option value="">Tutors & Subjects</option>
-                                            <option value="math">Tutors Only</option>
-                                            <option value="science">Subjects Only</option>
+                                        <select class="form-control select" name="filter_type">
+                                            <option value="">All</option>
+                                            <option value="instructors">Tutors Only</option>
+                                            <option value="subjects">Subjects Only</option>
                                         </select>
                                     </span>
                                     <input type="text" class="form-control" name="search" placeholder="Search for Tutors or Subjects">
@@ -36,14 +36,14 @@
                         </form>
                     </div>
                     <div class="trust-user">
-                        <p>Trusted by over 15K learners worldwide since 2024</p>
+                        <p>Trusted by over {{ stats.total_students|default:"15K" }} learners worldwide since 2024</p>
                         <div class="rating">							
                             <i class="fas fa-star filled"></i>
                             <i class="fas fa-star filled"></i>
                             <i class="fas fa-star filled"></i>
                             <i class="fas fa-star filled"></i>
                             <i class="fas fa-star filled"></i>									
-                            <span>4.9 / 200 Reviews</span>	
+                            <span>4.9 / {{ stats.total_reviews|default:"200" }} Reviews</span>	
                         </div>
                     </div>
                 </div>
@@ -71,13 +71,11 @@
                 </div>
             </div>
         </div>
-        <!-- Shapes -->
         <div class="shapes">
             <img class="shapes-one" src="{% static 'img/bg/bg-10.png' %}" alt="Img">
             <img class="shapes-two" src="{% static 'img/bg/bg-11.png' %}" alt="Img">
             <img class="shapes-middle" src="{% static 'img/bg/bg-12.png' %}" alt="Img">
         </div>
-        <!-- /Shapes -->
     </div>
 </section>
 <!-- /Home Banner -->
@@ -161,7 +159,7 @@
                                         <img src="{% static 'img/icons/count-one.svg' %}" alt="Img">
                                     </div>
                                     <div class="count-content-three course-count ms-0">
-                                        <h4><span class="counterUp">500</span>+</h4>
+                                        <h4><span class="counterUp">{{ stats.total_instructors|default:"500" }}</span>+</h4>
                                         <p class="mb-0">Expert Tutors</p>
                                     </div>
                                 </div>
@@ -174,7 +172,7 @@
                                         <img src="{% static 'img/icons/count-two.svg' %}" alt="Img">
                                     </div>
                                     <div class="count-content-three course-count ms-0">
-                                        <h4><span class="counterUp">15</span>K+</h4>
+                                        <h4><span class="counterUp">{{ stats.total_students|default:"15" }}</span>K+</h4>
                                         <p class="mb-0">Active Students</p>
                                     </div>
                                 </div>
@@ -187,8 +185,8 @@
                                         <img src="{% static 'img/icons/count-three.svg' %}" alt="Img">
                                     </div>
                                     <div class="count-content-three course-count ms-0">
-                                        <h4><span class="counterUp">50</span>K+</h4>
-                                        <p class="mb-0">Sessions Completed</p>
+                                        <h4><span class="counterUp">{{ stats.total_sessions|default:"50" }}</span>K+</h4>
+                                        <p class="mb-0">Active Sessions</p>
                                     </div>
                                 </div>
                             </div>
@@ -233,13 +231,10 @@
                 </div>
             </div>
         </div>
-        <!-- Course Info-->
         <div class="course-info-two">
             <div class="skills-item">
                 <div class="skills-wrap">
                     <div class="row row-gap-4 align-items-center">
-
-                        <!-- Step 1 -->
                         <div class="col-xl-5 col-lg-6 col-md-12 order-lg-0 order-md-0 order-0" data-aos="fade-up">
                             <h3>1. Find Your Perfect Tutor</h3>
                             <p>Browse our diverse community of verified expert tutors. Filter by subject, availability, price, and teaching style to find the perfect match for your learning needs.</p>
@@ -261,7 +256,6 @@
                             <a href="{% url 'main:instructors' %}" class="btn btn-secondary">Browse Tutors</a>
                         </div>
                         
-                        <!-- Step 1 Image -->
                         <div class="col-xl-7 col-lg-6 col-md-12 order-lg-1 order-md-1 order-1" data-aos="fade-up">
                             <div class="join-mentor-img">
                                 <img src="{% static 'img/feature/feature-18.jpg' %}" alt="Img" class="img-fluid rounded-4">								
@@ -271,15 +265,12 @@
                             </div>
                         </div>
                     </div>
-
                 </div>
             </div>
 
             <div class="skills-item">
                 <div class="skills-wrap skill-center">
-
                     <div class="row  row-gap-4 align-items-center">
-                        <!-- Step 2 Image -->
                         <div class="col-xl-7 col-lg-7 col-md-12 order-lg-2 order-md-3 order-3" data-aos="fade-up">
                             <div class="join-mentor-img">
                                 <img src="{% static 'img/feature/feature-19.jpg' %}" alt="Img" class="img-fluid rounded-4">								
@@ -289,7 +280,6 @@
                             </div>
                         </div>
                         
-                        <!-- Step 2 -->
                         <div class="col-xl-5 col-lg-5 col-md-12 order-lg-3 order-md-2 order-2" data-aos="fade-up"> 
                             <h3>2. Book Your Session</h3>
                             <p>Choose your preferred session type - virtual, in-person, or community. Select a convenient time slot and complete your booking with secure payment.</p>
@@ -315,10 +305,7 @@
 
             <div class="skills-item">
                 <div class="skills-wrap">
-
                     <div class="row row-gap-4 align-items-center">
-
-                        <!-- Step 3 -->
                         <div class="col-xl-5 col-lg-7 col-md-12 order-lg-4 order-md-4 order-4" data-aos="fade-up"> 
                             <h3>3. Learn and Grow</h3>
                             <p>Attend your personalized session and track your progress. Review your tutor, access session materials, and continue your learning journey.</p>
@@ -339,7 +326,6 @@
                             <a href="{% url 'main:about' %}" class="btn btn-secondary">Learn More</a>
                         </div>
                         
-                        <!-- Step 3 Image -->
                         <div class="col-xl-7 col-lg-5 col-md-12 order-lg-5 order-md-5 order-5" data-aos="fade-up"> 
                             <div class="join-mentor-img">
                                 <img src="{% static 'img/feature/feature-20.jpg' %}" alt="Img" class="img-fluid rounded-4">								
@@ -348,13 +334,10 @@
                                 </div>
                             </div>
                         </div>								
-
                     </div>
-
                 </div>
             </div>
         </div>
-        <!-- /Course Info -->
     </div>
 </section>
 <!-- /How It Works -->

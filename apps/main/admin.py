@@ -1,16 +1,13 @@
 from django.contrib import admin
-from .models import ContactMessage, FAQ, NewsletterSubscriber
+from .models import ContactMessage, FAQ, LegalContent, NewsletterSubscriber
 
 
 @admin.register(ContactMessage)
 class ContactMessageAdmin(admin.ModelAdmin):
-    list_display = ('name', 'email', 'phone', 'message_preview', 'is_responded', 'created_at')
-    list_filter = ('is_responded', 'created_at')
-    search_fields = ('name', 'email', 'phone', 'message')
-    readonly_fields = ('created_at',)
-    date_hierarchy = 'created_at'
-    actions = ['mark_as_responded', 'mark_as_unresponded']
-    
+    list_display = ['name', 'email', 'phone', 'created_at', 'is_responded']
+    list_filter = ['is_responded', 'created_at']
+    search_fields = ['name', 'email', 'phone', 'message']
+    readonly_fields = ['created_at']
     fieldsets = (
         ('Contact Information', {
             'fields': ('name', 'email', 'phone')
@@ -22,85 +19,60 @@ class ContactMessageAdmin(admin.ModelAdmin):
             'fields': ('is_responded', 'created_at')
         }),
     )
-    
-    def message_preview(self, obj):
-        return obj.message[:75] + '...' if len(obj.message) > 75 else obj.message
-    message_preview.short_description = 'Message'
-    
-    @admin.action(description='Mark as responded')
-    def mark_as_responded(self, request, queryset):
-        updated = queryset.update(is_responded=True)
-        self.message_user(request, f'{updated} message(s) marked as responded.')
-    
-    @admin.action(description='Mark as unresponded')
-    def mark_as_unresponded(self, request, queryset):
-        updated = queryset.update(is_responded=False)
-        self.message_user(request, f'{updated} message(s) marked as unresponded.')
 
 
 @admin.register(FAQ)
 class FAQAdmin(admin.ModelAdmin):
-    list_display = ('question_preview', 'order', 'is_active', 'created_at', 'updated_at')
-    list_filter = ('is_active', 'created_at', 'updated_at')
-    search_fields = ('question', 'answer')
-    list_editable = ('order', 'is_active')
-    readonly_fields = ('created_at', 'updated_at')
-    date_hierarchy = 'created_at'
-    actions = ['activate_faqs', 'deactivate_faqs']
-    ordering = ('order', 'id')
-    
+    list_display = ['question', 'order', 'is_active', 'created_at']
+    list_filter = ['is_active', 'created_at']
+    search_fields = ['question', 'answer']
+    readonly_fields = ['created_at', 'updated_at']
     fieldsets = (
-        ('Question & Answer', {
+        ('FAQ Content', {
             'fields': ('question', 'answer')
         }),
-        ('Settings', {
+        ('Display Settings', {
             'fields': ('order', 'is_active')
         }),
-        ('Timestamps', {
+        ('Metadata', {
             'fields': ('created_at', 'updated_at'),
             'classes': ('collapse',)
         }),
     )
-    
-    def question_preview(self, obj):
-        return obj.question[:60] + '...' if len(obj.question) > 60 else obj.question
-    question_preview.short_description = 'Question'
-    
-    @admin.action(description='Activate selected FAQs')
-    def activate_faqs(self, request, queryset):
-        updated = queryset.update(is_active=True)
-        self.message_user(request, f'{updated} FAQ(s) activated.')
-    
-    @admin.action(description='Deactivate selected FAQs')
-    def deactivate_faqs(self, request, queryset):
-        updated = queryset.update(is_active=False)
-        self.message_user(request, f'{updated} FAQ(s) deactivated.')
+
+
+@admin.register(LegalContent)
+class LegalContentAdmin(admin.ModelAdmin):
+    list_display = ['page_type', 'title', 'is_active', 'last_updated']
+    list_filter = ['page_type', 'is_active', 'last_updated']
+    search_fields = ['title', 'content']
+    readonly_fields = ['last_updated', 'created_at']
+    fieldsets = (
+        ('Page Information', {
+            'fields': ('page_type', 'title', 'is_active')
+        }),
+        ('Content', {
+            'fields': ('content',)
+        }),
+        ('Metadata', {
+            'fields': ('last_updated', 'created_at'),
+            'classes': ('collapse',)
+        }),
+    )
+
 
 @admin.register(NewsletterSubscriber)
 class NewsletterSubscriberAdmin(admin.ModelAdmin):
-    list_display = ('email', 'is_active', 'subscribed_at')
-    list_filter = ('is_active', 'subscribed_at')
-    search_fields = ('email',)
-    readonly_fields = ('subscribed_at',)
-    date_hierarchy = 'subscribed_at'
-    actions = ['activate_subscribers', 'deactivate_subscribers']
-    
+    list_display = ['email', 'subscribed_at', 'is_active']
+    list_filter = ['is_active', 'subscribed_at']
+    search_fields = ['email']
+    readonly_fields = ['subscribed_at']
     fieldsets = (
         ('Subscriber Information', {
-            'fields': ('email',)
+            'fields': ('email', 'is_active')
         }),
-        ('Status', {
-            'fields': ('is_active', 'subscribed_at')
+        ('Metadata', {
+            'fields': ('subscribed_at',),
+            'classes': ('collapse',)
         }),
     )
-    
-    @admin.action(description='Activate selected subscribers')
-    def activate_subscribers(self, request, queryset):
-        updated = queryset.update(is_active=True)
-        self.message_user(request, f'{updated} subscriber(s) activated.')
-    
-    @admin.action(description='Deactivate selected subscribers')
-    def deactivate_subscribers(self, request, queryset):
-        updated = queryset.update(is_active=False)
-        self.message_user(request, f'{updated} subscriber(s) deactivated.')
-        

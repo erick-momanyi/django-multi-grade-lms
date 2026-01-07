@@ -1,5 +1,5 @@
 {% extends 'admins/base.html' %}
-{% load static %}
+{% load static humanize %}
 
 {% block title %}Coupon Management | Levchary{% endblock %}
 
@@ -12,6 +12,14 @@
 
 {% block extra_css %}
 <style>
+    :root {
+        --primary: #FF6B35;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #dc2626;
+        --info: #0dcaf0;
+    }
+
     .stats-card {
         background: #fff;
         border-radius: 12px;
@@ -72,22 +80,22 @@
 
     .stats-icon.primary {
         background: rgba(255, 107, 53, 0.1);
-        color: #FF6B35;
+        color: var(--primary);
     }
 
     .stats-icon.success {
         background: rgba(16, 185, 129, 0.1);
-        color: #10b981;
+        color: var(--success);
     }
 
     .stats-icon.warning {
         background: rgba(245, 158, 11, 0.1);
-        color: #f59e0b;
+        color: var(--warning);
     }
 
     .stats-icon.danger {
         background: rgba(220, 38, 38, 0.1);
-        color: #dc2626;
+        color: var(--danger);
     }
 
     .stats-label {
@@ -95,6 +103,8 @@
         color: #6c757d;
         font-weight: 500;
         margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
     }
 
     .stats-value {
@@ -144,17 +154,13 @@
 
     .tab-list .nav-item a:hover {
         background: rgba(255, 107, 53, 0.1);
-        color: #FF6B35;
+        color: var(--primary);
     }
 
     .tab-list .nav-item a.active {
-        background: #FF6B35;
+        background: var(--primary);
         color: white;
         box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
-    }
-
-    .tab-list .nav li {
-        margin-bottom: 0px;
     }
 
     .table-card {
@@ -172,6 +178,7 @@
         align-items: center;
         flex-wrap: wrap;
         gap: 1rem;
+        background: #f9fafb;
     }
 
     .table-card-header h5 {
@@ -212,11 +219,12 @@
         font-family: 'Courier New', monospace;
         font-size: 16px;
         font-weight: 700;
-        color: #FF6B35;
+        color: var(--primary);
         background: rgba(255, 107, 53, 0.1);
         padding: 6px 12px;
         border-radius: 6px;
         display: inline-block;
+        letter-spacing: 1px;
     }
 
     .discount-badge {
@@ -226,7 +234,7 @@
         font-size: 14px;
         font-weight: 700;
         background: rgba(16, 185, 129, 0.1);
-        color: #10b981;
+        color: var(--success);
     }
 
     .status-badge {
@@ -240,12 +248,12 @@
 
     .status-active {
         background: rgba(16, 185, 129, 0.1);
-        color: #10b981;
+        color: var(--success);
     }
 
     .status-inactive {
         background: rgba(220, 38, 38, 0.1);
-        color: #dc2626;
+        color: var(--danger);
     }
 
     .status-expired {
@@ -269,30 +277,37 @@
 
     .btn-update {
         background: rgba(13, 202, 240, 0.1);
-        color: #0dcaf0;
+        color: var(--info);
     }
 
     .btn-update:hover {
-        background: #0dcaf0;
+        background: var(--info);
+        color: white;
+    }
+
+    .btn-toggle {
+        background: rgba(245, 158, 11, 0.1);
+        color: var(--warning);
+    }
+
+    .btn-toggle:hover {
+        background: var(--warning);
         color: white;
     }
 
     .btn-delete {
         background: rgba(220, 38, 38, 0.1);
-        color: #dc2626;
+        color: var(--danger);
     }
 
     .btn-delete:hover {
-        background: #dc2626;
+        background: var(--danger);
         color: white;
     }
 
     .empty-state {
         text-align: center;
         padding: 80px 20px;
-        background: #f9fafb;
-        border-radius: 12px;
-        border: 2px dashed #d1d5db;
     }
 
     .empty-state i {
@@ -311,11 +326,15 @@
     .empty-state p {
         font-size: 16px;
         color: #6c757d;
-        margin-bottom: 0;
+        margin-bottom: 24px;
+    }
+
+    .empty-state .isax.isax-add-circle {
+        font-size: inherit !important;
     }
 
     .coupon-details {
-        font-size: 13px;
+        font-size: 12px;
         color: #6c757d;
         margin-top: 4px;
     }
@@ -335,8 +354,52 @@
         transition: width 0.3s ease;
     }
 
+    .modal-header {
+        background: #f9fafb;
+        border-bottom: 2px solid #e5e7eb;
+    }
+
+    .modal-title {
+        font-weight: 600;
+        color: #212529;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 8px;
+    }
+
+    .form-control, .form-select {
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-size: 14px;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+    }
+
+    .form-check-input {
+        width: 20px;
+        height: 20px;
+        border: 2px solid #d1d5db;
+        cursor: pointer;
+    }
+
+    .form-check-input:checked {
+        background-color: var(--primary);
+        border-color: var(--primary);
+    }
+
+    .pagination {
+        margin-top: 2rem;
+    }
+
     @media (max-width: 768px) {
-        .stats-card h4 {
+        .stats-value {
             font-size: 24px;
         }
 
@@ -356,7 +419,7 @@
 {% block dashboard_content %}
 
 <div class="row g-3 mb-4">
-    <div class="col-xl-3 col-lg-6 col-md-6">
+    <div class="col-lg-3 col-md-6">
         <div class="stats-card primary">
             <div class="stats-header">
                 <div class="stats-icon primary">
@@ -367,7 +430,7 @@
             <div class="stats-value">{{ stats.total }}</div>
         </div>
     </div>
-    <div class="col-xl-3 col-lg-6 col-md-6">
+    <div class="col-lg-3 col-md-6">
         <div class="stats-card success">
             <div class="stats-header">
                 <div class="stats-icon success">
@@ -378,7 +441,7 @@
             <div class="stats-value">{{ stats.active }}</div>
         </div>
     </div>
-    <div class="col-xl-3 col-lg-6 col-md-6">
+    <div class="col-lg-3 col-md-6">
         <div class="stats-card warning">
             <div class="stats-header">
                 <div class="stats-icon warning">
@@ -389,7 +452,7 @@
             <div class="stats-value">{{ stats.inactive }}</div>
         </div>
     </div>
-    <div class="col-xl-3 col-lg-6 col-md-6">
+    <div class="col-lg-3 col-md-6">
         <div class="stats-card danger">
             <div class="stats-header">
                 <div class="stats-icon danger">
@@ -402,7 +465,7 @@
     </div>
 </div>
 
-<div class="page-title d-flex align-items-center justify-content-between mb-4">
+<div class="d-flex justify-content-between align-items-center mb-4">
     <h5 class="fw-bold mb-0">Manage Coupons</h5>
     <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createCouponModal">
         <i class="isax isax-add-circle me-1"></i>Create Coupon
@@ -412,7 +475,7 @@
 <div class="filter-section">
     <form method="get" action="{% url 'admins:coupons' %}">
         <div class="row g-3 align-items-end">
-            <div class="col-lg-4">
+            <div class="col-lg-6">
                 <label class="form-label">Search</label>
                 <input type="text" name="search" class="form-control" placeholder="Search coupon codes..." value="{{ search_query }}">
             </div>
@@ -426,9 +489,9 @@
                     <option value="code" {% if sort_by == 'code' %}selected{% endif %}>Code A-Z</option>
                 </select>
             </div>
-            <div class="col-lg-2">
+            <div class="col-lg-3">
                 <button type="submit" class="btn btn-primary w-100">
-                    <i class="isax isax-filter-search me-1"></i>Filter
+                    <i class="isax isax-filter-search me-1"></i>Apply Filter
                 </button>
             </div>
         </div>
@@ -438,22 +501,22 @@
 <div class="tab-list">
     <ul class="nav" role="tablist">
         <li class="nav-item" role="presentation">
-            <a href="?status=all&search={{ search_query }}&sort={{ sort_by }}" class="{% if current_status == 'all' %}active{% endif %}">
+            <a href="?status=all&search={{ search_query }}&sort={{ sort_by }}" class="{% if status_filter == 'all' %}active{% endif %}">
                 All ({{ stats.total }})
             </a>
         </li>
         <li class="nav-item" role="presentation">
-            <a href="?status=active&search={{ search_query }}&sort={{ sort_by }}" class="{% if current_status == 'active' %}active{% endif %}">
+            <a href="?status=active&search={{ search_query }}&sort={{ sort_by }}" class="{% if status_filter == 'active' %}active{% endif %}">
                 Active ({{ stats.active }})
             </a>
         </li>
         <li class="nav-item" role="presentation">
-            <a href="?status=inactive&search={{ search_query }}&sort={{ sort_by }}" class="{% if current_status == 'inactive' %}active{% endif %}">
+            <a href="?status=inactive&search={{ search_query }}&sort={{ sort_by }}" class="{% if status_filter == 'inactive' %}active{% endif %}">
                 Inactive ({{ stats.inactive }})
             </a>
         </li>
         <li class="nav-item" role="presentation">
-            <a href="?status=expired&search={{ search_query }}&sort={{ sort_by }}" class="{% if current_status == 'expired' %}active{% endif %}">
+            <a href="?status=expired&search={{ search_query }}&sort={{ sort_by }}" class="{% if status_filter == 'expired' %}active{% endif %}">
                 Expired ({{ stats.expired }})
             </a>
         </li>
@@ -462,8 +525,9 @@
 
 <div class="table-card">
     <div class="table-card-header">
-        <h5>Discount Coupons</h5>
+        <h5><i class="isax isax-ticket-discount me-2"></i>Discount Coupons</h5>
     </div>
+    {% if coupons %}
     <div class="table-responsive">
         <table class="table">
             <thead>
@@ -493,24 +557,27 @@
                                 ${{ coupon.discount_value|floatformat:2 }} OFF
                             {% endif %}
                         </span>
+                        {% if coupon.max_discount_amount %}
+                        <div class="coupon-details">Max: ${{ coupon.max_discount_amount|floatformat:0 }}</div>
+                        {% endif %}
                     </td>
                     <td>
-                        <div>{{ coupon.valid_from|date:"d M Y" }}</div>
-                        <div class="coupon-details">to {{ coupon.valid_until|date:"d M Y" }}</div>
+                        <div class="fw-medium">{{ coupon.valid_from|date:"M d, Y" }}</div>
+                        <div class="coupon-details">to {{ coupon.valid_until|date:"M d, Y" }}</div>
                     </td>
                     <td>
                         {% if coupon.max_uses %}
-                            <div>{{ coupon.used_count }} / {{ coupon.max_uses }}</div>
+                            <div class="fw-medium">{{ coupon.used_count }} / {{ coupon.max_uses }}</div>
                             <div class="usage-progress">
                                 <div class="usage-progress-bar" style="width: {% widthratio coupon.used_count coupon.max_uses 100 %}%"></div>
                             </div>
                         {% else %}
-                            <div>{{ coupon.used_count }} used</div>
+                            <div class="fw-medium">{{ coupon.used_count }} used</div>
                             <div class="coupon-details">Unlimited</div>
                         {% endif %}
                     </td>
                     <td>
-                        {% if coupon.valid_until < now %}
+                        {% if coupon.is_expired %}
                             <span class="status-badge status-expired">Expired</span>
                         {% elif coupon.is_active %}
                             <span class="status-badge status-active">Active</span>
@@ -521,24 +588,22 @@
                     <td>
                         <div class="d-flex gap-2">
                             <button type="button" class="action-btn btn-update" data-bs-toggle="modal" data-bs-target="#updateCouponModal{{ coupon.id }}">
-                                <i class="isax isax-edit"></i>Update
+                                <i class="isax isax-edit"></i>
                             </button>
-                            <form method="post" action="{% url 'admins:coupon_delete' coupon.id %}" class="d-inline">
+                            {% if not coupon.is_expired %}
+                            <form method="post" action="{% url 'admins:coupon_toggle' coupon.id %}" class="d-inline">
                                 {% csrf_token %}
-                                <button type="submit" class="action-btn btn-delete" onclick="return confirm('Delete coupon {{ coupon.code }}?')">
-                                    <i class="isax isax-trash"></i>Delete
+                                <button type="submit" class="action-btn btn-toggle">
+                                    <i class="isax isax-refresh"></i>
                                 </button>
                             </form>
-                        </div>
-                    </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="6">
-                        <div class="empty-state">
-                            <i class="isax isax-ticket-discount"></i>
-                            <h5>No coupons found</h5>
-                            <p>No coupons match your current filters</p>
+                            {% endif %}
+                            <form method="post" action="{% url 'admins:coupon_delete' coupon.id %}" class="d-inline">
+                                {% csrf_token %}
+                                <button type="submit" class="action-btn btn-delete" onclick="return confirm('Delete coupon {{ coupon.code }}? This action cannot be undone.')">
+                                    <i class="isax isax-trash"></i>
+                                </button>
+                            </form>
                         </div>
                     </td>
                 </tr>
@@ -546,14 +611,31 @@
             </tbody>
         </table>
     </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="isax isax-ticket-discount"></i>
+        <h5>No coupons found</h5>
+        <p>
+            {% if search_query or status_filter != 'all' %}
+                No coupons match your current filters.
+            {% else %}
+                Get started by creating your first coupon.
+            {% endif %}
+        </p>
+        <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createCouponModal">
+            <i class="isax isax-add-circle me-1"></i>Create Coupon
+        </button>
+    </div>
+    {% endif %}
 </div>
 
-<div class="modal fade" id="createCouponModal" tabindex="-1" aria-hidden="true">
+<!-- Create Coupon Modal -->
+<div class="modal fade" id="createCouponModal" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Create New Coupon</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <form method="post" action="{% url 'admins:coupon_create' %}">
                 {% csrf_token %}
@@ -577,9 +659,19 @@
                             <small class="text-muted discount-hint">Enter percentage (0-100)</small>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Minimum Amount</label>
-                            <input type="number" name="min_amount" class="form-control" placeholder="e.g., 50" step="0.01" min="0" value="0">
+                            <label class="form-label">Max Discount Amount ($)</label>
+                            <input type="number" name="max_discount_amount" class="form-control" placeholder="Optional" step="0.01" min="0">
+                            <small class="text-muted">Maximum discount for percentage coupons</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Minimum Amount ($)</label>
+                            <input type="number" name="min_amount" class="form-control" placeholder="0" step="0.01" min="0" value="0">
                             <small class="text-muted">Minimum booking amount required</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Maximum Uses</label>
+                            <input type="number" name="max_uses" class="form-control" placeholder="Unlimited" min="1">
+                            <small class="text-muted">Leave blank for unlimited uses</small>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Valid From <span class="text-danger">*</span></label>
@@ -589,17 +681,11 @@
                             <label class="form-label">Valid Until <span class="text-danger">*</span></label>
                             <input type="datetime-local" name="valid_until" class="form-control" required>
                         </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Maximum Uses</label>
-                            <input type="number" name="max_uses" class="form-control" placeholder="Leave blank for unlimited" min="1">
-                            <small class="text-muted">Leave blank for unlimited uses</small>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Status</label>
-                            <div class="form-check form-switch mt-2">
+                        <div class="col-12">
+                            <div class="form-check form-switch">
                                 <input class="form-check-input" type="checkbox" name="is_active" id="isActive" checked>
                                 <label class="form-check-label" for="isActive">
-                                    Active
+                                    Active (Coupon will be available immediately)
                                 </label>
                             </div>
                         </div>
@@ -607,20 +693,23 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Create Coupon</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="isax isax-add-circle me-1"></i>Create Coupon
+                    </button>
                 </div>
             </form>
         </div>
     </div>
 </div>
 
+<!-- Update Coupon Modals -->
 {% for coupon in coupons %}
-<div class="modal fade" id="updateCouponModal{{ coupon.id }}" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="updateCouponModal{{ coupon.id }}" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Update Coupon - {{ coupon.code }}</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <form method="post" action="{% url 'admins:coupon_update' coupon.id %}">
                 {% csrf_token %}
@@ -629,7 +718,7 @@
                         <div class="col-md-6">
                             <label class="form-label">Coupon Code <span class="text-danger">*</span></label>
                             <input type="text" name="code" class="form-control" value="{{ coupon.code }}" required style="text-transform: uppercase;">
-                            <small class="text-muted">Letters and numbers only, will be converted to uppercase</small>
+                            <small class="text-muted">Letters and numbers only</small>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Discount Type <span class="text-danger">*</span></label>
@@ -646,9 +735,19 @@
                             </small>
                         </div>
                         <div class="col-md-6">
-                            <label class="form-label">Minimum Amount</label>
+                            <label class="form-label">Max Discount Amount ($)</label>
+                            <input type="number" name="max_discount_amount" class="form-control" value="{{ coupon.max_discount_amount|default:'' }}" step="0.01" min="0">
+                            <small class="text-muted">Maximum discount for percentage coupons</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Minimum Amount ($)</label>
                             <input type="number" name="min_amount" class="form-control" value="{{ coupon.min_amount }}" step="0.01" min="0">
                             <small class="text-muted">Minimum booking amount required</small>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Maximum Uses</label>
+                            <input type="number" name="max_uses" class="form-control" value="{{ coupon.max_uses|default:'' }}" placeholder="Unlimited" min="1">
+                            <small class="text-muted">Leave blank for unlimited uses</small>
                         </div>
                         <div class="col-md-6">
                             <label class="form-label">Valid From <span class="text-danger">*</span></label>
@@ -658,14 +757,8 @@
                             <label class="form-label">Valid Until <span class="text-danger">*</span></label>
                             <input type="datetime-local" name="valid_until" class="form-control" value="{{ coupon.valid_until|date:'Y-m-d\TH:i' }}" required>
                         </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Maximum Uses</label>
-                            <input type="number" name="max_uses" class="form-control" value="{{ coupon.max_uses }}" placeholder="Leave blank for unlimited" min="1">
-                            <small class="text-muted">Leave blank for unlimited uses</small>
-                        </div>
-                        <div class="col-md-6">
-                            <label class="form-label">Status</label>
-                            <div class="form-check form-switch mt-2">
+                        <div class="col-12">
+                            <div class="form-check form-switch">
                                 <input class="form-check-input" type="checkbox" name="is_active" id="isActiveUpdate{{ coupon.id }}" {% if coupon.is_active %}checked{% endif %}>
                                 <label class="form-check-label" for="isActiveUpdate{{ coupon.id }}">
                                     Active
@@ -676,7 +769,9 @@
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Update Coupon</button>
+                    <button type="submit" class="btn btn-primary">
+                        <i class="isax isax-tick-circle me-1"></i>Update Coupon
+                    </button>
                 </div>
             </form>
         </div>
@@ -685,60 +780,57 @@
 {% endfor %}
 
 {% if coupons.has_other_pages %}
-<div class="row align-items-center mt-4">
-    <div class="col-md-6">
-        <p class="pagination-text">
-            Page {{ coupons.number }} of {{ coupons.paginator.num_pages }}
-        </p>
-    </div>
-    <div class="col-md-6">
-        <ul class="pagination lms-page justify-content-center justify-content-md-end mt-2 mt-md-0">
-            {% if coupons.has_previous %}
-            <li class="page-item prev">
-                <a class="page-link" href="?status={{ current_status }}&search={{ search_query }}&sort={{ sort_by }}&page={{ coupons.previous_page_number }}">
-                    <i class="fas fa-angle-left"></i>
-                </a>
+<nav aria-label="Page navigation">
+    <ul class="pagination justify-content-center">
+        {% if coupons.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?status={{ status_filter }}&search={{ search_query }}&sort={{ sort_by }}&page={{ coupons.previous_page_number }}">
+                <i class="isax isax-arrow-left-2 me-1"></i>Previous
+            </a>
+        </li>
+        {% endif %}
+        
+        {% for num in coupons.paginator.page_range %}
+            {% if coupons.number == num %}
+            <li class="page-item active">
+                <a class="page-link" href="#">{{ num }}</a>
+            </li>
+            {% elif num > coupons.number|add:'-3' and num < coupons.number|add:'3' %}
+            <li class="page-item">
+                <a class="page-link" href="?status={{ status_filter }}&search={{ search_query }}&sort={{ sort_by }}&page={{ num }}">{{ num }}</a>
             </li>
             {% endif %}
-            
-            {% for num in coupons.paginator.page_range %}
-                {% if coupons.number == num %}
-                <li class="page-item active">
-                    <a class="page-link" href="javascript:void(0)">{{ num }}</a>
-                </li>
-                {% elif num > coupons.number|add:'-3' and num < coupons.number|add:'3' %}
-                <li class="page-item">
-                    <a class="page-link" href="?status={{ current_status }}&search={{ search_query }}&sort={{ sort_by }}&page={{ num }}">{{ num }}</a>
-                </li>
-                {% endif %}
-            {% endfor %}
-            
-            {% if coupons.has_next %}
-            <li class="page-item next">
-                <a class="page-link" href="?status={{ current_status }}&search={{ search_query }}&sort={{ sort_by }}&page={{ coupons.next_page_number }}">
-                    <i class="fas fa-angle-right"></i>
-                </a>
-            </li>
-            {% endif %}
-        </ul>
-    </div>
-</div>
+        {% endfor %}
+        
+        {% if coupons.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?status={{ status_filter }}&search={{ search_query }}&sort={{ sort_by }}&page={{ coupons.next_page_number }}">
+                Next<i class="isax isax-arrow-right-3 ms-1"></i>
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
 {% endif %}
 
 {% endblock %}
 
 {% block extra_js %}
 <script>
-$(document).ready(function() {
-    $('.discount-type-select').on('change', function() {
-        var type = $(this).val();
-        var hint = $(this).closest('.modal-body').find('.discount-hint');
-        
-        if (type === 'percentage') {
-            hint.text('Enter percentage (0-100)');
-        } else {
-            hint.text('Enter fixed dollar amount');
-        }
+document.addEventListener('DOMContentLoaded', function() {
+    // Handle discount type change
+    document.querySelectorAll('.discount-type-select').forEach(function(select) {
+        select.addEventListener('change', function() {
+            var type = this.value;
+            var modal = this.closest('.modal-body');
+            var hint = modal.querySelector('.discount-hint');
+            
+            if (type === 'percentage') {
+                hint.textContent = 'Enter percentage (0-100)';
+            } else {
+                hint.textContent = 'Enter fixed dollar amount';
+            }
+        });
     });
 });
 </script>

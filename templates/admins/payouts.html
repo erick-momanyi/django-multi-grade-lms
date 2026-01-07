@@ -1,5 +1,5 @@
 {% extends 'admins/base.html' %}
-{% load static %}
+{% load static humanize %}
 
 {% block title %}Payout Management | Levchary{% endblock %}
 
@@ -12,6 +12,14 @@
 
 {% block extra_css %}
 <style>
+    :root {
+        --primary: #FF6B35;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --info: #0dcaf0;
+        --danger: #dc2626;
+    }
+
     .stats-card {
         background: #fff;
         border-radius: 12px;
@@ -76,27 +84,27 @@
 
     .stats-icon.primary {
         background: rgba(255, 107, 53, 0.1);
-        color: #FF6B35;
+        color: var(--primary);
     }
 
     .stats-icon.warning {
         background: rgba(245, 158, 11, 0.1);
-        color: #f59e0b;
+        color: var(--warning);
     }
 
     .stats-icon.info {
         background: rgba(13, 202, 240, 0.1);
-        color: #0dcaf0;
+        color: var(--info);
     }
 
     .stats-icon.success {
         background: rgba(16, 185, 129, 0.1);
-        color: #10b981;
+        color: var(--success);
     }
 
     .stats-icon.danger {
         background: rgba(220, 38, 38, 0.1);
-        color: #dc2626;
+        color: var(--danger);
     }
 
     .stats-label {
@@ -104,6 +112,8 @@
         color: #6c757d;
         font-weight: 500;
         margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
     }
 
     .stats-value {
@@ -111,6 +121,13 @@
         font-weight: 700;
         color: #212529;
         line-height: 1;
+    }
+
+    .stats-amount {
+        font-size: 14px;
+        color: #6c757d;
+        margin-top: 8px;
+        font-weight: 500;
     }
 
     .filter-section {
@@ -153,17 +170,13 @@
 
     .tab-list .nav-item a:hover {
         background: rgba(255, 107, 53, 0.1);
-        color: #FF6B35;
+        color: var(--primary);
     }
 
     .tab-list .nav-item a.active {
-        background: #FF6B35;
+        background: var(--primary);
         color: white;
         box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
-    }
-
-    .tab-list .nav li {
-        margin-bottom: 0px;
     }
 
     .table-card {
@@ -176,6 +189,7 @@
     .table-card-header {
         padding: 20px 24px;
         border-bottom: 2px solid #f1f1f1;
+        background: #f9fafb;
     }
 
     .table-card-header h5 {
@@ -223,12 +237,23 @@
         height: 40px;
         border-radius: 50%;
         object-fit: cover;
+        border: 2px solid #f1f1f1;
     }
 
     .user-name {
         font-weight: 600;
         color: #212529;
         margin: 0;
+        font-size: 14px;
+    }
+
+    .user-name a {
+        color: inherit;
+        text-decoration: none;
+    }
+
+    .user-name a:hover {
+        color: var(--primary);
     }
 
     .user-email {
@@ -244,7 +269,7 @@
         font-size: 16px;
         font-weight: 700;
         background: rgba(16, 185, 129, 0.1);
-        color: #10b981;
+        color: var(--success);
     }
 
     .status-badge {
@@ -258,22 +283,22 @@
 
     .status-pending {
         background: rgba(245, 158, 11, 0.1);
-        color: #f59e0b;
+        color: var(--warning);
     }
 
     .status-processing {
         background: rgba(13, 202, 240, 0.1);
-        color: #0dcaf0;
+        color: var(--info);
     }
 
     .status-completed {
         background: rgba(16, 185, 129, 0.1);
-        color: #10b981;
+        color: var(--success);
     }
 
     .status-rejected {
         background: rgba(220, 38, 38, 0.1);
-        color: #dc2626;
+        color: var(--danger);
     }
 
     .action-btn {
@@ -292,30 +317,27 @@
 
     .btn-approve {
         background: rgba(16, 185, 129, 0.1);
-        color: #10b981;
+        color: var(--success);
     }
 
     .btn-approve:hover {
-        background: #10b981;
+        background: var(--success);
         color: white;
     }
 
     .btn-reject {
         background: rgba(220, 38, 38, 0.1);
-        color: #dc2626;
+        color: var(--danger);
     }
 
     .btn-reject:hover {
-        background: #dc2626;
+        background: var(--danger);
         color: white;
     }
 
     .empty-state {
         text-align: center;
         padding: 80px 20px;
-        background: #f9fafb;
-        border-radius: 12px;
-        border: 2px dashed #d1d5db;
     }
 
     .empty-state i {
@@ -338,13 +360,45 @@
     }
 
     .payout-details {
-        font-size: 13px;
+        font-size: 12px;
         color: #6c757d;
         margin-top: 4px;
     }
 
+    .modal-header {
+        background: #f9fafb;
+        border-bottom: 2px solid #e5e7eb;
+    }
+
+    .modal-title {
+        font-weight: 600;
+        color: #212529;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 8px;
+    }
+
+    .form-control {
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-size: 14px;
+    }
+
+    .form-control:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+    }
+
+    .pagination {
+        margin-top: 2rem;
+    }
+
     @media (max-width: 768px) {
-        .stats-card h4 {
+        .stats-value {
             font-size: 24px;
         }
 
@@ -357,6 +411,11 @@
             padding: 12px;
             font-size: 12px;
         }
+
+        .action-btn {
+            padding: 4px 8px;
+            font-size: 11px;
+        }
     }
 </style>
 {% endblock %}
@@ -364,7 +423,7 @@
 {% block dashboard_content %}
 
 <div class="row g-3 mb-4">
-    <div class="col-xl col-lg-4 col-md-6">
+    <div class="col-lg col-md-6">
         <div class="stats-card primary">
             <div class="stats-header">
                 <div class="stats-icon primary">
@@ -373,9 +432,10 @@
             </div>
             <div class="stats-label">Total Payouts</div>
             <div class="stats-value">{{ stats.total }}</div>
+            <div class="stats-amount">${{ stats.total_amount|floatformat:2|intcomma }}</div>
         </div>
     </div>
-    <div class="col-xl col-lg-4 col-md-6">
+    <div class="col-lg col-md-6">
         <div class="stats-card warning">
             <div class="stats-header">
                 <div class="stats-icon warning">
@@ -384,9 +444,10 @@
             </div>
             <div class="stats-label">Pending</div>
             <div class="stats-value">{{ stats.pending }}</div>
+            <div class="stats-amount">${{ stats.pending_amount|floatformat:2|intcomma }}</div>
         </div>
     </div>
-    <div class="col-xl col-lg-4 col-md-6">
+    <div class="col-lg col-md-6">
         <div class="stats-card info">
             <div class="stats-header">
                 <div class="stats-icon info">
@@ -395,9 +456,10 @@
             </div>
             <div class="stats-label">Processing</div>
             <div class="stats-value">{{ stats.processing }}</div>
+            <div class="stats-amount">${{ stats.processing_amount|floatformat:2|intcomma }}</div>
         </div>
     </div>
-    <div class="col-xl col-lg-4 col-md-6">
+    <div class="col-lg col-md-6">
         <div class="stats-card success">
             <div class="stats-header">
                 <div class="stats-icon success">
@@ -406,9 +468,10 @@
             </div>
             <div class="stats-label">Completed</div>
             <div class="stats-value">{{ stats.completed }}</div>
+            <div class="stats-amount">${{ stats.completed_amount|floatformat:2|intcomma }}</div>
         </div>
     </div>
-    <div class="col-xl col-lg-4 col-md-6">
+    <div class="col-lg col-md-6">
         <div class="stats-card danger">
             <div class="stats-header">
                 <div class="stats-icon danger">
@@ -417,18 +480,15 @@
             </div>
             <div class="stats-label">Rejected</div>
             <div class="stats-value">{{ stats.rejected }}</div>
+            <div class="stats-amount">${{ stats.rejected_amount|floatformat:2|intcomma }}</div>
         </div>
     </div>
-</div>
-
-<div class="page-title d-flex align-items-center justify-content-between mb-4">
-    <h5 class="fw-bold mb-0">Manage Payouts</h5>
 </div>
 
 <div class="filter-section">
     <form method="get" action="{% url 'admins:payouts' %}">
         <div class="row g-3 align-items-end">
-            <div class="col-lg-4">
+            <div class="col-lg-6">
                 <label class="form-label">Search</label>
                 <input type="text" name="search" class="form-control" placeholder="Search instructors..." value="{{ search_query }}">
             </div>
@@ -441,9 +501,9 @@
                     <option value="amount" {% if sort_by == 'amount' %}selected{% endif %}>Lowest Amount</option>
                 </select>
             </div>
-            <div class="col-lg-2">
+            <div class="col-lg-3">
                 <button type="submit" class="btn btn-primary w-100">
-                    <i class="isax isax-filter-search me-1"></i>Filter
+                    <i class="isax isax-filter-search me-1"></i>Apply Filter
                 </button>
             </div>
         </div>
@@ -453,27 +513,27 @@
 <div class="tab-list">
     <ul class="nav" role="tablist">
         <li class="nav-item" role="presentation">
-            <a href="?status=all&search={{ search_query }}&sort={{ sort_by }}" class="{% if current_status == 'all' %}active{% endif %}">
+            <a href="?status=all&search={{ search_query }}&sort={{ sort_by }}" class="{% if status_filter == 'all' %}active{% endif %}">
                 All ({{ stats.total }})
             </a>
         </li>
         <li class="nav-item" role="presentation">
-            <a href="?status=pending&search={{ search_query }}&sort={{ sort_by }}" class="{% if current_status == 'pending' %}active{% endif %}">
+            <a href="?status=pending&search={{ search_query }}&sort={{ sort_by }}" class="{% if status_filter == 'pending' %}active{% endif %}">
                 Pending ({{ stats.pending }})
             </a>
         </li>
         <li class="nav-item" role="presentation">
-            <a href="?status=processing&search={{ search_query }}&sort={{ sort_by }}" class="{% if current_status == 'processing' %}active{% endif %}">
+            <a href="?status=processing&search={{ search_query }}&sort={{ sort_by }}" class="{% if status_filter == 'processing' %}active{% endif %}">
                 Processing ({{ stats.processing }})
             </a>
         </li>
         <li class="nav-item" role="presentation">
-            <a href="?status=completed&search={{ search_query }}&sort={{ sort_by }}" class="{% if current_status == 'completed' %}active{% endif %}">
+            <a href="?status=completed&search={{ search_query }}&sort={{ sort_by }}" class="{% if status_filter == 'completed' %}active{% endif %}">
                 Completed ({{ stats.completed }})
             </a>
         </li>
         <li class="nav-item" role="presentation">
-            <a href="?status=rejected&search={{ search_query }}&sort={{ sort_by }}" class="{% if current_status == 'rejected' %}active{% endif %}">
+            <a href="?status=rejected&search={{ search_query }}&sort={{ sort_by }}" class="{% if status_filter == 'rejected' %}active{% endif %}">
                 Rejected ({{ stats.rejected }})
             </a>
         </li>
@@ -482,14 +542,16 @@
 
 <div class="table-card">
     <div class="table-card-header">
-        <h5>Payout Requests</h5>
+        <h5><i class="isax isax-wallet-money me-2"></i>Payout Requests</h5>
     </div>
+    {% if payouts %}
     <div class="table-responsive">
         <table class="table">
             <thead>
                 <tr>
                     <th>Instructor</th>
                     <th>Amount</th>
+                    <th>Payment Method</th>
                     <th>Requested</th>
                     <th>Status</th>
                     <th>Processed By</th>
@@ -504,7 +566,7 @@
                             <img src="{{ payout.instructor.get_avatar }}" alt="{{ payout.instructor.get_full_name }}" class="user-avatar">
                             <div>
                                 <p class="user-name">
-                                    <a href="{% url 'admins:instructor_detail' payout.instructor.instructor_profile.id %}" class="text-dark">
+                                    <a href="{% url 'admins:instructor_detail' payout.instructor.instructor_profile.id %}">
                                         {{ payout.instructor.get_full_name }}
                                     </a>
                                 </p>
@@ -516,7 +578,17 @@
                         <span class="amount-badge">${{ payout.amount|floatformat:2 }}</span>
                     </td>
                     <td>
-                        {{ payout.created_at|date:"d M Y" }}
+                        {% if payout.payment_method %}
+                            <span class="fw-medium">{{ payout.get_payment_method_display }}</span>
+                            {% if payout.payment_details %}
+                            <div class="payout-details">{{ payout.payment_details|truncatewords:5 }}</div>
+                            {% endif %}
+                        {% else %}
+                            <span class="text-muted">Not specified</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        <span class="fw-medium">{{ payout.created_at|date:"M d, Y" }}</span>
                         <div class="payout-details">{{ payout.created_at|date:"h:i A" }}</div>
                     </td>
                     <td>
@@ -524,12 +596,12 @@
                             {{ payout.get_status_display }}
                         </span>
                         {% if payout.processed_at %}
-                        <div class="payout-details">{{ payout.processed_at|date:"d M Y" }}</div>
+                        <div class="payout-details">{{ payout.processed_at|date:"M d, Y" }}</div>
                         {% endif %}
                     </td>
                     <td>
                         {% if payout.processed_by %}
-                            {{ payout.processed_by.get_full_name }}
+                            <span class="fw-medium">{{ payout.processed_by.get_full_name }}</span>
                         {% else %}
                             <span class="text-muted">-</span>
                         {% endif %}
@@ -547,48 +619,64 @@
                                 <i class="isax isax-close-circle"></i>Reject
                             </button>
                         </div>
+                        {% elif payout.status == 'processing' %}
+                        <form method="post" action="{% url 'admins:payout_complete' payout.id %}" class="d-inline">
+                            {% csrf_token %}
+                            <button type="submit" class="action-btn btn-approve" onclick="return confirm('Mark this payout as completed?')">
+                                <i class="isax isax-tick-circle"></i>Complete
+                            </button>
+                        </form>
                         {% else %}
                             <span class="text-muted">No actions</span>
                         {% endif %}
-                    </td>
-                </tr>
-                {% empty %}
-                <tr>
-                    <td colspan="6">
-                        <div class="empty-state">
-                            <i class="isax isax-wallet-money"></i>
-                            <h5>No payout requests found</h5>
-                            <p>No payout requests match your current filters</p>
-                        </div>
                     </td>
                 </tr>
                 {% endfor %}
             </tbody>
         </table>
     </div>
+    {% else %}
+    <div class="empty-state">
+        <i class="isax isax-wallet-money"></i>
+        <h5>No payout requests found</h5>
+        <p>
+            {% if search_query or status_filter != 'all' %}
+                No payout requests match your current filters.
+            {% else %}
+                No payout requests have been submitted yet.
+            {% endif %}
+        </p>
+    </div>
+    {% endif %}
 </div>
 
 {% for payout in payouts %}
 {% if payout.status == 'pending' %}
-<div class="modal fade" id="rejectModal{{ payout.id }}" tabindex="-1" aria-hidden="true">
+<div class="modal fade" id="rejectModal{{ payout.id }}" tabindex="-1">
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">Reject Payout Request</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
             </div>
             <form method="post" action="{% url 'admins:payout_reject' payout.id %}">
                 {% csrf_token %}
                 <div class="modal-body">
-                    <p>Are you sure you want to reject the payout request of <strong>${{ payout.amount }}</strong> from <strong>{{ payout.instructor.get_full_name }}</strong>?</p>
+                    <div class="alert alert-warning">
+                        <i class="isax isax-warning-2 me-2"></i>
+                        You are about to reject a payout request of <strong>${{ payout.amount }}</strong> from <strong>{{ payout.instructor.get_full_name }}</strong>.
+                    </div>
                     <div class="mb-3">
-                        <label class="form-label">Reason for rejection</label>
-                        <textarea name="reason" class="form-control" rows="3" placeholder="Enter reason for rejection..." required></textarea>
+                        <label class="form-label">Reason for Rejection <span class="text-danger">*</span></label>
+                        <textarea name="rejection_reason" class="form-control" rows="4" placeholder="Please provide a detailed reason for rejecting this payout request..." required></textarea>
+                        <small class="text-muted">This reason will be sent to the instructor.</small>
                     </div>
                 </div>
                 <div class="modal-footer">
                     <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-danger">Reject Payout</button>
+                    <button type="submit" class="btn btn-danger">
+                        <i class="isax isax-close-circle me-1"></i>Reject Payout
+                    </button>
                 </div>
             </form>
         </div>
@@ -598,44 +686,37 @@
 {% endfor %}
 
 {% if payouts.has_other_pages %}
-<div class="row align-items-center mt-4">
-    <div class="col-md-6">
-        <p class="pagination-text">
-            Page {{ payouts.number }} of {{ payouts.paginator.num_pages }}
-        </p>
-    </div>
-    <div class="col-md-6">
-        <ul class="pagination lms-page justify-content-center justify-content-md-end mt-2 mt-md-0">
-            {% if payouts.has_previous %}
-            <li class="page-item prev">
-                <a class="page-link" href="?status={{ current_status }}&search={{ search_query }}&sort={{ sort_by }}&page={{ payouts.previous_page_number }}">
-                    <i class="fas fa-angle-left"></i>
-                </a>
+<nav aria-label="Page navigation">
+    <ul class="pagination justify-content-center">
+        {% if payouts.has_previous %}
+        <li class="page-item">
+            <a class="page-link" href="?status={{ status_filter }}&search={{ search_query }}&sort={{ sort_by }}&page={{ payouts.previous_page_number }}">
+                <i class="isax isax-arrow-left-2 me-1"></i>Previous
+            </a>
+        </li>
+        {% endif %}
+        
+        {% for num in payouts.paginator.page_range %}
+            {% if payouts.number == num %}
+            <li class="page-item active">
+                <a class="page-link" href="#">{{ num }}</a>
+            </li>
+            {% elif num > payouts.number|add:'-3' and num < payouts.number|add:'3' %}
+            <li class="page-item">
+                <a class="page-link" href="?status={{ status_filter }}&search={{ search_query }}&sort={{ sort_by }}&page={{ num }}">{{ num }}</a>
             </li>
             {% endif %}
-            
-            {% for num in payouts.paginator.page_range %}
-                {% if payouts.number == num %}
-                <li class="page-item active">
-                    <a class="page-link" href="javascript:void(0)">{{ num }}</a>
-                </li>
-                {% elif num > payouts.number|add:'-3' and num < payouts.number|add:'3' %}
-                <li class="page-item">
-                    <a class="page-link" href="?status={{ current_status }}&search={{ search_query }}&sort={{ sort_by }}&page={{ num }}">{{ num }}</a>
-                </li>
-                {% endif %}
-            {% endfor %}
-            
-            {% if payouts.has_next %}
-            <li class="page-item next">
-                <a class="page-link" href="?status={{ current_status }}&search={{ search_query }}&sort={{ sort_by }}&page={{ payouts.next_page_number }}">
-                    <i class="fas fa-angle-right"></i>
-                </a>
-            </li>
-            {% endif %}
-        </ul>
-    </div>
-</div>
+        {% endfor %}
+        
+        {% if payouts.has_next %}
+        <li class="page-item">
+            <a class="page-link" href="?status={{ status_filter }}&search={{ search_query }}&sort={{ sort_by }}&page={{ payouts.next_page_number }}">
+                Next<i class="isax isax-arrow-right-3 ms-1"></i>
+            </a>
+        </li>
+        {% endif %}
+    </ul>
+</nav>
 {% endif %}
 
 {% endblock %}

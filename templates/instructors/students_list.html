@@ -101,6 +101,7 @@
     .custom-table tbody tr {
         transition: all 0.2s ease;
         border-bottom: 1px solid #e5e7eb;
+        cursor: pointer;
     }
 
     .custom-table tbody tr:hover {
@@ -150,25 +151,7 @@
         color: #667eea;
     }
 
-    .action-icon {
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        width: 36px;
-        height: 36px;
-        border-radius: 8px;
-        color: #6b7280;
-        text-decoration: none;
-        transition: all 0.2s ease;
-        font-size: 18px;
-    }
-
-    .action-icon:hover {
-        background: rgba(102, 126, 234, 0.1);
-        color: #667eea;
-    }
-
-    .bookings-badge {
+    .sessions-badge {
         display: inline-flex;
         align-items: center;
         justify-content: center;
@@ -252,7 +235,7 @@
                 <span class="input-icon-addon">
                     <i class="isax isax-search-normal-1"></i>
                 </span>
-                <input type="text" name="search" class="form-control" placeholder="Search students by name or email..." value="{{ search_query }}">
+                <input type="text" name="search" class="form-control" placeholder="Search students by name..." value="{{ search_query }}">
             </div>
         </form>
     </div>
@@ -264,46 +247,32 @@
         <thead>
             <tr>
                 <th>Student</th>
-                <th>Email</th>
                 <th>Joined Date</th>
-                <th>Bookings</th>
-                <th class="text-end">Actions</th>
+                <th>Total Sessions</th>
             </tr>
         </thead>
         <tbody>
             {% for student in students %}
-            <tr>
+            <tr onclick="window.location='{% url 'instructors:student_detail' student.id %}'">
                 <td>
                     <div class="d-flex align-items-center gap-3">
-                        {% if student %}
-                            <img src="{{ student.get_avatar }}" class="student-avatar" alt="{{ student.get_full_name }}">
+                        {% if student.avatar %}
+                            <img src="{{ student.avatar.url }}" class="student-avatar" alt="{{ student.get_full_name }}">
                         {% else %}
                             <div class="student-avatar-initials">
                                 {{ student.first_name|first|upper }}{{ student.last_name|first|upper }}
                             </div>
                         {% endif %}
                         <div>
-                            <a href="{% url 'instructors:student_detail' student.id %}" class="student-name-link">
+                            <div class="student-name-link">
                                 {{ student.get_full_name }}
-                            </a>
+                            </div>
                         </div>
                     </div>
                 </td>
-                <td>
-                    <a href="mailto:{{ student.email }}" class="text-decoration-none" style="color: #667eea;">
-                        {{ student.email }}
-                    </a>
-                </td>
                 <td>{{ student.created_at|date:"d M Y" }}</td>
                 <td>
-                    <span class="bookings-badge">{{ student.bookings_count }}</span>
-                </td>
-                <td>
-                    <div class="d-flex align-items-center justify-content-end gap-2">
-                        <a href="{% url 'instructors:student_detail' student.id %}" class="action-icon" title="View Details">
-                            <i class="isax isax-eye"></i>
-                        </a>
-                    </div>
+                    <span class="sessions-badge">{{ student.bookings_count }}</span>
                 </td>
             </tr>
             {% endfor %}

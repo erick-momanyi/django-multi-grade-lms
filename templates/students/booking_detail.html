@@ -756,14 +756,14 @@
         <div class="session-info-section">
             <img src="{{ booking.session.instructor.get_avatar }}" alt="{{ booking.session.instructor.get_full_name }}" class="instructor-avatar">
             <div class="session-details">
-                <div class="session-subject">{{ booking.session.subject }}</div>
+                <div class="session-subject">{{ booking.session.title }}</div>
                 <div class="instructor-name">
                     <i class="fas fa-chalkboard-teacher"></i>
                     with {{ booking.session.instructor.get_full_name }}
                 </div>
                 <div class="session-meta">
-                    <span><i class="fas fa-clock"></i> {{ booking.session.duration }} minutes</span>
-                    <span><i class="fas fa-users"></i> {{ pricing.num_students }} student{{ pricing.num_students|pluralize }}</span>
+                    <span><i class="fas fa-clock"></i> {{ booking.get_duration_display }}</span>
+                    <span><i class="fas fa-users"></i> {{ booking.num_students }} student{{ booking.num_students|pluralize }}</span>
                     <span><i class="fas fa-calendar-check"></i> Booked on {{ booking.created_at|date:"M d, Y" }}</span>
                 </div>
             </div>
@@ -796,7 +796,7 @@
                     Meeting Link Coming Soon
                 </div>
                 <div class="no-link-message">
-                    Your instructor will share the meeting link 24 hours before the session starts. You'll receive an email notification when it's available.
+                    Your instructor will share the meeting link before the session starts. You'll receive an email notification when it's available.
                 </div>
             </div>
             {% endif %}
@@ -815,13 +815,25 @@
                 </div>
                 <div class="info-value">{{ booking.scheduled_time|time:"g:i A" }} - {{ booking.end_time|time:"g:i A" }}</div>
             </div>
+            <div class="info-item">
+                <div class="info-label">
+                    <i class="fas fa-laptop"></i> Session Type
+                </div>
+                <div class="info-value">{{ booking.get_session_type_display }}</div>
+            </div>
+            <div class="info-item">
+                <div class="info-label">
+                    <i class="fas fa-hourglass-half"></i> Duration
+                </div>
+                <div class="info-value">{{ booking.get_duration_display }}</div>
+            </div>
         </div>
         
-        {% if pricing.is_group %}
+        {% if booking.is_group_booking %}
         <div class="students-list">
             <div class="students-title">
                 <i class="fas fa-users"></i>
-                Students ({{ pricing.num_students }})
+                Students ({{ booking.num_students }})
             </div>
             <div class="student-item">
                 <div class="student-number">1</div>
@@ -850,45 +862,35 @@
         <div class="pricing-section">
             <div class="pricing-title">Payment Summary</div>
             <div class="pricing-row">
-                <span>Base Price ({{ pricing.num_students }} × ${{ pricing.base_price_per_student|floatformat:2 }})</span>
-                <span class="amount">${{ pricing.base_total|floatformat:2 }}</span>
+                <span>{{ booking.num_students }} student{{ booking.num_students|pluralize }} for {{ booking.duration_hours }}hrs</span>
+                <span class="amount">${{ booking.base_total|floatformat:2 }}</span>
             </div>
-            {% if pricing.group_discount_amount > 0 %}
+            {% if booking.group_discount_amount > 0 %}
             <div class="pricing-row discount">
-                <span>Group Discount ({{ pricing.group_discount_percentage|floatformat:0 }}%)</span>
-                <span class="amount">−${{ pricing.group_discount_amount|floatformat:2 }}</span>
+                <span>Group Discount ({{ booking.group_discount_percentage|floatformat:0 }}%)</span>
+                <span class="amount">−${{ booking.group_discount_amount|floatformat:2 }}</span>
             </div>
-            {% endif %}
-            {% if pricing.total_savings > 0 %}
             <div class="pricing-row subtotal">
                 <span>Subtotal after Group Discount</span>
-                <span class="amount">${{ pricing.subtotal_after_group_discount|floatformat:2 }}</span>
+                <span class="amount">${{ booking.subtotal_after_group_discount|floatformat:2 }}</span>
             </div>
             {% endif %}
-            {% if pricing.coupon_discount > 0 %}
+            {% if booking.coupon_discount > 0 %}
             <div class="pricing-row discount">
                 <span>Coupon Discount{% if booking.coupon %} ({{ booking.coupon.code }}){% endif %}</span>
-                <span class="amount">−${{ pricing.coupon_discount|floatformat:2 }}</span>
-            </div>
-            {% endif %}
-            <div class="pricing-row">
-                <span>Platform Fee ({{ pricing.num_students }} student{{ pricing.num_students|pluralize }})</span>
-                <span class="amount">${{ pricing.platform_fee|floatformat:2 }}</span>
-            </div>
-            {% if pricing.tax_amount > 0 %}
-            <div class="pricing-row">
-                <span>Tax</span>
-                <span class="amount">${{ pricing.tax_amount|floatformat:2 }}</span>
+                <span class="amount">−${{ booking.coupon_discount|floatformat:2 }}</span>
             </div>
             {% endif %}
             <div class="pricing-row total">
                 <span>Total Paid</span>
-                <span class="amount">${{ pricing.final_amount|floatformat:2 }}</span>
+                <span class="amount">${{ booking.final_amount|floatformat:2 }}</span>
             </div>
-            {% if pricing.total_savings > 0 %}
+            {% if booking.group_discount_amount > 0 or booking.coupon_discount > 0 %}
             <div class="pricing-row" style="color: var(--success); font-weight: 500; margin-top: 10px;">
                 <span><i class="fas fa-tag"></i> Total Savings</span>
-                <span class="amount">${{ pricing.total_savings|floatformat:2 }}</span>
+                {% with total_savings=booking.group_discount_amount|add:booking.coupon_discount %}
+                <span class="amount">${{ total_savings|floatformat:2 }}</span>
+                {% endwith %}
             </div>
             {% endif %}
         </div>
@@ -987,7 +989,7 @@
             </div>
             <ul class="steps-list">
                 <li>You'll receive a confirmation email at <strong>{{ booking.student_email }}</strong> with all booking details</li>
-                <li>The instructor will send you the meeting link some time before the session</li>
+                <li>The instructor will send you the meeting link before the session</li>
                 <li>Make sure to join the session 5 minutes early to test your connection</li>
                 <li>You can cancel or reschedule up to 24 hours before the session starts</li>
                 <li>After the session, you'll be able to leave a review for your instructor</li>

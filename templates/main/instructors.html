@@ -4,7 +4,6 @@
 {% block title %}Find Instructors - Levchary{% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'plugins/ion-rangeslider/css/ion.rangeSlider.min.css' %}">
 <style>
     .instructor-item {
         transition: all 0.3s ease;
@@ -36,34 +35,19 @@
         position: relative;
         overflow: hidden;
         border-radius: 8px;
+        width: 100%;
+        height: 280px;
     }
     
     .instructor-img img {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
         transition: transform 0.3s ease;
     }
     
     .instructor-item:hover .instructor-img img {
         transform: scale(1.05);
-    }
-    
-    .favourite {
-        background: rgba(255, 255, 255, 0.9);
-        width: 32px;
-        height: 32px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        border-radius: 50%;
-        transition: all 0.3s ease;
-    }
-    
-    .favourite:hover {
-        background: #fff;
-        transform: scale(1.1);
-    }
-    
-    .favourite.selected i {
-        color: #ff0000;
     }
     
     .counts-details {
@@ -91,6 +75,13 @@
     
     .filter-section::-webkit-scrollbar-thumb:hover {
         background: #555;
+    }
+
+    .instructor-avatar {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        border-radius: 8px;
     }
 </style>
 {% endblock %}
@@ -125,30 +116,7 @@
                     <form id="filterForm" method="get">
                         <div class="accordion accordion-customicon1 accordions-items-seperate">
                             
-                            <!-- Sessions Filter (renamed from Subjects) -->
-                            <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingSessions">
-                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSessions" aria-expanded="true" aria-controls="collapseSessions">
-                                        Sessions<i class="fa-solid fa-chevron-down"></i>
-                                    </button>
-                                </h2>
-                                <div id="collapseSessions" class="accordion-collapse collapse show" aria-labelledby="headingSessions">
-                                    <div class="accordion-body filter-section">
-                                        {% for session in available_sessions %}
-                                        <div>
-                                            <label class="custom_check">
-                                                <input type="checkbox" name="sessions" value="{{ session }}" 
-                                                       {% if session in selected_sessions %}checked{% endif %}
-                                                       onchange="this.form.submit()">
-                                                <span class="checkmark"></span> {{ session }}
-                                            </label>
-                                        </div>
-                                        {% endfor %}
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Subjects Filter (new - from instructor profile) -->
+                            <!-- Subjects Filter -->
                             <div class="accordion-item">
                                 <h2 class="accordion-header" id="headingSubjects">
                                     <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseSubjects" aria-expanded="true" aria-controls="collapseSubjects">
@@ -160,10 +128,10 @@
                                         {% for subject in available_subjects %}
                                         <div>
                                             <label class="custom_check">
-                                                <input type="checkbox" name="subjects" value="{{ subject }}" 
-                                                       {% if subject in selected_subjects %}checked{% endif %}
+                                                <input type="checkbox" name="subjects" value="{{ subject.id }}" 
+                                                       {% if subject.id in selected_subjects %}checked{% endif %}
                                                        onchange="this.form.submit()">
-                                                <span class="checkmark"></span> {{ subject }}
+                                                <span class="checkmark"></span> {{ subject.name }}
                                             </label>
                                         </div>
                                         {% endfor %}
@@ -261,44 +229,30 @@
                                 </div>
                             </div>
 
-                            <!-- Price Range Filter -->
-                            <div class="accordion-item hidden" style="display: none;">
-                                <h2 class="accordion-header" id="headingPrice">
-                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapsePrice" aria-expanded="true" aria-controls="collapsePrice">
-                                        Price Range<i class="fa-solid fa-chevron-down"></i>
-                                    </button>
-                                </h2>
-                                <div id="collapsePrice" class="accordion-collapse collapse show" aria-labelledby="headingPrice">
-                                    <div class="accordion-body">
-                                        <div class="filter-range">
-                                            <input type="text" class="input-range" id="price-range">
-                                        </div>
-                                        <input type="hidden" name="min_price" id="min_price" value="{{ min_price|default:'0' }}">
-                                        <input type="hidden" name="max_price" id="max_price" value="{{ max_price|default:'200' }}">
-                                    </div>
-                                </div>
-                            </div>
-
-                            <!-- Availability Filter -->
+                            <!-- Languages Filter -->
+                            {% if available_languages %}
                             <div class="accordion-item">
-                                <h2 class="accordion-header" id="headingAvailability">
-                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseAvailability" aria-expanded="true" aria-controls="collapseAvailability">
-                                        Availability<i class="fa-solid fa-chevron-down"></i>
+                                <h2 class="accordion-header" id="headingLanguages">
+                                    <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#collapseLanguages" aria-expanded="true" aria-controls="collapseLanguages">
+                                        Languages<i class="fa-solid fa-chevron-down"></i>
                                     </button>
                                 </h2>
-                                <div id="collapseAvailability" class="accordion-collapse collapse show" aria-labelledby="headingAvailability">
-                                    <div class="accordion-body">
+                                <div id="collapseLanguages" class="accordion-collapse collapse show" aria-labelledby="headingLanguages">
+                                    <div class="accordion-body filter-section">
+                                        {% for language in available_languages %}
                                         <div>
-                                            <label class="custom_check mb-0">
-                                                <input type="checkbox" name="available_now" value="1" 
-                                                       {% if available_now %}checked{% endif %}
+                                            <label class="custom_check">
+                                                <input type="checkbox" name="languages" value="{{ language }}" 
+                                                       {% if language in selected_languages %}checked{% endif %}
                                                        onchange="this.form.submit()">
-                                                <span class="checkmark"></span> Available Now
+                                                <span class="checkmark"></span> {{ language }}
                                             </label>
                                         </div>
+                                        {% endfor %}
                                     </div>
                                 </div>
                             </div>
+                            {% endif %}
                         </div>
                         <input type="hidden" name="search" value="{{ search_query }}">
                         <input type="hidden" name="sort" value="{{ sort_by }}">
@@ -324,24 +278,20 @@
                                             <option value="reviews" {% if sort_by == 'reviews' %}selected{% endif %}>Most Reviewed</option>
                                             <option value="students" {% if sort_by == 'students' %}selected{% endif %}>Most Students</option>
                                             <option value="experience" {% if sort_by == 'experience' %}selected{% endif %}>Most Experienced</option>
-                                            <option value="price_low" {% if sort_by == 'price_low' %}selected{% endif %}>Price: Low to High</option>
-                                            <option value="price_high" {% if sort_by == 'price_high' %}selected{% endif %}>Price: High to Low</option>
+                                            <option value="name" {% if sort_by == 'name' %}selected{% endif %}>Name (A-Z)</option>
                                         </select>
                                         <div class="search-group">
                                             <i class="isax isax-search-normal-1"></i>
                                             <input type="text" class="form-control" name="search" placeholder="Search instructors" value="{{ search_query }}">
                                         </div>
-                                        {% for session in selected_sessions %}
-                                        <input type="hidden" name="sessions" value="{{ session }}">
-                                        {% endfor %}
                                         {% for subject in selected_subjects %}
                                         <input type="hidden" name="subjects" value="{{ subject }}">
                                         {% endfor %}
+                                        {% for language in selected_languages %}
+                                        <input type="hidden" name="languages" value="{{ language }}">
+                                        {% endfor %}
                                         <input type="hidden" name="experience" value="{{ experience }}">
                                         <input type="hidden" name="min_rating" value="{{ min_rating }}">
-                                        <input type="hidden" name="min_price" value="{{ min_price }}">
-                                        <input type="hidden" name="max_price" value="{{ max_price }}">
-                                        <input type="hidden" name="available_now" value="{{ available_now }}">
                                     </div>
                                 </form>
                             </div>	
@@ -353,11 +303,8 @@
                 <div class="instructor-item instructor-item-seven">
                     <div class="instructor-img">
                         <a href="{% url 'main:instructor_detail' instructor.user.id %}">
-                            <img src="{{ instructor.user.get_avatar }}" alt="{{ instructor.user.get_full_name }}" class="img-fluid">
+                            <img src="{{ instructor.user.get_avatar }}" alt="{{ instructor.user.get_full_name }}" class="instructor-avatar">
                         </a>
-                        <div class="position-absolute start-0 top-0 d-flex align-items-start w-100 z-index-2 p-2">
-                            <a class="favourite" href="javascript:void(0);"><i class="isax isax-heart color-active"></i></a>
-                        </div>
                     </div>
                     <div class="instructor-content flex-fill">
                         <div class="pb-3 border-bottom mb-3">
@@ -378,15 +325,11 @@
                             <div class="d-flex align-items-center flex-wrap gap-y-2 fs-14 counts-details">
                                 <span class="d-flex align-items-center me-4">
                                     <span class="d-flex align-items-center"><i class="isax isax-book-saved5 fs-16 text-secondary me-2"></i></span>
-                                    {{ instructor.sessions_count }}+ Sessions
-                                </span>
-                                <span class="d-flex align-items-center me-4">
-                                    <span class="d-flex align-items-center"><i class="isax isax-timer-start5 fs-16 text-primary me-2"></i></span>
-                                    {{ instructor.hours_count|floatformat:0 }}+ Hours
+                                    {{ instructor.total_sessions }} Session{% if instructor.total_sessions != 1 %}s{% endif %}
                                 </span>
                                 <span class="d-flex align-items-center">
                                     <span class="d-flex align-items-center"><i class="isax isax-profile-2user5 fs-16 text-secondary me-2"></i></span>
-                                    {{ instructor.students_count }} Students
+                                    {{ instructor.total_students }} Student{% if instructor.total_students != 1 %}s{% endif %}
                                 </span>
                             </div>
                             <div class="d-flex align-items-center flex-wrap gap-1">
@@ -395,6 +338,11 @@
                                     {{ subject }}
                                 </div>
                                 {% endfor %}
+                                {% if instructor.subjects_list|length > 3 %}
+                                <div class="badge bg-gray-100 text-dark badge-md fs-10 fw-medium rounded">
+                                    +{{ instructor.subjects_list|length|add:"-3" }} more
+                                </div>
+                                {% endif %}
                             </div>
                         </div>
                     </div>
@@ -417,7 +365,7 @@
                         <ul class="pagination lms-page justify-content-center justify-content-md-end mt-2 mt-md-0">
                             {% if instructors.has_previous %}
                             <li class="page-item prev">
-                                <a class="page-link" href="?page={{ instructors.previous_page_number }}&search={{ search_query }}&sort={{ sort_by }}&min_rating={{ min_rating }}&experience={{ experience }}&min_price={{ min_price }}&max_price={{ max_price }}&available_now={{ available_now }}{% for session in selected_sessions %}&sessions={{ session }}{% endfor %}{% for subject in selected_subjects %}&subjects={{ subject }}{% endfor %}">
+                                <a class="page-link" href="?page={{ instructors.previous_page_number }}&search={{ search_query }}&sort={{ sort_by }}&min_rating={{ min_rating }}&experience={{ experience }}{% for subject in selected_subjects %}&subjects={{ subject }}{% endfor %}{% for language in selected_languages %}&languages={{ language }}{% endfor %}">
                                     <i class="fas fa-angle-left"></i>
                                 </a>
                             </li>
@@ -430,14 +378,14 @@
                                 </li>
                                 {% elif num > instructors.number|add:'-3' and num < instructors.number|add:'3' %}
                                 <li class="page-item">
-                                    <a class="page-link" href="?page={{ num }}&search={{ search_query }}&sort={{ sort_by }}&min_rating={{ min_rating }}&experience={{ experience }}&min_price={{ min_price }}&max_price={{ max_price }}&available_now={{ available_now }}{% for session in selected_sessions %}&sessions={{ session }}{% endfor %}{% for subject in selected_subjects %}&subjects={{ subject }}{% endfor %}">{{ num }}</a>
+                                    <a class="page-link" href="?page={{ num }}&search={{ search_query }}&sort={{ sort_by }}&min_rating={{ min_rating }}&experience={{ experience }}{% for subject in selected_subjects %}&subjects={{ subject }}{% endfor %}{% for language in selected_languages %}&languages={{ language }}{% endfor %}">{{ num }}</a>
                                 </li>
                                 {% endif %}
                             {% endfor %}
                             
                             {% if instructors.has_next %}
                             <li class="page-item next">
-                                <a class="page-link" href="?page={{ instructors.next_page_number }}&search={{ search_query }}&sort={{ sort_by }}&min_rating={{ min_rating }}&experience={{ experience }}&min_price={{ min_price }}&max_price={{ max_price }}&available_now={{ available_now }}{% for session in selected_sessions %}&sessions={{ session }}{% endfor %}{% for subject in selected_subjects %}&subjects={{ subject }}{% endfor %}">
+                                <a class="page-link" href="?page={{ instructors.next_page_number }}&search={{ search_query }}&sort={{ sort_by }}&min_rating={{ min_rating }}&experience={{ experience }}{% for subject in selected_subjects %}&subjects={{ subject }}{% endfor %}{% for language in selected_languages %}&languages={{ language }}{% endfor %}">
                                     <i class="fas fa-angle-right"></i>
                                 </a>
                             </li>
@@ -454,37 +402,11 @@
 {% endblock %}
 
 {% block extra_js %}
-<script src="{% static 'plugins/ion-rangeslider/js/ion.rangeSlider.min.js' %}"></script>
 <script src="{% static 'plugins/theia-sticky-sidebar/ResizeSensor.js' %}"></script>
 <script src="{% static 'plugins/theia-sticky-sidebar/theia-sticky-sidebar.js' %}"></script>
 
 <script>
 $(document).ready(function() {
-    // Get current values from hidden inputs or use defaults
-    var currentMinPrice = parseInt($('#min_price').val()) || 0;
-    var currentMaxPrice = parseInt($('#max_price').val()) || 200;
-    
-    // Initialize range slider
-    var priceSlider = $("#price-range").ionRangeSlider({
-        type: "double",
-        grid: true,
-        min: 0,
-        max: 200,
-        from: currentMinPrice,
-        to: currentMaxPrice,
-        prefix: "$",
-        step: 5,
-        onChange: function (data) {
-            $('#min_price').val(data.from);
-            $('#max_price').val(data.to);
-        },
-        onFinish: function (data) {
-            $('#min_price').val(data.from);
-            $('#max_price').val(data.to);
-            $('#filterForm').submit();
-        }
-    });
-    
     // Sticky sidebar
     if ($(window).width() > 991) {
         $('.theiaStickySidebar').theiaStickySidebar({

@@ -4,19 +4,22 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Invoice - {{ booking.booking_id }}</title>
+    <title>Earnings Statement - {{ booking.booking_id }}</title>
     <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
     <style>
         body { 
             padding: 40px;
             font-family: Arial, sans-serif;
+            background-color: #f5f5f5;
         }
         .invoice-box {
             max-width: 800px;
             margin: auto;
-            padding: 30px;
+            padding: 40px;
+            background: white;
             border: 1px solid #eee;
             box-shadow: 0 0 10px rgba(0, 0, 0, .15);
+            border-radius: 8px;
         }
         .invoice-header { 
             margin-bottom: 30px;
@@ -26,36 +29,77 @@
         .invoice-table th { 
             background-color: #f8f9fa;
             padding: 12px;
+            font-weight: 600;
         }
         .invoice-table td {
             padding: 12px;
         }
         .total-section {
-            background-color: #f8f9fa;
-            padding: 15px;
-            border-radius: 5px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 25px;
+            border-radius: 12px;
+            color: white;
+        }
+        .earnings-highlight {
+            background-color: #f0fdf4;
+            border-left: 4px solid #10b981;
+            padding: 20px;
+            border-radius: 8px;
+            margin-bottom: 20px;
         }
         .logo-img {
             height: 50px;
-            margin-bottom: 10px;
+            margin-bottom: 15px;
+        }
+        .badge {
+            padding: 6px 12px;
+            border-radius: 4px;
+            font-size: 12px;
+        }
+        .bg-success {
+            background-color: #28a745 !important;
+            color: white;
+        }
+        .bg-info {
+            background-color: #17a2b8 !important;
+            color: white;
+        }
+        .bg-warning {
+            background-color: #ffc107 !important;
+            color: #212529;
+        }
+        .info-box {
+            background-color: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin-bottom: 15px;
         }
         @media print {
             .no-print { display: none; }
-            body { padding: 0; }
+            body { 
+                padding: 0;
+                background-color: white;
+            }
             .invoice-box {
                 box-shadow: none;
                 border: none;
+                padding: 20px;
+            }
+            .total-section {
+                background: #667eea !important;
+                -webkit-print-color-adjust: exact;
+                print-color-adjust: exact;
             }
         }
     </style>
 </head>
 <body>
     <div class="invoice-box">
-        <div class="no-print mb-3 text-end">
+        <div class="no-print mb-4 text-end">
             <button onclick="window.print()" class="btn btn-primary">
-                <i class="fa fa-print"></i> Print Invoice
+                <i class="fa fa-print"></i> Print Statement
             </button>
-            <a href="{% url 'instructors:statements' %}" class="btn btn-secondary">
+            <a href="{% url 'instructors:statements' %}" class="btn btn-secondary ms-2">
                 <i class="fa fa-arrow-left"></i> Back
             </a>
         </div>
@@ -64,20 +108,33 @@
             <div class="row">
                 <div class="col-md-6">
                     <img src="{% static 'img/logo.svg' %}" alt="Levchary" class="logo-img">
-                    <h2 class="mb-3">INVOICE</h2>
+                    <h2 class="mb-3">EARNINGS STATEMENT</h2>
                     <h4 class="text-primary">{{ booking.booking_id }}</h4>
                 </div>
                 <div class="col-md-6 text-end">
                     <h3 class="mb-3">Levchary</h3>
-                    <p class="mb-1"><strong>Invoice Date:</strong> {{ booking.created_at|date:"F d, Y" }}</p>
-                    <p class="mb-0"><strong>Session Date:</strong> {{ booking.scheduled_date|date:"F d, Y" }}</p>
+                    <p class="mb-1"><strong>Statement Date:</strong> {{ booking.created_at|date:"F d, Y" }}</p>
+                    <p class="mb-1"><strong>Session Date:</strong> {{ booking.scheduled_date|date:"F d, Y" }}</p>
+                    <p class="mb-0"><strong>Payment Status:</strong> <span class="badge bg-success">{{ booking.get_payment_status_display }}</span></p>
+                </div>
+            </div>
+        </div>
+        
+        <div class="earnings-highlight">
+            <div class="row align-items-center">
+                <div class="col-md-8">
+                    <h5 class="mb-2 text-success">Your Earnings</h5>
+                    <p class="mb-0 text-muted">For {{ booking.num_students }} student{{ booking.num_students|pluralize }} - {{ booking.get_duration_display }}</p>
+                </div>
+                <div class="col-md-4 text-end">
+                    <h2 class="mb-0 text-success">${{ booking.instructor_earnings|floatformat:2 }}</h2>
                 </div>
             </div>
         </div>
         
         <div class="row mb-4">
             <div class="col-md-6">
-                <h5 class="mb-3">From (Instructor)</h5>
+                <h5 class="mb-3">Instructor</h5>
                 <p class="mb-1"><strong>{{ booking.session.instructor.get_full_name }}</strong></p>
                 <p class="mb-1">{{ booking.session.instructor.email }}</p>
                 {% if booking.session.instructor.phone %}
@@ -85,100 +142,131 @@
                 {% endif %}
             </div>
             <div class="col-md-6">
-                <h5 class="mb-3">To (Student)</h5>
-                <p class="mb-1"><strong>{{ booking.student.get_full_name }}</strong></p>
-                <p class="mb-1">{{ booking.student.email }}</p>
-                {% if booking.student.phone %}
-                <p class="mb-0">{{ booking.student.phone }}</p>
-                {% endif %}
+                <h5 class="mb-3">Student</h5>
+                <p class="mb-0"><strong>{{ booking.student_first_name }} {{ booking.student_last_name }}</strong></p>
             </div>
         </div>
         
         <table class="table invoice-table mb-4">
             <thead>
                 <tr>
-                    <th>Description</th>
+                    <th>Session Details</th>
+                    <th class="text-center">Duration</th>
                     <th class="text-center">Students</th>
-                    <th class="text-end">Price/Student</th>
-                    <th class="text-end">Subtotal</th>
+                    <th class="text-end">Your Earnings</th>
                 </tr>
             </thead>
             <tbody>
                 <tr>
-                    <td>{{ booking.session.subject }}</td>
+                    <td>
+                        <strong>{{ booking.session.title }}</strong><br>
+                        <small class="text-muted">
+                            {{ booking.scheduled_date|date:"F d, Y" }} at {{ booking.scheduled_time|time:"g:i A" }}<br>
+                            {{ booking.get_session_type_display }} Session
+                        </small>
+                    </td>
+                    <td class="text-center">{{ booking.get_duration_display }}</td>
                     <td class="text-center">{{ booking.num_students }}</td>
-                    <td class="text-end">${{ booking.base_price }}</td>
-                    <td class="text-end">${{ booking.base_total }}</td>
+                    <td class="text-end"><strong>${{ booking.instructor_earnings|floatformat:2 }}</strong></td>
                 </tr>
             </tbody>
         </table>
         
         <div class="row">
-            <div class="col-md-6"></div>
+            <div class="col-md-6">
+                <div class="info-box">
+                    <h6 class="mb-2">Session Information</h6>
+                    <p class="mb-1 small"><strong>Session Type:</strong> <span class="badge bg-{% if booking.session_type == 'virtual' %}info{% else %}warning{% endif %}">{{ booking.get_session_type_display }}</span></p>
+                    <p class="mb-1 small"><strong>Time:</strong> {{ booking.scheduled_time|time:"g:i A" }} - {{ booking.end_time|time:"g:i A" }}</p>
+                    <p class="mb-0 small"><strong>Status:</strong> <span class="badge bg-{% if booking.status == 'completed' %}success{% elif booking.status == 'confirmed' %}info{% else %}warning{% endif %}">{{ booking.get_status_display }}</span></p>
+                </div>
+            </div>
             <div class="col-md-6">
                 <div class="total-section">
-                    <div class="d-flex justify-content-between mb-2">
-                        <span>Sub Total:</span>
-                        <span><strong>${{ booking.base_total }}</strong></span>
-                    </div>
-                    {% if booking.group_discount_amount > 0 %}
-                    <div class="d-flex justify-content-between mb-2">
-                        <span>Group Discount ({{ booking.group_discount_percentage }}%):</span>
-                        <span class="text-success"><strong>-${{ booking.group_discount_amount }}</strong></span>
-                    </div>
-                    {% endif %}
-                    {% if booking.coupon_discount > 0 %}
-                    <div class="d-flex justify-content-between mb-2">
-                        <span>Coupon Discount:</span>
-                        <span class="text-success"><strong>-${{ booking.coupon_discount }}</strong></span>
-                    </div>
-                    {% endif %}
-                    <div class="d-flex justify-content-between mb-2">
-                        <span>Platform Fee:</span>
-                        <span><strong>${{ booking.platform_fee }}</strong></span>
-                    </div>
-                    {% if booking.tax_amount > 0 %}
-                    <div class="d-flex justify-content-between mb-2">
-                        <span>Tax:</span>
-                        <span><strong>${{ booking.tax_amount }}</strong></span>
-                    </div>
-                    {% endif %}
-                    <hr>
-                    <div class="d-flex justify-content-between">
-                        <h5>Total Amount:</h5>
-                        <h5 class="text-primary">${{ booking.final_amount }}</h5>
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div>
+                            <p class="mb-1 small" style="opacity: 0.9;">Total Earnings</p>
+                            <h3 class="mb-0">${{ booking.instructor_earnings|floatformat:2 }}</h3>
+                        </div>
+                        <div class="text-end">
+                            <i class="fas fa-check-circle fa-3x" style="opacity: 0.3;"></i>
+                        </div>
                     </div>
                 </div>
             </div>
         </div>
         
+        {% if booking.additional_students_info and booking.additional_students_info.students %}
+        <div class="mt-4">
+            <h6 class="mb-3">Students in This Session</h6>
+            <div class="info-box">
+                <ol class="mb-0">
+                    <li class="mb-2">
+                        <strong>{{ booking.student_first_name }} {{ booking.student_last_name }}</strong> (Primary)
+                    </li>
+                    {% for student in booking.additional_students_info.students %}
+                    <li class="mb-2">
+                        <strong>{{ student.first_name }} {{ student.last_name }}</strong>
+                    </li>
+                    {% endfor %}
+                </ol>
+            </div>
+        </div>
+        {% endif %}
+        
+        {% if booking.notes %}
+        <div class="mt-4">
+            <h6 class="mb-2">Student Notes</h6>
+            <div class="info-box">
+                <p class="mb-0 small">{{ booking.notes }}</p>
+            </div>
+        </div>
+        {% endif %}
+        
         <div class="mt-4 pt-4 border-top">
-            <h6 class="mb-3">Session Details</h6>
+            <h6 class="mb-3">Payment Information</h6>
             <div class="row">
                 <div class="col-md-6">
-                    <p class="mb-1"><strong>Date:</strong> {{ booking.scheduled_date|date:"F d, Y" }}</p>
-                    <p class="mb-1"><strong>Time:</strong> {{ booking.scheduled_time|time:"h:i A" }}</p>
-                    <p class="mb-1"><strong>Duration:</strong> {{ booking.session.duration }} minutes</p>
+                    <p class="mb-1"><strong>Payment Status:</strong> <span class="badge bg-success">{{ booking.get_payment_status_display }}</span></p>
+                    {% if booking.paid_at %}
+                    <p class="mb-1"><strong>Paid On:</strong> {{ booking.paid_at|date:"F d, Y g:i A" }}</p>
+                    {% endif %}
+                    {% if booking.payment_method %}
+                    <p class="mb-0"><strong>Payment Method:</strong> {{ booking.payment_method|title }}</p>
+                    {% endif %}
                 </div>
                 <div class="col-md-6">
-                    {% if booking.is_group_booking %}
-                    <p class="mb-1"><strong>Type:</strong> Group Booking</p>
-                    <p class="mb-1"><strong>Students:</strong> {{ booking.num_students }}</p>
-                    {% else %}
-                    <p class="mb-1"><strong>Type:</strong> Individual Session</p>
-                    {% endif %}
-                    <p class="mb-1"><strong>Status:</strong> <span class="badge bg-success">{{ booking.get_payment_status_display }}</span></p>
+                    <div class="alert alert-info mb-0">
+                        <small>
+                            <i class="fas fa-info-circle"></i> 
+                            Earnings will be transferred to your account according to the payout schedule.
+                        </small>
+                    </div>
                 </div>
             </div>
         </div>
         
         <div class="mt-4 pt-4 border-top">
-            <h6 class="mb-2">Terms & Conditions</h6>
+            <h6 class="mb-2">Important Notes</h6>
+            <p class="small text-muted mb-1">
+                • This statement reflects your earnings for the completed session.
+            </p>
+            <p class="small text-muted mb-1">
+                • Payouts are processed according to your selected payout schedule.
+            </p>
+            <p class="small text-muted mb-1">
+                • This is a computer-generated statement and does not require a signature.
+            </p>
             <p class="small text-muted mb-0">
-                Full payment grants access to the session. Cancellations must be made 24 hours before the scheduled time for a refund. 
-                This invoice is computer generated and does not require a signature.
+                • For any queries regarding payments, please contact us at support@levchary.com
             </p>
         </div>
+        
+        <div class="mt-4 text-center">
+            <p class="small text-muted mb-0">Thank you for being part of Levchary!</p>
+        </div>
     </div>
+    
+    <script src="https://kit.fontawesome.com/your-fontawesome-kit.js" crossorigin="anonymous"></script>
 </body>
 </html>

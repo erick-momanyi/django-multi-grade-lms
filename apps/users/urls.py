@@ -16,17 +16,14 @@ urlpatterns = [
     path('profile/', views.profile, name='profile'),
     path('dashboard/', views.dashboard, name='dashboard'),
     path('edit-profile/', views.edit_profile, name='edit_profile'),
-    path('change-password/', views.change_password, name='change_password'),
     path('sessions/', views.sessions_redirect, name='sessions'),
     path('tickets/', views.tickets, name='tickets'),
     
-    # Password Reset URLs
     path('password-reset/', views.password_reset_request, name='password_reset_request'),
     path('password-reset/done/', views.password_reset_done, name='password_reset_done'),
     path('password-reset/confirm/<uidb64>/<token>/', views.password_reset_confirm, name='password_reset_confirm'),
     path('password-reset/complete/', views.password_reset_complete, name='password_reset_complete'),
     
-    # Change Password (for logged-in users)
     path('change-password/', views.change_password, name='change_password'),
     
     path('instructors/', views.instructor_list, name='instructor_list'),

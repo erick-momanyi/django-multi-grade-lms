@@ -37,6 +37,48 @@
             display: flex;
             justify-content: space-between
         }
+        .announcement-alert {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border: none;
+            border-radius: 12px;
+            padding: 16px 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+        .announcement-alert .alert-heading {
+            color: #fff;
+            font-size: 16px;
+            font-weight: 600;
+            margin-bottom: 8px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .announcement-alert p {
+            color: rgba(255, 255, 255, 0.9);
+            margin-bottom: 12px;
+            font-size: 14px;
+        }
+        .announcement-alert .btn-light {
+            background: rgba(255, 255, 255, 0.2);
+            border: 1px solid rgba(255, 255, 255, 0.3);
+            color: #fff;
+            font-size: 13px;
+            padding: 6px 16px;
+            border-radius: 6px;
+            transition: all 0.3s ease;
+        }
+        .announcement-alert .btn-light:hover {
+            background: rgba(255, 255, 255, 0.3);
+            border-color: rgba(255, 255, 255, 0.5);
+        }
+        .announcement-alert .btn-close {
+            filter: brightness(0) invert(1);
+            opacity: 0.8;
+        }
+        .announcement-alert .btn-close:hover {
+            opacity: 1;
+        }
     </style>
     
     {% block extra_css %}{% endblock %}
@@ -48,28 +90,6 @@
         {% include 'includes/header_topbar.html' %}
     
         {% include 'includes/header.html' %}
-       
-        <!-- Breadcrumb -->
-        {% comment %} {% block breadcrumb %}
-        <div class="breadcrumb-bar text-center">
-            <div class="container">
-                <div class="row">
-                    <div class="col-md-12 col-12">
-                        <h2 class="breadcrumb-title mb-2">{% block page_title %}Dashboard{% endblock %}</h2>
-                        <nav aria-label="breadcrumb">
-                            <ol class="breadcrumb justify-content-center mb-0">
-                                <li class="breadcrumb-item"><a href="{% url 'main:home' %}">Home</a></li>
-                                {% block breadcrumb_items %}
-                                <li class="breadcrumb-item active" aria-current="page">Dashboard</li>
-                                {% endblock %}
-                            </ol>
-                        </nav>
-                    </div>
-                </div>
-            </div>
-        </div>
-        {% endblock %}
-        <!-- /Breadcrumb --> {% endcomment %}
 
         <div class="content">
             <div class="container">
@@ -119,6 +139,22 @@
 
                     <!-- Main Content -->
                     <div class="col-lg-9">
+                        {% if unread_announcements_count > 0 %}
+                        <div class="alert announcement-alert alert-dismissible fade show" role="alert">
+                            <h6 class="alert-heading">
+                                <i class="isax isax-notification-bing"></i>
+                                New Announcements
+                            </h6>
+                            <p class="mb-0">You have {{ unread_announcements_count }} unread announcement{{ unread_announcements_count|pluralize }}.</p>
+                            <div class="mt-2">
+                                <a href="{% url 'students:announcements' %}" class="btn btn-light btn-sm">
+                                    View Announcements
+                                </a>
+                            </div>
+                            <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+                        </div>
+                        {% endif %}
+
                         {% block dashboard_content %}
                         {% endblock %}
                     </div>
@@ -238,6 +274,7 @@
     <script src="{% static 'js/script.js' %}"></script>
     
     {% block extra_js %}{% endblock %}
+    {% include 'includes/tawkto.html' %}
 
 </body>
 </html>

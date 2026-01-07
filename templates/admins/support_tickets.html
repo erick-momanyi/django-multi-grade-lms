@@ -1,5 +1,5 @@
 {% extends 'admins/base.html' %}
-{% load static %}
+{% load static humanize %}
 
 {% block title %}Support Tickets | Levchary{% endblock %}
 
@@ -12,6 +12,14 @@
 
 {% block extra_css %}
 <style>
+    :root {
+        --primary: #FF6B35;
+        --success: #10b981;
+        --warning: #f59e0b;
+        --danger: #dc2626;
+        --info: #0dcaf0;
+    }
+
     .stats-card {
         background: #fff;
         border-radius: 12px;
@@ -72,22 +80,22 @@
 
     .stats-icon.primary {
         background: rgba(255, 107, 53, 0.1);
-        color: #FF6B35;
+        color: var(--primary);
     }
 
     .stats-icon.info {
         background: rgba(13, 202, 240, 0.1);
-        color: #0dcaf0;
+        color: var(--info);
     }
 
     .stats-icon.warning {
         background: rgba(245, 158, 11, 0.1);
-        color: #f59e0b;
+        color: var(--warning);
     }
 
     .stats-icon.success {
         background: rgba(16, 185, 129, 0.1);
-        color: #10b981;
+        color: var(--success);
     }
 
     .stats-label {
@@ -95,6 +103,8 @@
         color: #6c757d;
         font-weight: 500;
         margin-bottom: 8px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
     }
 
     .stats-value {
@@ -144,17 +154,13 @@
 
     .tab-list .nav-item a:hover {
         background: rgba(255, 107, 53, 0.1);
-        color: #FF6B35;
+        color: var(--primary);
     }
 
     .tab-list .nav-item a.active {
-        background: #FF6B35;
+        background: var(--primary);
         color: white;
         box-shadow: 0 4px 12px rgba(255, 107, 53, 0.3);
-    }
-
-    .tab-list .nav li {
-        margin-bottom: 0px;
     }
 
     .ticket-card {
@@ -164,10 +170,12 @@
         box-shadow: 0 2px 8px rgba(0,0,0,0.08);
         margin-bottom: 1.5rem;
         transition: all 0.3s ease;
+        border: 1px solid #f1f1f1;
     }
 
     .ticket-card:hover {
         box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        border-color: var(--primary);
     }
 
     .ticket-header {
@@ -188,13 +196,16 @@
         color: #6c757d;
         font-weight: 600;
         margin-bottom: 4px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
     }
 
     .ticket-subject {
         font-size: 18px;
         font-weight: 700;
         color: #212529;
-        margin-bottom: 8px;
+        margin-bottom: 12px;
     }
 
     .user-info {
@@ -208,6 +219,7 @@
         height: 40px;
         border-radius: 50%;
         object-fit: cover;
+        border: 2px solid #f1f1f1;
     }
 
     .user-name {
@@ -237,16 +249,19 @@
         font-weight: 600;
         text-transform: uppercase;
         letter-spacing: 0.5px;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
     }
 
     .status-opened {
         background: rgba(13, 202, 240, 0.1);
-        color: #0dcaf0;
+        color: var(--info);
     }
 
     .status-inprogress {
         background: rgba(245, 158, 11, 0.1);
-        color: #f59e0b;
+        color: var(--warning);
     }
 
     .status-closed {
@@ -265,12 +280,12 @@
 
     .priority-low {
         background: rgba(16, 185, 129, 0.1);
-        color: #10b981;
+        color: var(--success);
     }
 
     .priority-medium {
         background: rgba(245, 158, 11, 0.1);
-        color: #f59e0b;
+        color: var(--warning);
     }
 
     .priority-high {
@@ -280,12 +295,15 @@
 
     .priority-urgent {
         background: rgba(220, 38, 38, 0.1);
-        color: #dc2626;
+        color: var(--danger);
     }
 
     .ticket-date {
         font-size: 13px;
         color: #6c757d;
+        display: flex;
+        align-items: center;
+        gap: 6px;
     }
 
     .ticket-message {
@@ -296,12 +314,13 @@
         padding: 16px;
         background: #f9fafb;
         border-radius: 8px;
+        border-left: 4px solid var(--primary);
     }
 
     .ticket-response {
         padding: 16px;
         background: #e7f3ff;
-        border-left: 4px solid #0dcaf0;
+        border-left: 4px solid var(--info);
         border-radius: 8px;
         margin-bottom: 16px;
     }
@@ -309,31 +328,38 @@
     .response-label {
         font-size: 12px;
         font-weight: 600;
-        color: #0dcaf0;
+        color: var(--info);
         text-transform: uppercase;
         margin-bottom: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
     }
 
     .response-text {
         font-size: 14px;
         color: #374151;
         line-height: 1.6;
+        margin-bottom: 8px;
     }
 
     .response-date {
         font-size: 12px;
         color: #6c757d;
-        margin-top: 8px;
+        display: flex;
+        align-items: center;
+        gap: 6px;
     }
 
     .assigned-info {
         display: flex;
         align-items: center;
         gap: 8px;
-        padding: 12px;
+        padding: 12px 16px;
         background: #f0fdf4;
         border-radius: 8px;
         margin-bottom: 16px;
+        border-left: 4px solid var(--success);
     }
 
     .assigned-label {
@@ -344,7 +370,7 @@
 
     .assigned-name {
         font-size: 14px;
-        color: #10b981;
+        color: var(--success);
         font-weight: 600;
     }
 
@@ -352,6 +378,8 @@
         display: flex;
         gap: 8px;
         flex-wrap: wrap;
+        padding-top: 16px;
+        border-top: 1px solid #f1f1f1;
     }
 
     .action-btn {
@@ -370,41 +398,41 @@
 
     .btn-reply {
         background: rgba(13, 202, 240, 0.1);
-        color: #0dcaf0;
+        color: var(--info);
     }
 
     .btn-reply:hover {
-        background: #0dcaf0;
+        background: var(--info);
         color: white;
     }
 
     .btn-assign {
         background: rgba(16, 185, 129, 0.1);
-        color: #10b981;
+        color: var(--success);
     }
 
     .btn-assign:hover {
-        background: #10b981;
+        background: var(--success);
         color: white;
     }
 
     .btn-status {
         background: rgba(245, 158, 11, 0.1);
-        color: #f59e0b;
+        color: var(--warning);
     }
 
     .btn-status:hover {
-        background: #f59e0b;
+        background: var(--warning);
         color: white;
     }
 
     .btn-delete {
         background: rgba(220, 38, 38, 0.1);
-        color: #dc2626;
+        color: var(--danger);
     }
 
     .btn-delete:hover {
-        background: #dc2626;
+        background: var(--danger);
         color: white;
     }
 
@@ -435,8 +463,40 @@
         margin-bottom: 0;
     }
 
+    .modal-header {
+        background: #f9fafb;
+        border-bottom: 2px solid #e5e7eb;
+    }
+
+    .modal-title {
+        font-weight: 600;
+        color: #212529;
+    }
+
+    .form-label {
+        font-weight: 600;
+        color: #374151;
+        margin-bottom: 8px;
+    }
+
+    .form-control, .form-select {
+        border: 1px solid #d1d5db;
+        border-radius: 8px;
+        padding: 10px 14px;
+        font-size: 14px;
+    }
+
+    .form-control:focus, .form-select:focus {
+        border-color: var(--primary);
+        box-shadow: 0 0 0 3px rgba(255, 107, 53, 0.1);
+    }
+
+    .pagination {
+        margin-top: 2rem;
+    }
+
     @media (max-width: 768px) {
-        .stats-card h4 {
+        .stats-value {
             font-size: 24px;
         }
 
@@ -463,7 +523,7 @@
 {% block dashboard_content %}
 
 <div class="row g-3 mb-4">
-    <div class="col-xl-3 col-lg-6 col-md-6">
+    <div class="col-lg-3 col-md-6">
         <div class="stats-card primary">
             <div class="stats-header">
                 <div class="stats-icon primary">
@@ -474,7 +534,7 @@
             <div class="stats-value">{{ stats.total }}</div>
         </div>
     </div>
-    <div class="col-xl-3 col-lg-6 col-md-6">
+    <div class="col-lg-3 col-md-6">
         <div class="stats-card info">
             <div class="stats-header">
                 <div class="stats-icon info">
@@ -485,7 +545,7 @@
             <div class="stats-value">{{ stats.opened }}</div>
         </div>
     </div>
-    <div class="col-xl-3 col-lg-6 col-md-6">
+    <div class="col-lg-3 col-md-6">
         <div class="stats-card warning">
             <div class="stats-header">
                 <div class="stats-icon warning">
@@ -496,7 +556,7 @@
             <div class="stats-value">{{ stats.inprogress }}</div>
         </div>
     </div>
-    <div class="col-xl-3 col-lg-6 col-md-6">
+    <div class="col-lg-3 col-md-6">
         <div class="stats-card success">
             <div class="stats-header">
                 <div class="stats-icon success">
@@ -509,25 +569,21 @@
     </div>
 </div>
 
-<div class="page-title d-flex align-items-center justify-content-between mb-4">
-    <h5 class="fw-bold mb-0">Manage Support Tickets</h5>
-</div>
-
 <div class="filter-section">
     <form method="get" action="{% url 'admins:support_tickets' %}">
         <div class="row g-3 align-items-end">
-            <div class="col-lg-3">
+            <div class="col-lg-4">
                 <label class="form-label">Search</label>
-                <input type="text" name="search" class="form-control" placeholder="Search tickets..." value="{{ search_query }}">
+                <input type="text" name="search" class="form-control" placeholder="Search tickets, users..." value="{{ search_query }}">
             </div>
             <div class="col-lg-2">
                 <label class="form-label">Priority</label>
                 <select name="priority" class="form-select">
-                    <option value="all" {% if current_priority == 'all' %}selected{% endif %}>All Priorities</option>
-                    <option value="low" {% if current_priority == 'low' %}selected{% endif %}>Low</option>
-                    <option value="medium" {% if current_priority == 'medium' %}selected{% endif %}>Medium</option>
-                    <option value="high" {% if current_priority == 'high' %}selected{% endif %}>High</option>
-                    <option value="urgent" {% if current_priority == 'urgent' %}selected{% endif %}>Urgent</option>
+                    <option value="all" {% if priority_filter == 'all' %}selected{% endif %}>All Priorities</option>
+                    <option value="low" {% if priority_filter == 'low' %}selected{% endif %}>Low</option>
+                    <option value="medium" {% if priority_filter == 'medium' %}selected{% endif %}>Medium</option>
+                    <option value="high" {% if priority_filter == 'high' %}selected{% endif %}>High</option>
+                    <option value="urgent" {% if priority_filter == 'urgent' %}selected{% endif %}>Urgent</option>
                 </select>
             </div>
             <div class="col-lg-3">
@@ -539,9 +595,9 @@
                     <option value="updated_at" {% if sort_by == 'updated_at' %}selected{% endif %}>Least Updated</option>
                 </select>
             </div>
-            <div class="col-lg-2">
+            <div class="col-lg-3">
                 <button type="submit" class="btn btn-primary w-100">
-                    <i class="isax isax-filter-search me-1"></i>Filter
+                    <i class="isax isax-filter-search me-1"></i>Apply Filter
                 </button>
             </div>
         </div>
@@ -551,22 +607,22 @@
 <div class="tab-list">
     <ul class="nav" role="tablist">
         <li class="nav-item" role="presentation">
-            <a href="?status=all&priority={{ current_priority }}&search={{ search_query }}&sort={{ sort_by }}" class="{% if current_status == 'all' %}active{% endif %}">
+            <a href="?status=all&priority={{ priority_filter }}&search={{ search_query }}&sort={{ sort_by }}" class="{% if status_filter == 'all' %}active{% endif %}">
                 All ({{ stats.total }})
             </a>
         </li>
         <li class="nav-item" role="presentation">
-            <a href="?status=opened&priority={{ current_priority }}&search={{ search_query }}&sort={{ sort_by }}" class="{% if current_status == 'opened' %}active{% endif %}">
+            <a href="?status=opened&priority={{ priority_filter }}&search={{ search_query }}&sort={{ sort_by }}" class="{% if status_filter == 'opened' %}active{% endif %}">
                 Opened ({{ stats.opened }})
             </a>
         </li>
         <li class="nav-item" role="presentation">
-            <a href="?status=inprogress&priority={{ current_priority }}&search={{ search_query }}&sort={{ sort_by }}" class="{% if current_status == 'inprogress' %}active{% endif %}">
+            <a href="?status=inprogress&priority={{ priority_filter }}&search={{ search_query }}&sort={{ sort_by }}" class="{% if status_filter == 'inprogress' %}active{% endif %}">
                 In Progress ({{ stats.inprogress }})
             </a>
         </li>
         <li class="nav-item" role="presentation">
-            <a href="?status=closed&priority={{ current_priority }}&search={{ search_query }}&sort={{ sort_by }}" class="{% if current_status == 'closed' %}active{% endif %}">
+            <a href="?status=closed&priority={{ priority_filter }}&search={{ search_query }}&sort={{ sort_by }}" class="{% if status_filter == 'closed' %}active{% endif %}">
                 Closed ({{ stats.closed }})
             </a>
         </li>
@@ -578,7 +634,10 @@
     <div class="ticket-card">
         <div class="ticket-header">
             <div class="ticket-title-section">
-                <div class="ticket-number">Ticket #{{ ticket.ticket_id }}</div>
+                <div class="ticket-number">
+                    <i class="isax isax-ticket"></i>
+                    Ticket #{{ ticket.ticket_id }}
+                </div>
                 <h5 class="ticket-subject">{{ ticket.subject }}</h5>
                 <div class="user-info">
                     <img src="{{ ticket.user.get_avatar }}" alt="{{ ticket.user.get_full_name }}" class="user-avatar">
@@ -595,7 +654,10 @@
                 <span class="priority-badge priority-{{ ticket.priority }}">
                     {{ ticket.get_priority_display }}
                 </span>
-                <span class="ticket-date">{{ ticket.created_at|date:"d M Y, h:i A" }}</span>
+                <span class="ticket-date">
+                    <i class="isax isax-calendar"></i>
+                    {{ ticket.created_at|date:"M d, Y" }}
+                </span>
             </div>
         </div>
 
@@ -613,10 +675,16 @@
 
         {% if ticket.admin_response %}
         <div class="ticket-response">
-            <div class="response-label">Admin Response</div>
+            <div class="response-label">
+                <i class="isax isax-message-text"></i>
+                Admin Response
+            </div>
             <div class="response-text">{{ ticket.admin_response }}</div>
             {% if ticket.responded_at %}
-            <div class="response-date">Responded on {{ ticket.responded_at|date:"d M Y, h:i A" }}</div>
+            <div class="response-date">
+                <i class="isax isax-clock"></i>
+                Responded on {{ ticket.responded_at|date:"M d, Y, h:i A" }}
+            </div>
             {% endif %}
         </div>
         {% endif %}
@@ -636,7 +704,7 @@
 
             <form method="post" action="{% url 'admins:ticket_delete' ticket.id %}" class="d-inline">
                 {% csrf_token %}
-                <button type="submit" class="action-btn btn-delete" onclick="return confirm('Delete this ticket permanently?')">
+                <button type="submit" class="action-btn btn-delete" onclick="return confirm('Delete this ticket permanently? This action cannot be undone.')">
                     <i class="isax isax-trash"></i>Delete
                 </button>
             </form>
@@ -644,24 +712,30 @@
     </div>
 
     <!-- Reply Modal -->
-    <div class="modal fade" id="replyModal{{ ticket.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="replyModal{{ ticket.id }}" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">Reply to Ticket #{{ ticket.ticket_id }}</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <form method="post" action="{% url 'admins:ticket_reply' ticket.id %}">
                     {% csrf_token %}
                     <div class="modal-body">
                         <div class="mb-3">
+                            <label class="form-label">Subject</label>
+                            <input type="text" class="form-control" value="{{ ticket.subject }}" readonly>
+                        </div>
+                        <div class="mb-3">
                             <label class="form-label">Your Response <span class="text-danger">*</span></label>
-                            <textarea name="reply_message" class="form-control" rows="5" placeholder="Enter your response..." required>{{ ticket.admin_response }}</textarea>
+                            <textarea name="admin_response" class="form-control" rows="6" placeholder="Enter your response to the user..." required>{{ ticket.admin_response }}</textarea>
                         </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-primary">Send Reply</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="isax isax-send me-1"></i>Send Reply
+                        </button>
                     </div>
                 </form>
             </div>
@@ -669,23 +743,23 @@
     </div>
 
     <!-- Assign Modal -->
-    <div class="modal fade" id="assignModal{{ ticket.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="assignModal{{ ticket.id }}" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">Assign Ticket #{{ ticket.ticket_id }}</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <form method="post" action="{% url 'admins:ticket_assign' ticket.id %}">
                     {% csrf_token %}
                     <div class="modal-body">
                         <div class="mb-3">
-                            <label class="form-label">Assign To</label>
-                            <select name="admin_id" class="form-select">
-                                <option value="">Unassigned</option>
+                            <label class="form-label">Assign To <span class="text-danger">*</span></label>
+                            <select name="admin_id" class="form-select" required>
+                                <option value="">Select admin...</option>
                                 {% for admin in admin_users %}
                                 <option value="{{ admin.id }}" {% if ticket.responded_by and ticket.responded_by.id == admin.id %}selected{% endif %}>
-                                    {{ admin.get_full_name }}
+                                    {{ admin.get_full_name }} ({{ admin.email }})
                                 </option>
                                 {% endfor %}
                             </select>
@@ -693,7 +767,9 @@
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-primary">Assign</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="isax isax-tick-circle me-1"></i>Assign Ticket
+                        </button>
                     </div>
                 </form>
             </div>
@@ -701,12 +777,12 @@
     </div>
 
     <!-- Status Modal -->
-    <div class="modal fade" id="statusModal{{ ticket.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal fade" id="statusModal{{ ticket.id }}" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title">Update Status - Ticket #{{ ticket.ticket_id }}</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
                 </div>
                 <form method="post" action="{% url 'admins:ticket_update_status' ticket.id %}">
                     {% csrf_token %}
@@ -719,10 +795,21 @@
                                 <option value="closed" {% if ticket.status == 'closed' %}selected{% endif %}>Closed</option>
                             </select>
                         </div>
+                        <div class="mb-3">
+                            <label class="form-label">Priority</label>
+                            <select name="priority" class="form-select">
+                                <option value="low" {% if ticket.priority == 'low' %}selected{% endif %}>Low</option>
+                                <option value="medium" {% if ticket.priority == 'medium' %}selected{% endif %}>Medium</option>
+                                <option value="high" {% if ticket.priority == 'high' %}selected{% endif %}>High</option>
+                                <option value="urgent" {% if ticket.priority == 'urgent' %}selected{% endif %}>Urgent</option>
+                            </select>
+                        </div>
                     </div>
                     <div class="modal-footer">
                         <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-primary">Update Status</button>
+                        <button type="submit" class="btn btn-primary">
+                            <i class="isax isax-tick-circle me-1"></i>Update Status
+                        </button>
                     </div>
                 </form>
             </div>
@@ -731,51 +818,50 @@
     {% endfor %}
 
     {% if tickets.has_other_pages %}
-    <div class="row align-items-center mt-4">
-        <div class="col-md-6">
-            <p class="pagination-text">
-                Page {{ tickets.number }} of {{ tickets.paginator.num_pages }}
-            </p>
-        </div>
-        <div class="col-md-6">
-            <ul class="pagination lms-page justify-content-center justify-content-md-end mt-2 mt-md-0">
-                {% if tickets.has_previous %}
-                <li class="page-item prev">
-                    <a class="page-link" href="?status={{ current_status }}&priority={{ current_priority }}&search={{ search_query }}&sort={{ sort_by }}&page={{ tickets.previous_page_number }}">
-                        <i class="fas fa-angle-left"></i>
-                    </a>
+    <nav aria-label="Page navigation">
+        <ul class="pagination justify-content-center">
+            {% if tickets.has_previous %}
+            <li class="page-item">
+                <a class="page-link" href="?status={{ status_filter }}&priority={{ priority_filter }}&search={{ search_query }}&sort={{ sort_by }}&page={{ tickets.previous_page_number }}">
+                    <i class="isax isax-arrow-left-2 me-1"></i>Previous
+                </a>
+            </li>
+            {% endif %}
+            
+            {% for num in tickets.paginator.page_range %}
+                {% if tickets.number == num %}
+                <li class="page-item active">
+                    <a class="page-link" href="#">{{ num }}</a>
+                </li>
+                {% elif num > tickets.number|add:'-3' and num < tickets.number|add:'3' %}
+                <li class="page-item">
+                    <a class="page-link" href="?status={{ status_filter }}&priority={{ priority_filter }}&search={{ search_query }}&sort={{ sort_by }}&page={{ num }}">{{ num }}</a>
                 </li>
                 {% endif %}
-                
-                {% for num in tickets.paginator.page_range %}
-                    {% if tickets.number == num %}
-                    <li class="page-item active">
-                        <a class="page-link" href="javascript:void(0)">{{ num }}</a>
-                    </li>
-                    {% elif num > tickets.number|add:'-3' and num < tickets.number|add:'3' %}
-                    <li class="page-item">
-                        <a class="page-link" href="?status={{ current_status }}&priority={{ current_priority }}&search={{ search_query }}&sort={{ sort_by }}&page={{ num }}">{{ num }}</a>
-                    </li>
-                    {% endif %}
-                {% endfor %}
-                
-                {% if tickets.has_next %}
-                <li class="page-item next">
-                    <a class="page-link" href="?status={{ current_status }}&priority={{ current_priority }}&search={{ search_query }}&sort={{ sort_by }}&page={{ tickets.next_page_number }}">
-                        <i class="fas fa-angle-right"></i>
-                    </a>
-                </li>
-                {% endif %}
-            </ul>
-        </div>
-    </div>
+            {% endfor %}
+            
+            {% if tickets.has_next %}
+            <li class="page-item">
+                <a class="page-link" href="?status={{ status_filter }}&priority={{ priority_filter }}&search={{ search_query }}&sort={{ sort_by }}&page={{ tickets.next_page_number }}">
+                    Next<i class="isax isax-arrow-right-3 ms-1"></i>
+                </a>
+            </li>
+            {% endif %}
+        </ul>
+    </nav>
     {% endif %}
 
 {% else %}
     <div class="empty-state">
         <i class="isax isax-message-question"></i>
         <h5>No tickets found</h5>
-        <p>No support tickets match your current filters</p>
+        <p>
+            {% if search_query or status_filter != 'all' or priority_filter != 'all' %}
+                No support tickets match your current filters.
+            {% else %}
+                No support tickets have been submitted yet.
+            {% endif %}
+        </p>
     </div>
 {% endif %}
 

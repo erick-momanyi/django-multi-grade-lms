@@ -15,7 +15,8 @@
 <style>
     .profile-header-card {
         background: #fff;
-        border-bottom: 2px solid #e9ecef;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
         padding: 2rem;
         margin-bottom: 1.5rem;
     }
@@ -25,70 +26,90 @@
         height: 80px;
         border-radius: 50%;
         object-fit: cover;
+        border: 3px solid #f1f1f1;
     }
 
     .stat-box {
         background: #fff;
-        border-radius: 4px;
-        padding: 1rem;
-        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        padding: 1.25rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
         height: 100%;
+        border-left: 3px solid #e9ecef;
+        transition: all 0.3s ease;
     }
 
+    .stat-box:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        transform: translateY(-2px);
+    }
+
+    .stat-box.primary { border-left-color: #FF6B35; }
+    .stat-box.success { border-left-color: #28a745; }
+    .stat-box.info { border-left-color: #17a2b8; }
+    .stat-box.warning { border-left-color: #ffc107; }
+
     .stat-box-value {
-        font-size: 1.5rem;
-        font-weight: 600;
+        font-size: 1.75rem;
+        font-weight: 700;
         color: #212529;
-        margin: 0.5rem 0 0 0;
+        margin: 0.5rem 0 0.25rem;
     }
 
     .stat-box-label {
-        font-size: 0.813rem;
+        font-size: 0.875rem;
         color: #6c757d;
-        font-weight: 400;
+        font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
     }
 
     .info-card {
         background: #fff;
-        border-radius: 4px;
+        border-radius: 8px;
         padding: 1.5rem;
-        border: 1px solid #e9ecef;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
         margin-bottom: 1.5rem;
     }
 
     .info-card h6 {
-        font-size: 0.938rem;
+        font-size: 1rem;
         font-weight: 600;
         color: #212529;
-        margin-bottom: 1rem;
-        padding-bottom: 0;
-        border-bottom: none;
+        margin-bottom: 1.25rem;
+        padding-bottom: 0.75rem;
+        border-bottom: 2px solid #f1f1f1;
     }
 
     .info-row {
         display: flex;
-        padding: 0.5rem 0;
+        padding: 0.75rem 0;
+        border-bottom: 1px solid #f8f9fa;
+    }
+
+    .info-row:last-child {
         border-bottom: none;
     }
 
     .info-label {
         font-weight: 600;
         color: #495057;
-        min-width: 140px;
-        font-size: 0.813rem;
+        min-width: 160px;
+        font-size: 0.875rem;
     }
 
     .info-value {
         color: #6c757d;
-        font-size: 0.813rem;
+        font-size: 0.875rem;
+        flex: 1;
     }
 
     .subject-badge {
         display: inline-block;
-        padding: 0.25rem 0.625rem;
+        padding: 0.375rem 0.75rem;
         background: #f8f9fa;
-        border-radius: 3px;
-        font-size: 0.75rem;
+        border-radius: 6px;
+        font-size: 0.813rem;
         margin: 0.25rem;
         color: #495057;
         border: 1px solid #e9ecef;
@@ -96,10 +117,16 @@
 
     .session-card {
         background: #fff;
-        border-radius: 4px;
-        padding: 1rem;
-        border: 1px solid #e9ecef;
+        border-radius: 8px;
+        padding: 1.25rem;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
         margin-bottom: 1rem;
+        transition: all 0.3s ease;
+    }
+
+    .session-card:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        transform: translateY(-2px);
     }
 
     .booking-avatar {
@@ -111,16 +138,16 @@
 
     .review-card {
         background: #fff;
-        padding: 1rem;
+        padding: 1.25rem;
         margin-bottom: 1rem;
-        border-radius: 4px;
-        border: 1px solid #e9ecef;
-        border-left: none;
+        border-radius: 8px;
+        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        border-left: 3px solid #ffc107;
     }
 
     .rating-stars {
         color: #ffc107;
-        font-size: 0.813rem;
+        font-size: 0.875rem;
     }
 
     .action-btn-group {
@@ -130,49 +157,102 @@
     }
 
     .nav-tabs {
-        border-bottom: 1px solid #e9ecef;
+        border-bottom: 2px solid #f1f1f1;
+        margin-bottom: 1.5rem;
     }
 
     .nav-tabs .nav-link {
         border: none;
         color: #6c757d;
         font-weight: 500;
-        padding: 0.75rem 1rem;
+        padding: 0.875rem 1.25rem;
         border-bottom: 2px solid transparent;
-        margin-bottom: -1px;
+        margin-bottom: -2px;
         font-size: 0.875rem;
+        transition: all 0.3s ease;
     }
 
     .nav-tabs .nav-link:hover {
-        color: #212529;
+        color: #FF6B35;
         border-color: transparent;
     }
 
     .nav-tabs .nav-link.active {
-        color: #212529;
-        border-bottom-color: #212529;
+        color: #FF6B35;
+        border-bottom-color: #FF6B35;
         background: transparent;
     }
 
     .table {
-        font-size: 0.813rem;
+        font-size: 0.875rem;
     }
 
     .table thead th {
-        border-bottom: 1px solid #e9ecef;
+        border-bottom: 2px solid #f1f1f1;
         font-weight: 600;
         color: #495057;
         font-size: 0.75rem;
         text-transform: uppercase;
-        letter-spacing: 0.3px;
+        letter-spacing: 0.5px;
         background: #f8f9fa;
+        padding: 1rem;
+    }
+
+    .table tbody td {
+        padding: 1rem;
+        vertical-align: middle;
+    }
+
+    .document-item {
+        background: #f8f9fa;
+        border: 1px solid #e9ecef;
+        border-radius: 6px;
+        padding: 1rem;
+        margin-bottom: 0.75rem;
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+    }
+
+    .document-status {
+        font-size: 0.75rem;
+        padding: 0.25rem 0.625rem;
+        border-radius: 4px;
+    }
+
+    .document-status.pending {
+        background: #fff3cd;
+        color: #856404;
+    }
+
+    .document-status.approved {
+        background: #d4edda;
+        color: #155724;
+    }
+
+    .document-status.rejected {
+        background: #f8d7da;
+        color: #721c24;
+    }
+
+    @media (max-width: 991px) {
+        .action-btn-group {
+            justify-content: flex-start;
+        }
+
+        .info-row {
+            flex-direction: column;
+        }
+
+        .info-label {
+            margin-bottom: 0.25rem;
+        }
     }
 </style>
 {% endblock %}
 
 {% block dashboard_content %}
 
-<!-- Profile Header -->
 <div class="profile-header-card">
     <div class="row align-items-center">
         <div class="col-lg-8">
@@ -182,11 +262,11 @@
                     <h4 class="mb-1">
                         {{ instructor.user.get_full_name }}
                         {% if instructor.user.is_verified %}
-                            <i class="isax isax-verify" title="Verified"></i>
+                            <i class="isax isax-verify text-primary" title="Verified"></i>
                         {% endif %}
                     </h4>
-                    <p class="mb-2">{{ instructor.user.email }}</p>
-                    <div class="d-flex align-items-center gap-2">
+                    <p class="mb-2 text-muted">{{ instructor.user.email }}</p>
+                    <div class="d-flex align-items-center gap-2 flex-wrap">
                         {% if instructor.is_approved %}
                             <span class="badge bg-success">Approved</span>
                         {% else %}
@@ -207,21 +287,21 @@
                 {% if not instructor.is_approved %}
                 <form method="post" action="{% url 'admins:instructor_approve' instructor.id %}" class="d-inline">
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-success">
+                    <button type="submit" class="btn btn-success rounded-pill">
                         <i class="isax isax-tick-circle me-1"></i>Approve
                     </button>
                 </form>
                 {% else %}
                 <form method="post" action="{% url 'admins:instructor_suspend' instructor.id %}" class="d-inline">
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-warning" onclick="return confirm('Are you sure you want to suspend this instructor?')">
+                    <button type="submit" class="btn btn-warning rounded-pill" onclick="return confirm('Are you sure you want to suspend this instructor?')">
                         <i class="isax isax-close-circle me-1"></i>Suspend
                     </button>
                 </form>
                 {% endif %}
                 <form method="post" action="{% url 'admins:instructor_delete' instructor.id %}" class="d-inline">
                     {% csrf_token %}
-                    <button type="submit" class="btn btn-danger" onclick="return confirm('Are you sure you want to delete this instructor? This action cannot be undone.')">
+                    <button type="submit" class="btn btn-danger rounded-pill" onclick="return confirm('Are you sure you want to delete this instructor? This action cannot be undone.')">
                         <i class="isax isax-trash me-1"></i>Delete
                     </button>
                 </form>
@@ -230,7 +310,6 @@
     </div>
 </div>
 
-<!-- Statistics -->
 <div class="row g-3 mb-4">
     <div class="col-xl-3 col-lg-6 col-md-6">
         <div class="stat-box primary">
@@ -258,11 +337,15 @@
     </div>
 </div>
 
-<!-- Tabs -->
-<ul class="nav nav-tabs mb-4" id="instructorTabs" role="tablist">
+<ul class="nav nav-tabs" id="instructorTabs" role="tablist">
     <li class="nav-item" role="presentation">
         <button class="nav-link active" id="overview-tab" data-bs-toggle="tab" data-bs-target="#overview" type="button" role="tab">
             <i class="isax isax-user me-1"></i>Overview
+        </button>
+    </li>
+    <li class="nav-item" role="presentation">
+        <button class="nav-link" id="documents-tab" data-bs-toggle="tab" data-bs-target="#documents" type="button" role="tab">
+            <i class="isax isax-document-text me-1"></i>Documents ({{ documents.count }})
         </button>
     </li>
     <li class="nav-item" role="presentation">
@@ -272,7 +355,7 @@
     </li>
     <li class="nav-item" role="presentation">
         <button class="nav-link" id="bookings-tab" data-bs-toggle="tab" data-bs-target="#bookings" type="button" role="tab">
-            <i class="isax isax-calendar-tick me-1"></i>Bookings ({{ recent_bookings.count }})
+            <i class="isax isax-calendar-tick me-1"></i>Bookings
         </button>
     </li>
     <li class="nav-item" role="presentation">
@@ -283,7 +366,6 @@
 </ul>
 
 <div class="tab-content" id="instructorTabsContent">
-    <!-- Overview Tab -->
     <div class="tab-pane fade show active" id="overview" role="tabpanel">
         <div class="row">
             <div class="col-lg-6">
@@ -303,7 +385,7 @@
                     </div>
                     <div class="info-row">
                         <div class="info-label">Gender:</div>
-                        <div class="info-value">{{ instructor.user.get_gender_display_text }}</div>
+                        <div class="info-value">{{ instructor.user.get_gender_display|default:"Not specified" }}</div>
                     </div>
                     <div class="info-row">
                         <div class="info-label">Location:</div>
@@ -320,8 +402,8 @@
                 <div class="info-card">
                     <h6><i class="isax isax-teacher me-2"></i>Professional Information</h6>
                     <div class="info-row">
-                        <div class="info-label">Hourly Rate:</div>
-                        <div class="info-value">${{ instructor.hourly_rate|floatformat:2 }}/hour</div>
+                        <div class="info-label">Specialization:</div>
+                        <div class="info-value">{{ instructor.specialization|default:"Not provided" }}</div>
                     </div>
                     <div class="info-row">
                         <div class="info-label">Experience:</div>
@@ -347,57 +429,21 @@
                         <div class="info-value">{{ instructor.total_sessions }}</div>
                     </div>
                     <div class="info-row">
-                        <div class="info-label">Status:</div>
+                        <div class="info-label">Certifications:</div>
+                        <div class="info-value">{{ instructor.certifications|default:"Not provided" }}</div>
+                    </div>
+                    <div class="info-row">
+                        <div class="info-label">Stripe Account:</div>
                         <div class="info-value">
-                            {% if instructor.is_approved %}
-                                <span class="badge bg-success">Approved</span>
+                            {% if instructor.has_stripe_connected %}
+                                <span class="badge bg-success">Connected</span>
                             {% else %}
-                                <span class="badge bg-warning text-dark">Pending</span>
+                                <span class="badge bg-warning text-dark">Not Connected</span>
                             {% endif %}
                         </div>
                     </div>
                 </div>
             </div>
-
-            <div class="col-12">
-                <div class="info-card">
-                    <h6><i class="isax isax-book me-2"></i>Subjects</h6>
-                    <div>
-                        {% for subject in instructor.get_subjects_list %}
-                            <span class="subject-badge">{{ subject }}</span>
-                        {% empty %}
-                            <p class="text-muted">No subjects listed</p>
-                        {% endfor %}
-                    </div>
-                </div>
-            </div>
-
-            {% if instructor.bio %}
-            <div class="col-12">
-                <div class="info-card">
-                    <h6><i class="isax isax-document-text me-2"></i>Bio</h6>
-                    <p class="mb-0">{{ instructor.bio }}</p>
-                </div>
-            </div>
-            {% endif %}
-
-            {% if instructor.education %}
-            <div class="col-12">
-                <div class="info-card">
-                    <h6><i class="isax isax-award me-2"></i>Education</h6>
-                    <p class="mb-0">{{ instructor.education|linebreaks }}</p>
-                </div>
-            </div>
-            {% endif %}
-
-            {% if instructor.certifications %}
-            <div class="col-12">
-                <div class="info-card">
-                    <h6><i class="isax isax-medal-star me-2"></i>Certifications</h6>
-                    <p class="mb-0">{{ instructor.certifications|linebreaks }}</p>
-                </div>
-            </div>
-            {% endif %}
 
             {% if instructor.languages %}
             <div class="col-12">
@@ -407,38 +453,113 @@
                         {% for language in instructor.get_languages_list %}
                             <span class="subject-badge">{{ language }}</span>
                         {% empty %}
-                            <p class="text-muted">No languages listed</p>
+                            <p class="text-muted mb-0">No languages listed</p>
                         {% endfor %}
                     </div>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if instructor.user.bio %}
+            <div class="col-12">
+                <div class="info-card">
+                    <h6><i class="isax isax-document-text me-2"></i>Bio</h6>
+                    <p class="mb-0">{{ instructor.user.bio }}</p>
+                </div>
+            </div>
+            {% endif %}
+
+            {% if education %}
+            <div class="col-12">
+                <div class="info-card">
+                    <h6><i class="isax isax-award me-2"></i>Education</h6>
+                    {% for edu in education %}
+                    <div class="info-row">
+                        <div class="info-label">{{ edu.degree }}</div>
+                        <div class="info-value">
+                            {{ edu.university }}<br>
+                            <small class="text-muted">
+                                {{ edu.from_date|date:"Y" }} - {{ edu.to_date|date:"Y"|default:"Present" }}
+                            </small>
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+            {% endif %}
+
+            {% if experience %}
+            <div class="col-12">
+                <div class="info-card">
+                    <h6><i class="isax isax-briefcase me-2"></i>Work Experience</h6>
+                    {% for exp in experience %}
+                    <div class="info-row">
+                        <div class="info-label">{{ exp.position }}</div>
+                        <div class="info-value">
+                            {{ exp.company }}<br>
+                            <small class="text-muted">
+                                {{ exp.from_date|date:"M Y" }} - {{ exp.to_date|date:"M Y"|default:"Present" }}
+                            </small>
+                        </div>
+                    </div>
+                    {% endfor %}
                 </div>
             </div>
             {% endif %}
         </div>
     </div>
 
-    <!-- Sessions Tab -->
+    <div class="tab-pane fade" id="documents" role="tabpanel">
+        {% if documents %}
+            {% for doc in documents %}
+            <div class="document-item">
+                <div class="d-flex align-items-center flex-grow-1">
+                    <i class="isax isax-document-text fs-4 text-primary me-3"></i>
+                    <div>
+                        <h6 class="mb-0">{{ doc.document_name }}</h6>
+                        <small class="text-muted">{{ doc.get_document_type_display }} • Uploaded {{ doc.uploaded_at|date:"M d, Y" }}</small>
+                    </div>
+                </div>
+                <div class="d-flex align-items-center gap-2">
+                    <span class="document-status {{ doc.status }}">{{ doc.get_status_display }}</span>
+                    <a href="{{ doc.document_file.url }}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill">
+                        <i class="isax isax-eye me-1"></i>View
+                    </a>
+                </div>
+            </div>
+            {% endfor %}
+        {% else %}
+            <div class="info-card text-center py-5">
+                <i class="isax isax-document-upload fs-1 text-muted mb-3 d-block"></i>
+                <p class="text-muted mb-0">No documents uploaded yet</p>
+            </div>
+        {% endif %}
+    </div>
+
     <div class="tab-pane fade" id="sessions" role="tabpanel">
         {% if sessions %}
             {% for session in sessions %}
             <div class="session-card">
                 <div class="row align-items-center">
                     <div class="col-lg-8">
-                        <h6 class="mb-1">{{ session.subject }}</h6>
+                        <h6 class="mb-1">{{ session.title }}</h6>
                         <p class="text-muted mb-2 small">{{ session.description|truncatewords:20 }}</p>
                         <div class="d-flex align-items-center gap-3 flex-wrap">
                             <span class="small">
                                 <i class="isax isax-clock me-1"></i>{{ session.duration }} min
                             </span>
                             <span class="small">
-                                <i class="isax isax-dollar-circle me-1"></i>${{ session.base_price|floatformat:2 }}
+                                <i class="isax isax-category me-1"></i>{{ session.subject.name }}
                             </span>
                             <span class="small">
-                                <i class="isax isax-calendar-tick me-1"></i>{{ session.get_bookings_count }} bookings
+                                <i class="isax isax-location me-1"></i>{{ session.get_session_type_display }}
                             </span>
                             {% if session.status == 'active' %}
                                 <span class="badge bg-success">Active</span>
+                            {% elif session.status == 'pending' %}
+                                <span class="badge bg-warning text-dark">Pending</span>
                             {% else %}
-                                <span class="badge bg-secondary">{{ session.get_status_display }}</span>
+                                <span class="badge bg-secondary">Inactive</span>
                             {% endif %}
                         </div>
                     </div>
@@ -451,24 +572,22 @@
         {% else %}
             <div class="info-card text-center py-5">
                 <i class="isax isax-book fs-1 text-muted mb-3 d-block"></i>
-                <p class="text-muted">No sessions created yet</p>
+                <p class="text-muted mb-0">No sessions created yet</p>
             </div>
         {% endif %}
     </div>
 
-    <h5 class="mb-4">Recent 10 Bookings</h5>
-    <!-- Bookings Tab -->
     <div class="tab-pane fade" id="bookings" role="tabpanel">
         {% if recent_bookings %}
         <div class="info-card">
             <div class="table-responsive">
-                <table class="table table-hover">
+                <table class="table table-hover mb-0">
                     <thead>
                         <tr>
                             <th>Booking ID</th>
                             <th>Student</th>
                             <th>Session</th>
-                            <th>Date</th>
+                            <th>Date & Time</th>
                             <th>Amount</th>
                             <th>Status</th>
                         </tr>
@@ -476,16 +595,23 @@
                     <tbody>
                         {% for booking in recent_bookings %}
                         <tr>
-                            <td>{{ booking.booking_id }}</td>
+                            <td>
+                                <a href="{% url 'admins:booking_detail' booking.id %}" class="text-primary">
+                                    {{ booking.booking_id }}
+                                </a>
+                            </td>
                             <td>
                                 <div class="d-flex align-items-center">
                                     <img src="{{ booking.student.get_avatar }}" alt="{{ booking.student.get_full_name }}" class="booking-avatar me-2">
                                     <span>{{ booking.student.get_full_name }}</span>
                                 </div>
                             </td>
-                            <td>{{ booking.session.subject|truncatewords:5 }}</td>
-                            <td>{{ booking.scheduled_date|date:"M d, Y" }}</td>
-                            <td>${{ booking.final_amount|floatformat:2 }}</td>
+                            <td>{{ booking.session.title|truncatewords:5 }}</td>
+                            <td>
+                                {{ booking.scheduled_date|date:"M d, Y" }}<br>
+                                <small class="text-muted">{{ booking.scheduled_time|time:"g:i A" }}</small>
+                            </td>
+                            <td class="fw-medium">${{ booking.final_amount|floatformat:2 }}</td>
                             <td>
                                 {% if booking.status == 'completed' %}
                                     <span class="badge bg-success">Completed</span>
@@ -506,12 +632,11 @@
         {% else %}
             <div class="info-card text-center py-5">
                 <i class="isax isax-calendar-remove fs-1 text-muted mb-3 d-block"></i>
-                <p class="text-muted">No bookings yet</p>
+                <p class="text-muted mb-0">No bookings yet</p>
             </div>
         {% endif %}
     </div>
 
-    <!-- Reviews Tab -->
     <div class="tab-pane fade" id="reviews" role="tabpanel">
         {% if recent_reviews %}
             {% for review in recent_reviews %}
@@ -540,28 +665,10 @@
         {% else %}
             <div class="info-card text-center py-5">
                 <i class="isax isax-star fs-1 text-muted mb-3 d-block"></i>
-                <p class="text-muted">No reviews yet</p>
+                <p class="text-muted mb-0">No reviews yet</p>
             </div>
         {% endif %}
     </div>
 </div>
 
 {% endblock %}
-
-{% block extra_js %}
-<script>
-$(document).ready(function() {
-    // Initialize Bootstrap tabs
-    var triggerTabList = [].slice.call(document.querySelectorAll('#instructorTabs button'))
-    triggerTabList.forEach(function (triggerEl) {
-        var tabTrigger = new bootstrap.Tab(triggerEl)
-        
-        triggerEl.addEventListener('click', function (event) {
-            event.preventDefault()
-            tabTrigger.show()
-        })
-    })
-});
-</script>
-{% endblock %}
-    

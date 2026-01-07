@@ -43,12 +43,6 @@
             </div>
             <div class="col-md-4">
                 <div class="mb-3">
-                    <h6>User Name</h6>
-                    <span>{{ user.username }}</span>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="mb-3">
                     <h6>Phone Number</h6>
                     <span>{{ user.phone|default:"Not provided" }}</span>
                 </div>
@@ -94,8 +88,8 @@
         <div class="row">
             <div class="col-md-4">
                 <div class="mb-3">
-                    <h6>Hourly Rate</h6>
-                    <span>${{ instructor_profile.hourly_rate }}</span>
+                    <h6>Specialization</h6>
+                    <span>{{ instructor_profile.specialization|default:"Not provided" }}</span>
                 </div>
             </div>
             <div class="col-md-4">
@@ -136,18 +130,6 @@
                         {% else %}
                             Not provided
                         {% endif %}
-                    </span>
-                </div>
-            </div>
-            <div class="col-md-12">
-                <div class="mb-3">
-                    <h6>Subjects</h6>
-                    <span>
-                        {% for subject in instructor_profile.get_subjects_list %}
-                            <span class="badge bg-primary me-1">{{ subject }}</span>
-                        {% empty %}
-                            Not provided
-                        {% endfor %}
                     </span>
                 </div>
             </div>

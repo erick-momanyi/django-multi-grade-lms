@@ -1,5 +1,5 @@
 {% extends 'admins/base.html' %}
-{% load static humanize%}
+{% load static humanize %}
 
 {% block title %}Manage Instructors | Levchary{% endblock %}
 
@@ -19,12 +19,17 @@
         box-shadow: 0 2px 8px rgba(0,0,0,0.08);
         border-left: 3px solid #e9ecef;
         height: 100%;
+        transition: all 0.3s ease;
+    }
+
+    .stats-card:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        transform: translateY(-2px);
     }
 
     .stats-card.primary { border-left-color: #FF6B35; }
     .stats-card.success { border-left-color: #28a745; }
     .stats-card.warning { border-left-color: #ffc107; }
-    .stats-card.info { border-left-color: #17a2b8; }
 
     .stats-value {
         font-size: 1.75rem;
@@ -37,6 +42,8 @@
         font-size: 0.875rem;
         color: #6c757d;
         font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
     }
 
     .filter-card {
@@ -54,11 +61,13 @@
         box-shadow: 0 2px 8px rgba(0,0,0,0.08);
         margin-bottom: 1rem;
         transition: all 0.3s ease;
+        border: 1px solid #f1f1f1;
     }
 
     .instructor-card:hover {
         box-shadow: 0 4px 12px rgba(0,0,0,0.12);
         transform: translateY(-2px);
+        border-color: #FF6B35;
     }
 
     .instructor-avatar {
@@ -66,6 +75,7 @@
         height: 60px;
         border-radius: 50%;
         object-fit: cover;
+        border: 2px solid #f1f1f1;
     }
 
     .status-badge {
@@ -73,12 +83,6 @@
         border-radius: 20px;
         font-size: 0.75rem;
         font-weight: 600;
-    }
-
-    .action-btn {
-        padding: 0.35rem 0.75rem;
-        font-size: 0.8rem;
-        border-radius: 6px;
     }
 
     .search-box {
@@ -95,11 +99,6 @@
         top: 50%;
         transform: translateY(-50%);
         color: #6c757d;
-    }
-
-    .filter-btn-group .btn {
-        font-size: 0.875rem;
-        padding: 0.5rem 1rem;
     }
 
     .instructor-stats {
@@ -127,48 +126,65 @@
     .pagination {
         margin-top: 1.5rem;
     }
+
+    .dropdown-menu {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        border: none;
+    }
+
+    .dropdown-item {
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+    }
+
+    .dropdown-item i {
+        width: 20px;
+    }
+
+    @media (max-width: 991px) {
+        .instructor-stats {
+            margin-top: 1rem;
+        }
+
+        .instructor-card .text-end {
+            text-align: left !important;
+            margin-top: 1rem;
+        }
+    }
 </style>
 {% endblock %}
 
 {% block dashboard_content %}
 
-<!-- Statistics Cards -->
 <div class="row g-3 mb-4">
-    <div class="col-xl-3 col-lg-6 col-md-6">
+    <div class="col-xl-4 col-lg-4 col-md-6">
         <div class="stats-card primary">
             <div class="stats-label">Total Instructors</div>
-            <div class="stats-value">{{ total_instructors }}</div>
+            <div class="stats-value">{{ stats.total }}</div>
         </div>
     </div>
-    <div class="col-xl-3 col-lg-6 col-md-6">
+    <div class="col-xl-4 col-lg-4 col-md-6">
         <div class="stats-card success">
             <div class="stats-label">Approved</div>
-            <div class="stats-value">{{ approved_instructors }}</div>
+            <div class="stats-value">{{ stats.approved }}</div>
         </div>
     </div>
-    <div class="col-xl-3 col-lg-6 col-md-6">
+    <div class="col-xl-4 col-lg-4 col-md-6">
         <div class="stats-card warning">
             <div class="stats-label">Pending Approval</div>
-            <div class="stats-value">{{ pending_instructors }}</div>
-        </div>
-    </div>
-    <div class="col-xl-3 col-lg-6 col-md-6">
-        <div class="stats-card info">
-            <div class="stats-label">Total Earnings</div>
-            <div class="stats-value">${{ total_platform_earnings|floatformat:0|intcomma }}</div>
+            <div class="stats-value">{{ stats.pending }}</div>
         </div>
     </div>
 </div>
 
-<!-- Filters -->
 <div class="filter-card">
     <form method="get" action="{% url 'admins:instructors' %}">
         <div class="row g-3 align-items-end">
-            <div class="col-lg-4">
+            <div class="col-lg-6">
                 <label class="form-label">Search</label>
                 <div class="search-box">
                     <i class="isax isax-search-normal-1"></i>
-                    <input type="text" name="search" class="form-control" placeholder="Search by name, email, or subject..." value="{{ search_query }}">
+                    <input type="text" name="search" class="form-control" placeholder="Search by name, email, or specialization..." value="{{ search_query }}">
                 </div>
             </div>
             <div class="col-lg-3">
@@ -180,35 +196,24 @@
                 </select>
             </div>
             <div class="col-lg-3">
-                <label class="form-label">Sort By</label>
-                <select name="sort" class="form-select">
-                    <option value="-created_at" {% if sort_by == '-created_at' %}selected{% endif %}>Newest First</option>
-                    <option value="created_at" {% if sort_by == 'created_at' %}selected{% endif %}>Oldest First</option>
-                    <option value="-total_bookings" {% if sort_by == '-total_bookings' %}selected{% endif %}>Most Bookings</option>
-                    <option value="-total_earnings" {% if sort_by == '-total_earnings' %}selected{% endif %}>Highest Earnings</option>
-                    <option value="-rating" {% if sort_by == '-rating' %}selected{% endif %}>Highest Rating</option>
-                </select>
-            </div>
-            <div class="col-lg-2">
                 <button type="submit" class="btn btn-primary w-100">
-                    <i class="isax isax-filter-search me-1"></i>Apply
+                    <i class="isax isax-filter-search me-1"></i>Apply Filters
                 </button>
             </div>
         </div>
     </form>
 </div>
 
-<!-- Instructors List -->
 {% if instructors %}
     {% for instructor in instructors %}
     <div class="instructor-card">
         <div class="row align-items-center">
-            <div class="col-lg-6">
+            <div class="col-lg-5">
                 <div class="d-flex align-items-center">
                     <img src="{{ instructor.user.get_avatar }}" alt="{{ instructor.user.get_full_name }}" class="instructor-avatar me-3">
                     <div class="flex-grow-1">
                         <h6 class="mb-1">
-                            <a href="{% url 'admins:instructor_detail' instructor.id %}" class="text-dark">
+                            <a href="{% url 'admins:instructor_detail' instructor.id %}" class="text-dark text-decoration-none">
                                 {{ instructor.user.get_full_name }}
                             </a>
                             {% if instructor.user.is_verified %}
@@ -216,7 +221,10 @@
                             {% endif %}
                         </h6>
                         <p class="text-muted mb-1 small">{{ instructor.user.email }}</p>
-                        <div class="d-flex align-items-center gap-2">
+                        {% if instructor.specialization %}
+                        <p class="text-muted mb-1 small"><i class="isax isax-briefcase me-1"></i>{{ instructor.specialization }}</p>
+                        {% endif %}
+                        <div class="d-flex align-items-center gap-2 mt-2">
                             {% if instructor.is_approved %}
                                 <span class="status-badge bg-success text-white">Approved</span>
                             {% else %}
@@ -227,7 +235,7 @@
                     </div>
                 </div>
             </div>
-            <div class="col-lg-4">
+            <div class="col-lg-5">
                 <div class="instructor-stats">
                     <div class="instructor-stat-item">
                         <i class="isax isax-book"></i>
@@ -235,21 +243,21 @@
                     </div>
                     <div class="instructor-stat-item">
                         <i class="isax isax-calendar-tick"></i>
-                        <span><strong>{{ instructor.get_total_bookings }}</strong> Bookings</span>
+                        <span><strong>{{ instructor.total_bookings }}</strong> Bookings</span>
                     </div>
                     <div class="instructor-stat-item">
                         <i class="isax isax-star"></i>
-                        <span><strong>{{ instructor.rating|floatformat:1|default:0 }}</strong> Rating</span>
+                        <span><strong>{{ instructor.rating|floatformat:1 }}</strong> ({{ instructor.total_reviews }})</span>
                     </div>
                     <div class="instructor-stat-item">
                         <i class="isax isax-dollar-circle"></i>
-                        <span><strong>${{ instructor.total_earnings|default:0|floatformat:2 }}</strong></span>
+                        <span><strong>${{ instructor.total_earnings|floatformat:0|intcomma }}</strong></span>
                     </div>
                 </div>
             </div>
             <div class="col-lg-2 text-end">
                 <div class="dropdown">
-                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle rounded-pill" type="button" data-bs-toggle="dropdown">
                         Actions
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end">
@@ -293,13 +301,14 @@
     </div>
     {% endfor %}
 
-    <!-- Pagination -->
     {% if instructors.has_other_pages %}
     <nav aria-label="Page navigation">
         <ul class="pagination justify-content-center">
             {% if instructors.has_previous %}
             <li class="page-item">
-                <a class="page-link" href="?page={{ instructors.previous_page_number }}&status={{ status_filter }}&search={{ search_query }}&sort={{ sort_by }}">Previous</a>
+                <a class="page-link" href="?page={{ instructors.previous_page_number }}&status={{ status_filter }}&search={{ search_query }}">
+                    <i class="isax isax-arrow-left-2 me-1"></i>Previous
+                </a>
             </li>
             {% endif %}
 
@@ -307,13 +316,15 @@
                 {% if instructors.number == num %}
                 <li class="page-item active"><a class="page-link" href="#">{{ num }}</a></li>
                 {% elif num > instructors.number|add:'-3' and num < instructors.number|add:'3' %}
-                <li class="page-item"><a class="page-link" href="?page={{ num }}&status={{ status_filter }}&search={{ search_query }}&sort={{ sort_by }}">{{ num }}</a></li>
+                <li class="page-item"><a class="page-link" href="?page={{ num }}&status={{ status_filter }}&search={{ search_query }}">{{ num }}</a></li>
                 {% endif %}
             {% endfor %}
 
             {% if instructors.has_next %}
             <li class="page-item">
-                <a class="page-link" href="?page={{ instructors.next_page_number }}&status={{ status_filter }}&search={{ search_query }}&sort={{ sort_by }}">Next</a>
+                <a class="page-link" href="?page={{ instructors.next_page_number }}&status={{ status_filter }}&search={{ search_query }}">
+                    Next<i class="isax isax-arrow-right-3 ms-1"></i>
+                </a>
             </li>
             {% endif %}
         </ul>
@@ -325,7 +336,13 @@
         <div class="card-body text-center py-5">
             <i class="isax isax-teacher fs-1 text-muted mb-3 d-block"></i>
             <h5 class="text-muted">No instructors found</h5>
-            <p class="text-muted">Try adjusting your filters or search query.</p>
+            <p class="text-muted mb-0">
+                {% if search_query or status_filter != 'all' %}
+                    Try adjusting your filters or search query.
+                {% else %}
+                    No instructors have registered yet.
+                {% endif %}
+            </p>
         </div>
     </div>
 {% endif %}

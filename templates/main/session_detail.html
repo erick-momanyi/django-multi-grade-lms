@@ -1,7 +1,7 @@
 {% extends 'base.html' %}
 {% load static %}
 
-{% block title %}{{ session.subject }} - Levchary{% endblock %}
+{% block title %}{{ session.title }} - Levchary{% endblock %}
 
 {% block extra_css %}
 <style>
@@ -52,35 +52,6 @@
         font-size: 18px;
     }
     
-    .ordered-list {
-        padding-left: 20px;
-    }
-    
-    .ordered-list .list-items {
-        padding: 5px 0;
-    }
-    
-    .preview-link {
-        color: #6366f1;
-        text-decoration: none;
-        font-weight: 500;
-    }
-    
-    .preview-link:hover {
-        text-decoration: underline;
-    }
-    
-    .name-link {
-        font-size: 18px;
-        font-weight: 600;
-        color: #1e293b;
-        text-decoration: none;
-    }
-    
-    .name-link:hover {
-        color: #6366f1;
-    }
-    
     .btn-wish {
         border: 1px solid #e2e8f0;
         color: #64748b;
@@ -100,20 +71,6 @@
         padding: 12px 24px;
         font-weight: 600;
         font-size: 16px;
-    }
-    
-    .post-btn {
-        background: #6366f1;
-        color: #fff;
-        padding: 12px 40px;
-        border: none;
-        border-radius: 8px;
-        font-weight: 600;
-        transition: all 0.3s ease;
-    }
-    
-    .post-btn:hover {
-        background: #4f46e5;
     }
     
     .cou-features ul {
@@ -158,52 +115,6 @@
         font-weight: 600;
     }
     
-    /* Pricing Table Styles */
-    .pricing-table {
-        width: 100%;
-        border-collapse: collapse;
-        margin-top: 15px;
-    }
-    
-    .pricing-table thead {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        color: white;
-    }
-    
-    .pricing-table th {
-        padding: 12px;
-        text-align: left;
-        font-weight: 600;
-        font-size: 14px;
-    }
-    
-    .pricing-table td {
-        padding: 12px;
-        border-bottom: 1px solid #f1f5f9;
-        font-size: 14px;
-    }
-    
-    .pricing-table tbody tr:hover {
-        background: #f8fafc;
-    }
-    
-    .pricing-table .highlight-row {
-        background: #fef3c7;
-    }
-    
-    .pricing-table .highlight-row:hover {
-        background: #fde68a;
-    }
-    
-    .savings-badge {
-        background: #10b981;
-        color: white;
-        padding: 2px 8px;
-        border-radius: 12px;
-        font-size: 12px;
-        font-weight: 600;
-    }
-    
     .discount-badge {
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         color: white;
@@ -228,6 +139,35 @@
         border-radius: 8px;
         margin-bottom: 10px;
         border-left: 3px solid #10b981;
+    }
+
+    .session-type-badge {
+        font-size: 0.75rem;
+        padding: 0.35rem 0.75rem;
+        margin-right: 0.5rem;
+    }
+
+    .instructor-avatar {
+        width: 48px;
+        height: 48px;
+        border-radius: 50%;
+        object-fit: cover;
+    }
+
+    .name-link {
+        font-size: 18px;
+        font-weight: 600;
+        color: #1e293b;
+        text-decoration: none;
+    }
+    
+    .name-link:hover {
+        color: #6366f1;
+    }
+
+    .booking-cta-card {
+        position: sticky;
+        top: 100px;
     }
 </style>
 {% endblock %}
@@ -261,27 +201,33 @@
                 <div class="card bg-light">
                     <div class="card-body d-lg-flex align-items-center">
                         <div class="position-relative">
-                            <img class="img-fluid rounded-2" src="{% if session.cover_image %}{{ session.cover_image.url }}{% else %}{% static 'img/course/video-bg.jpg' %}{% endif %}" alt="{{ session.subject }}" style="max-width: 400px;">
+                            <img class="img-fluid rounded-2" src="{% if session.get_cover_image %}{{ session.get_cover_image }}{% else %}{% static 'img/course/video-bg.jpg' %}{% endif %}" alt="{{ session.title }}" style="max-width: 400px;">
                             <div class="play-icon">
                                 <i class="ti ti-video"></i>
                             </div>
                         </div>
                         <div class="w-100 ps-lg-4">
-                            <h3 class="mb-2">{{ session.subject }}</h3>
+                            <h3 class="mb-2">{{ session.title }}</h3>
+                            {% if session.subject %}
+                            <p class="text-muted mb-2"><strong>Subject:</strong> {{ session.subject.name }}</p>
+                            {% endif %}
                             <p class="fs-14 mb-3">{{ session.description|truncatewords:30 }}</p>
                             <div class="d-flex align-items-center gap-2 gap-sm-3 gap-xl-4 flex-wrap my-3 my-sm-0">
-                                <p class="fw-medium d-flex align-items-center mb-0">
-                                    <i class="isax isax-clock me-2"></i>{{ session.duration }} minutes
-                                </p>
-                                <p class="fw-medium d-flex align-items-center mb-0">
-                                    <i class="isax isax-video me-2"></i>Online Session
-                                </p>
+                                {% for type in session_types_list %}
+                                <span class="badge badge-soft-{% if type == 'virtual' %}primary{% else %}success{% endif %} session-type-badge">
+                                    {% if type == 'virtual' %}
+                                    <i class="isax isax-video me-1"></i>Virtual
+                                    {% else %}
+                                    <i class="isax isax-location me-1"></i>In-Person
+                                    {% endif %}
+                                </span>
+                                {% endfor %}
                                 {% if has_group_discount %}
                                 <p class="fw-medium d-flex align-items-center mb-0 text-success">
                                     <i class="isax isax-profile-2user me-2"></i>Group Discount Available
                                 </p>
                                 {% endif %}
-                                {% if bookings_stats.total_bookings > 0 %}
+                                {% if bookings_stats.total_students > 0 %}
                                 <span class="bookings-badge">
                                     {{ bookings_stats.total_students }} student{% if bookings_stats.total_students != 1 %}s{% endif %} enrolled
                                 </span>
@@ -289,14 +235,14 @@
                             </div>
                             <div class="d-sm-flex align-items-center justify-content-sm-between mt-3">
                                 <div class="d-flex align-items-center">
-                                    <div class="avatar avatar-lg">
-                                        <img class="rounded-circle" src="{{ session.instructor.get_avatar }}" alt="{{ session.instructor.get_full_name }}">
-                                    </div>
+                                    <a href="{% url 'main:instructor_detail' session.instructor.id %}">
+                                        <img class="instructor-avatar" src="{{ session.instructor.get_avatar }}" alt="{{ session.instructor.get_full_name }}">
+                                    </a>
                                     <div class="ms-2">
-                                        <h5 class="fs-18 fw-semibold">
-                                            <a href="#">{{ session.instructor.get_full_name }}</a>
+                                        <h5 class="fs-18 fw-semibold mb-0">
+                                            <a href="{% url 'main:instructor_detail' session.instructor.id %}">{{ session.instructor.get_full_name }}</a>
                                         </h5>
-                                        <p class="fs-14 mb-0">Instructor</p>
+                                        <p class="fs-14 mb-0 text-muted">Instructor</p>
                                     </div>
                                 </div>
                                 {% if instructor_profile %}
@@ -308,7 +254,7 @@
                                         <i class="fa-solid fa-star text-gray-1 me-1"></i>
                                         {% endif %}
                                     {% endfor %}
-                                    <p class="fs-14 mb-0">
+                                    <p class="fs-14 mb-0 ms-2">
                                         <span class="text-gray-9">{{ instructor_profile.rating|floatformat:1 }}</span> ({{ instructor_profile.total_reviews }})
                                     </p>
                                 </div>
@@ -331,33 +277,41 @@
                             
                             <h6 class="mb-2 mt-4">Session Details</h6>
                             <ul class="custom-list mb-3">
-                                <li class="list-item">Duration: {{ session.duration }} minutes ({{ session.duration_hours|floatformat:1 }} hour{% if session.duration_hours > 1 %}s{% endif %})</li>
-                                <li class="list-item">Format: Live online video session</li>
-                                <li class="list-item">Base Price: ${{ session.base_price }} per student</li>
+                                {% if session.subject %}
+                                <li class="list-item">Subject: {{ session.subject.name }}</li>
+                                {% endif %}
+                                {% for type in session_types_list %}
+                                <li class="list-item">Format: {% if type == 'virtual' %}Live virtual video session{% else %}In-person session{% endif %}</li>
+                                {% endfor %}
                                 <li class="list-item">Booking Type: Individual or Group</li>
                                 {% if has_group_discount %}
-                                <li class="list-item">Group Discount: {{ session.group_discount_per_student|floatformat:1 }}% off per additional student (max {{ session.max_group_discount|floatformat:1 }}%)</li>
+                                <li class="list-item">Group Discount: {{ session.subject.group_discount_per_student|floatformat:0 }}% off per additional student (max {{ session.subject.max_group_discount|floatformat:0 }}%)</li>
                                 {% endif %}
                                 <li class="list-item">Flexible scheduling based on instructor availability</li>
                             </ul>
                             
                             <h6 class="mb-2 mt-4">What You'll Get</h6>
                             <ul class="custom-list mb-3">
-                                <li class="list-item">Live interactive video session</li>
-                                <li class="list-item">Direct Q&A with the instructor</li>
+                                <li class="list-item">Live interactive session with expert instructor</li>
+                                <li class="list-item">Direct Q&A and personalized guidance</li>
                                 <li class="list-item">Session materials and resources</li>
                                 <li class="list-item">Certificate upon completion</li>
+                                {% if 'virtual' in session_types_list %}
                                 <li class="list-item">Meeting link provided after booking</li>
+                                {% endif %}
+                                {% if 'in_person' in session_types_list %}
+                                <li class="list-item">Location details shared after booking</li>
+                                {% endif %}
                             </ul>
                         </div>
                     </div>
                     
-                    <!-- Group Pricing Table -->
+                    <!-- Group Pricing Info -->
                     {% if has_group_discount %}
                     <div class="card mb-4">
                         <div class="card-body">
                             <h5 class="subs-title mb-3">
-                                <i class="isax isax-profile-2user me-2"></i>Group Booking Pricing
+                                <i class="isax isax-profile-2user me-2"></i>Group Booking Benefits
                             </h5>
                             
                             <div class="group-discount-info">
@@ -365,8 +319,8 @@
                                     <i class="fa-solid fa-tag me-2"></i>Save More with Group Bookings!
                                 </h6>
                                 <p class="mb-0">
-                                    Book with friends and save! Get <strong>{{ session.group_discount_per_student|floatformat:0 }}% off per additional student</strong>, 
-                                    up to a maximum discount of <strong>{{ session.max_group_discount|floatformat:0 }}%</strong>.
+                                    Book with friends and save! Get <strong>{{ session.subject.group_discount_per_student|floatformat:0 }}% off per additional student</strong>, 
+                                    up to a maximum discount of <strong>{{ session.subject.max_group_discount|floatformat:0 }}%</strong>.
                                 </p>
                             </div>
                             
@@ -427,13 +381,13 @@
                             <h5 class="subs-title mb-4">About the Instructor</h5>
                             <div class="d-flex align-items-center justify-content-between mt-4 gap-2 flex-wrap">
                                 <div class="d-flex align-items-center">
-                                    <div class="avatar avatar-lg">
-                                        <img class="rounded-circle" src="{{ session.instructor.get_avatar }}" alt="{{ session.instructor.get_full_name }}">
-                                    </div>
+                                    <a href="{% url 'main:instructor_detail' session.instructor.id %}">
+                                        <img class="instructor-avatar" src="{{ session.instructor.get_avatar }}" alt="{{ session.instructor.get_full_name }}">
+                                    </a>
                                     <div class="ms-2">
-                                        <a href="#" class="name-link">{{ session.instructor.get_full_name }}</a>
+                                        <a href="{% url 'main:instructor_detail' session.instructor.id %}" class="name-link">{{ session.instructor.get_full_name }}</a>
                                         {% if instructor_profile %}
-                                        <p class="mb-0 fs-14">{{ instructor_profile.subjects|truncatewords:5 }}</p>
+                                        <p class="mb-0 fs-14 text-muted">{{ instructor_profile.specialization|truncatewords:5 }}</p>
                                         {% endif %}
                                     </div>
                                 </div>
@@ -457,32 +411,70 @@
                                     <i class="isax isax-briefcase me-2"></i>{{ instructor_profile.experience_years }} Years Experience
                                 </p>
                                 <p class="fw-medium d-flex align-items-center fs-14 mb-0">
-                                    <i class="isax isax-book me-2"></i>{{ instructor_profile.total_sessions }} Sessions
+                                    <i class="isax isax-book me-2"></i>{{ total_sessions }} Sessions
                                 </p>
                                 <p class="fw-medium d-flex align-items-center fs-14 mb-0">
-                                    <i class="isax isax-profile-2user me-2"></i>{{ instructor_profile.total_reviews }} Reviews
+                                    <i class="isax isax-profile-2user me-2"></i>{{ total_students }} Students
                                 </p>
                             </div>
                             
                             <p>{{ instructor_profile.bio }}</p>
                             
-                            {% if instructor_profile.education %}
-                            <h6 class="fs-16 mb-2">Education:</h6>
-                            <p>{{ instructor_profile.education }}</p>
-                            {% endif %}
-                            
-                            {% if instructor_profile.certifications %}
-                            <h6 class="fs-16 mb-2">Certifications:</h6>
-                            <p>{{ instructor_profile.certifications }}</p>
-                            {% endif %}
-                            
-                            {% if instructor_profile.languages %}
+                            {% if languages %}
                             <h6 class="fs-16 mb-2">Languages:</h6>
-                            <p>{{ instructor_profile.languages }}</p>
+                            <p>{{ languages|join:", " }}</p>
+                            {% endif %}
+                            
+                            {% if certifications %}
+                            <h6 class="fs-16 mb-2">Certifications:</h6>
+                            <ul class="mb-3">
+                                {% for cert in certifications %}
+                                <li>{{ cert }}</li>
+                                {% endfor %}
+                            </ul>
                             {% endif %}
                             {% endif %}
                         </div>
                     </div>
+
+                    <!-- Education -->
+                    {% if education_list %}
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <h5 class="subs-title mb-4">Education</h5>
+                            {% for edu in education_list %}
+                            <div class="{% if not forloop.last %}mb-3 pb-3 border-bottom{% endif %}">
+                                <h6 class="mb-1">{{ edu.degree }} in {{ edu.field_of_study }}</h6>
+                                <p class="text-muted mb-1">{{ edu.institution }}</p>
+                                <p class="text-muted small mb-0">
+                                    {{ edu.from_date|date:"Y" }} - {% if edu.to_date %}{{ edu.to_date|date:"Y" }}{% else %}Present{% endif %}
+                                </p>
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
+
+                    <!-- Experience -->
+                    {% if experience_list %}
+                    <div class="card mb-4">
+                        <div class="card-body">
+                            <h5 class="subs-title mb-4">Experience</h5>
+                            {% for exp in experience_list %}
+                            <div class="{% if not forloop.last %}mb-3 pb-3 border-bottom{% endif %}">
+                                <h6 class="mb-1">{{ exp.job_title }}</h6>
+                                <p class="text-muted mb-1">{{ exp.company }}</p>
+                                <p class="text-muted small mb-2">
+                                    {{ exp.from_date|date:"M Y" }} - {% if exp.to_date %}{{ exp.to_date|date:"M Y" }}{% else %}Present{% endif %}
+                                </p>
+                                {% if exp.description %}
+                                <p class="mb-0">{{ exp.description }}</p>
+                                {% endif %}
+                            </div>
+                            {% endfor %}
+                        </div>
+                    </div>
+                    {% endif %}
                     
                     <!-- Reviews -->
                     {% if reviews %}
@@ -512,6 +504,12 @@
                                 <p class="mb-0">{{ review.comment }}</p>
                             </div>
                             {% endfor %}
+                            
+                            {% if reviews.has_other_pages %}
+                            <div class="text-center mt-3">
+                                <a href="?reviews_page={{ reviews.next_page_number }}" class="btn btn-outline-primary btn-sm">Load More Reviews</a>
+                            </div>
+                            {% endif %}
                         </div>
                     </div>
                     {% endif %}
@@ -526,20 +524,18 @@
                                 <div class="col-md-6 mb-3">
                                     <div class="card">
                                         <div class="card-body">
-                                            {% if other_session.group_discount_per_student > 0 %}
+                                            {% if other_session.subject and other_session.subject.group_discount_per_student > 0 %}
                                             <span class="badge badge-sm bg-success mb-2">
                                                 <i class="isax isax-profile-2user me-1"></i>Group Discount
                                             </span>
                                             {% endif %}
-                                            <h6 class="mb-2">{{ other_session.subject|truncatewords:8 }}</h6>
+                                            <h6 class="mb-2">{{ other_session.title|truncatewords:8 }}</h6>
+                                            {% if other_session.subject %}
                                             <p class="fs-14 text-muted mb-2">
-                                                <i class="isax isax-clock me-1"></i>{{ other_session.duration }} minutes
+                                                <i class="isax isax-book me-1"></i>{{ other_session.subject.name }}
                                             </p>
+                                            {% endif %}
                                             <div class="d-flex justify-content-between align-items-center">
-                                                <div>
-                                                    <h5 class="text-secondary mb-0">${{ other_session.base_price }}</h5>
-                                                    <small class="text-muted">per student</small>
-                                                </div>
                                                 <a href="{% url 'main:session_detail' other_session.id %}" class="btn btn-sm btn-primary">
                                                     View Details
                                                 </a>
@@ -557,53 +553,35 @@
             
             <div class="col-lg-4">
                 <div class="course-sidebar-sec mt-0">
-                    <div class="card mb-4">
+                    <div class="card mb-4 booking-cta-card">
                         <div class="card-body">
-                            <div class="mb-4">
-                                <h2 class="text-success fs-30 mb-1">${{ session.base_price }}</h2>
-                                <p class="text-muted mb-0">per student</p>
-                                {% if has_group_discount %}
-                                <div class="discount-badge mt-2">
-                                    <i class="isax isax-profile-2user me-1"></i>
-                                    Save up to {{ session.max_group_discount|floatformat:0 }}% with groups!
-                                </div>
-                                {% endif %}
+                            {% if has_group_discount %}
+                            <div class="discount-badge text-center w-100 mb-3">
+                                <i class="isax isax-profile-2user me-1"></i>
+                                Save up to {{ session.subject.max_group_discount|floatformat:0 }}% with groups!
+                            </div>
+                            {% endif %}
+                            
+                            <div class="alert alert-info mb-3">
+                                <i class="fa-solid fa-info-circle me-2"></i>
+                                <small><strong>Flexible Pricing:</strong> Final pricing will be calculated based on your selected session type, duration, and group size during booking.</small>
                             </div>
                             
-                            <div class="d-flex justify-content-between gap-3 wishlist-btns">
-                                {% comment %} <a class="btn d-flex btn-wish" href="javascript:void(0);">
-                                    <i class="isax isax-heart me-1 fs-18"></i>Add to Wishlist
-                                </a> {% endcomment %}
+                            <div class="d-none justify-content-between gap-3 wishlist-btns mb-3">
                                 <a class="btn d-flex btn-wish" href="javascript:void(0);">
                                     <i class="ti ti-share me-1 fs-18"></i>Share
                                 </a>
                             </div>
                             
                             {% if session.can_book_status %}
-                            <a href="{% url 'students:booking' session.id %}" class="btn btn-primary w-100 mt-3 btn-enroll" data-bs-toggle="modal" data-bs-target="#bookingModal">
-                                Book This Session
+                            <a href="{% url 'students:booking' session.id %}" class="btn btn-primary w-100 btn-enroll">
+                                <i class="isax isax-calendar me-2"></i>Book This Session
                             </a>
                             <p class="text-center text-muted fs-12 mt-2 mb-0">Individual or group booking available</p>
                             {% else %}
-                            <button class="btn btn-secondary w-100 mt-3" disabled>
+                            <button class="btn btn-secondary w-100" disabled>
                                 {{ session.can_book_message }}
                             </button>
-                            {% endif %}
-
-                            {% if request.user.is_superuser %}
-                                {% if session.status == 'active' %}
-                                <a href="{% url 'admins:session_deactivate' session.id %}" class="btn btn-warning w-100 mt-3">
-                                    Deactivate Session
-                                </a>
-                                {% elif session.status == 'inactive' %}
-                                <a href="{% url 'admins:session_activate' session.id %}" class="btn btn-success w-100 mt-3">
-                                    Activate Session
-                                </a>
-                                {% elif session.status == 'pending' %}
-                                <a href="{% url 'admins:session_approve' session.id %}" class="btn btn-primary w-100 mt-3">
-                                    Approve Session
-                                </a>
-                                {% endif %}
                             {% endif %}
                         </div>
                     </div>
@@ -611,15 +589,22 @@
                     <div class="card mb-4">
                         <div class="card-body">
                             <h5 class="subs-title mb-4">This Session Includes</h5>
-                            <p class="mb-3">
-                                <i class="isax isax-clock me-2"></i>{{ session.duration }} minutes live session
-                            </p>
+                            {% if 'virtual' in session_types_list %}
                             <p class="mb-3">
                                 <i class="isax isax-video me-2"></i>Interactive video call
                             </p>
                             <p class="mb-3">
                                 <i class="isax isax-link-2 me-2"></i>Meeting link after booking
                             </p>
+                            {% endif %}
+                            {% if 'in_person' in session_types_list %}
+                            <p class="mb-3">
+                                <i class="isax isax-location me-2"></i>In-person session
+                            </p>
+                            <p class="mb-3">
+                                <i class="isax isax-map me-2"></i>Location details shared
+                            </p>
+                            {% endif %}
                             <p class="mb-3">
                                 <i class="isax isax-message-question me-2"></i>Direct Q&A support
                             </p>
@@ -639,16 +624,20 @@
                         <div class="card-body cou-features">
                             <h5 class="subs-title">Session Features</h5>
                             <ul>
+                                {% if session.subject %}
                                 <li>
                                     <p class="mb-0">
-                                        <i class="isax isax-timer-1 me-2"></i>Duration: {{ session.duration }} minutes
+                                        <i class="isax isax-book me-2"></i>Subject: {{ session.subject.name }}
                                     </p>
                                 </li>
+                                {% endif %}
+                                {% for type in session_types_list %}
                                 <li>
                                     <p class="mb-0">
-                                        <i class="isax isax-video me-2"></i>Format: Online
+                                        <i class="isax isax-{% if type == 'virtual' %}video{% else %}location{% endif %} me-2"></i>Format: {% if type == 'virtual' %}Virtual{% else %}In-Person{% endif %}
                                     </p>
                                 </li>
+                                {% endfor %}
                                 <li>
                                     <p class="mb-0">
                                         <i class="isax isax-user me-2"></i>Individual or Group
@@ -657,7 +646,7 @@
                                 {% if has_group_discount %}
                                 <li>
                                     <p class="mb-0 text-success">
-                                        <i class="isax isax-discount-shape me-2"></i>Group Discount: {{ session.group_discount_per_student|floatformat:1 }}%/student
+                                        <i class="isax isax-discount-shape me-2"></i>Group Discount: {{ session.subject.group_discount_per_student|floatformat:0 }}%/student
                                     </p>
                                 </li>
                                 {% endif %}
@@ -690,56 +679,4 @@
 </section>
 <!-- /Session detail -->
 
-<!-- Booking Modal (Placeholder) -->
-<div class="modal fade" id="bookingModal" tabindex="-1" aria-labelledby="bookingModalLabel" aria-hidden="true">
-    <div class="modal-dialog modal-dialog-centered modal-lg">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="bookingModalLabel">Book Session: {{ session.subject }}</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <p class="text-muted mb-3">Select your preferred date, time, and number of students for this session.</p>
-                
-                {% if has_group_discount %}
-                <div class="alert alert-success">
-                    <i class="fa-solid fa-users me-2"></i>
-                    <strong>Group Discount Available!</strong> Save {{ session.group_discount_per_student|floatformat:0 }}% per additional student (max {{ session.max_group_discount|floatformat:0 }}% off).
-                </div>
-                {% endif %}
-                
-                <div class="alert alert-info">
-                    <i class="isax isax-info-circle me-2"></i>
-                    This feature will allow you to:
-                    <ul class="mb-0 mt-2">
-                        <li>Select from the instructor's available time slots</li>
-                        <li>Choose number of students (individual or group)</li>
-                        <li>See real-time pricing based on group size</li>
-                        <li>Apply discount coupons</li>
-                    </ul>
-                </div>
-                
-                <p class="mb-0" style="display: none;"><strong>Coming soon:</strong> Interactive booking system with calendar and dynamic pricing calculator.</p>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                <a href="{% url 'students:booking' session.id %}" type="button" class="btn btn-primary">Continue to Booking</a>
-            </div>
-        </div>
-    </div>
-</div>
-
-{% endblock %}
-
-{% block extra_js %}
-<script>
-$(document).ready(function() {
-    // Add to wishlist
-    $('.btn-wish').on('click', function(e) {
-        e.preventDefault();
-        // Add your wishlist logic here
-        alert('Feature coming soon!');
-    });
-});
-</script>
 {% endblock %}

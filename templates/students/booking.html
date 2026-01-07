@@ -1,7 +1,7 @@
 {% extends 'students/base.html' %}
 {% load static %}
 
-{% block title %}Book Session - {{ session.subject }} | Levchary{% endblock %}
+{% block title %}Book Session - {{ session.title }} | Levchary{% endblock %}
 
 {% block page_title %}Book Session{% endblock %}
 
@@ -14,6 +14,10 @@
         --primary-light: #dbeafe;
         --success: #10b981;
         --success-light: #d1fae5;
+        --warning: #f59e0b;
+        --warning-light: #fef3c7;
+        --danger: #dc2626;
+        --danger-light: #fee2e2;
         --gray-50: #f9fafb;
         --gray-100: #f3f4f6;
         --gray-200: #e5e7eb;
@@ -22,692 +26,165 @@
         --gray-900: #111827;
     }
     
-    .checkout-container {
-        max-width: 1200px;
-        margin: 0 auto;
-    }
-    
-    .checkout-main {
-        background: white;
-        border-radius: 12px;
-        padding: 40px;
-        box-shadow: 0 1px 3px rgba(0,0,0,0.1);
-    }
-    
-    .session-header {
-        display: flex;
-        align-items: center;
-        gap: 20px;
-        padding-bottom: 30px;
-        margin-bottom: 30px;
-        border-bottom: 2px solid var(--gray-100);
-    }
-    
-    .session-thumbnail {
-        width: 80px;
-        height: 80px;
-        border-radius: 8px;
-        object-fit: cover;
-    }
-    
-    .session-info {
-        flex: 1;
-    }
-    
-    .session-info h4 {
-        font-size: 20px;
-        font-weight: 600;
-        color: var(--gray-900);
-        margin-bottom: 8px;
-    }
-    
-    .session-meta {
-        display: flex;
-        gap: 20px;
-        font-size: 14px;
-        color: var(--gray-600);
-        margin-bottom: 12px;
-    }
-    
-    .session-meta span {
-        display: flex;
-        align-items: center;
-        gap: 6px;
-    }
-    
-    .btn-change-instructor {
-        padding: 8px 16px;
-        background: white;
-        color: var(--primary);
-        border: 1px solid var(--primary);
-        border-radius: 6px;
-        font-size: 13px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        text-decoration: none;
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-    }
-    
-    .btn-change-instructor:hover {
-        background: var(--primary);
-        color: white;
-    }
-    
-    .section-header {
-        font-size: 16px;
-        font-weight: 600;
-        color: var(--gray-900);
-        margin-bottom: 20px;
-        display: flex;
-        align-items: center;
-        gap: 8px;
-    }
-    
-    .section-number {
-        width: 28px;
-        height: 28px;
-        border-radius: 50%;
-        background: var(--gray-900);
-        color: white;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 14px;
-        font-weight: 700;
-    }
-    
-    .section-divider {
-        height: 1px;
-        background: var(--gray-200);
-        margin: 40px 0;
-    }
-    
-    .datetime-selector {
-        background: var(--gray-50);
-        border: 1px solid var(--gray-200);
-        border-radius: 8px;
-        padding: 20px;
-    }
-    
-    .group-label {
-        font-size: 13px;
-        font-weight: 600;
-        color: var(--gray-900);
-        margin-bottom: 12px;
-        display: block;
-    }
-    
-    .date-input-wrapper {
-        position: relative;
-        margin-bottom: 15px;
-    }
-    
-    .date-input {
-        width: 100%;
-        padding: 12px 16px 12px 40px;
-        border: 1px solid var(--gray-300);
-        border-radius: 8px;
-        font-size: 14px;
-        background: white;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-    
-    .date-input:focus {
-        outline: none;
-        border-color: var(--primary);
-        box-shadow: 0 0 0 3px var(--primary-light);
-    }
-    
-    .date-input-icon {
-        position: absolute;
-        left: 14px;
-        top: 50%;
-        transform: translateY(-50%);
-        color: var(--gray-600);
-        pointer-events: none;
-    }
-    
-    .time-slots-grid {
-        display: grid;
-        grid-template-columns: repeat(3, 1fr);
-        gap: 8px;
-        max-height: 240px;
-        overflow-y: auto;
-        padding: 2px;
-    }
-    
-    .time-slot {
-        padding: 10px 12px;
-        border: 1px solid var(--gray-300);
-        border-radius: 6px;
-        background: white;
-        text-align: center;
-        font-size: 13px;
-        font-weight: 500;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        color: var(--gray-900);
-    }
-    
-    .time-slot:hover:not(.disabled) {
-        border-color: var(--primary);
-        background: var(--primary-light);
-        color: var(--primary);
-    }
-    
-    .time-slot.selected {
-        background: var(--primary);
-        color: white;
-        border-color: var(--primary);
-    }
-    
-    .time-slot.disabled {
-        opacity: 0.4;
-        cursor: not-allowed;
-        background: var(--gray-100);
-    }
-    
-    .no-slots-message {
-        text-align: center;
-        padding: 30px 20px;
-        color: var(--gray-600);
-        font-size: 13px;
-    }
-    
-    .student-number-section {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        background: var(--gray-50);
-        border: 1px solid var(--gray-200);
-        border-radius: 8px;
-        padding: 20px;
-        margin-bottom: 15px;
-    }
-    
-    .student-label-text {
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--gray-900);
-    }
-    
-    .student-selector {
-        display: inline-flex;
-        align-items: center;
-        gap: 15px;
-        background: white;
-        padding: 10px 16px;
-        border-radius: 8px;
-        border: 1px solid var(--gray-300);
-    }
-    
-    .student-selector button {
-        width: 32px;
-        height: 32px;
-        border-radius: 6px;
-        border: 1px solid var(--gray-300);
-        background: white;
-        color: var(--gray-900);
-        font-size: 18px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-    }
-    
-    .student-selector button:hover:not(:disabled) {
-        background: var(--gray-900);
-        color: white;
-        border-color: var(--gray-900);
-    }
-    
-    .student-selector button:disabled {
-        opacity: 0.3;
-        cursor: not-allowed;
-    }
-    
-    .student-count {
-        font-size: 18px;
-        font-weight: 600;
-        color: var(--gray-900);
-        min-width: 80px;
-        text-align: center;
-    }
-    
-    .discount-banner {
-        background: var(--success-light);
-        border-left: 3px solid var(--success);
-        padding: 16px 20px;
-        border-radius: 6px;
-        font-size: 14px;
-        color: var(--gray-900);
-    }
-    
-    .discount-banner strong {
-        color: var(--success);
-    }
-    
-    .form-group {
-        margin-bottom: 20px;
-    }
-    
-    .form-label {
-        font-size: 14px;
-        font-weight: 500;
-        color: var(--gray-900);
-        margin-bottom: 8px;
-        display: block;
-    }
-    
-    .form-control-clean {
-        width: 100%;
-        padding: 12px 16px;
-        border: 1px solid var(--gray-300);
-        border-radius: 8px;
-        font-size: 15px;
-        color: var(--gray-900);
-        transition: all 0.2s ease;
-        background: white;
-    }
-    
-    .form-control-clean:focus {
-        outline: none;
-        border-color: var(--primary);
-        box-shadow: 0 0 0 3px var(--primary-light);
-    }
-    
-    .form-control-clean::placeholder {
-        color: var(--gray-300);
-    }
-    
-    .student-card {
-        background: var(--gray-50);
-        border: 1px solid var(--gray-200);
-        border-radius: 8px;
-        padding: 20px;
-        margin-bottom: 15px;
-    }
-    
-    .student-card-header {
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--gray-900);
-        margin-bottom: 15px;
-        padding-bottom: 10px;
-        border-bottom: 1px solid var(--gray-200);
-    }
-    
-    #card-element {
-        padding: 14px 16px;
-        border: 1px solid var(--gray-300);
-        border-radius: 8px;
-        background: white;
-        transition: all 0.2s ease;
-    }
-    
-    #card-element.StripeElement--focus {
-        border-color: var(--primary);
-        box-shadow: 0 0 0 3px var(--primary-light);
-    }
-    
-    #card-errors {
-        font-size: 13px;
-        color: #dc2626;
-        margin-top: 8px;
-    }
-    
-    .order-sidebar {
-        position: sticky;
-        top: 20px;
-    }
-    
-    .order-summary {
-        background: white;
-        border: 1px solid var(--gray-200);
-        border-radius: 12px;
-        padding: 30px;
-    }
-    
-    .summary-title {
-        font-size: 18px;
-        font-weight: 600;
-        color: var(--gray-900);
-        margin-bottom: 25px;
-    }
-    
-    .summary-line {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        padding: 12px 0;
-        font-size: 14px;
-        color: var(--gray-600);
-    }
-    
-    .summary-line.total {
-        border-top: 2px solid var(--gray-200);
-        padding-top: 20px;
-        margin-top: 15px;
-        font-size: 16px;
-        font-weight: 600;
-        color: var(--gray-900);
-    }
-    
-    .summary-line.total .amount {
-        font-size: 28px;
-        color: var(--primary);
-    }
-    
-    .summary-line .amount {
-        font-weight: 600;
-        color: var(--gray-900);
-    }
-    
-    .summary-line.discount .amount {
-        color: var(--success);
-    }
-    
-    .booking-datetime-info {
-        background: var(--gray-50);
-        border-radius: 8px;
-        padding: 15px;
-        margin-bottom: 20px;
-        font-size: 13px;
-    }
-    
-    .booking-datetime-info .info-label {
-        color: var(--gray-600);
-        margin-bottom: 5px;
-    }
-    
-    .booking-datetime-info .info-value {
-        color: var(--gray-900);
-        font-weight: 600;
-        font-size: 14px;
-    }
-    
-    .available-coupons {
-        margin-top: 20px;
-        padding-top: 20px;
-        border-top: 1px solid var(--gray-200);
-    }
-    
-    .coupons-title {
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--gray-900);
-        margin-bottom: 12px;
-    }
-    
-    .coupon-chip {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        background: var(--primary-light);
-        color: var(--primary);
-        padding: 6px 12px;
-        border-radius: 6px;
-        font-size: 12px;
-        font-weight: 600;
-        margin-right: 8px;
-        margin-bottom: 8px;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        border: 1px solid transparent;
-    }
-    
-    .coupon-chip:hover {
-        background: var(--primary);
-        color: white;
-        border-color: var(--primary);
-    }
-    
-    .coupon-chip i {
-        font-size: 10px;
-    }
-    
-    .coupon-group {
-        margin-top: 15px;
-    }
-    
-    .coupon-input {
-        width: 100%;
-        padding: 12px 16px;
-        border: 1px solid var(--gray-300);
-        border-radius: 8px;
-        font-size: 14px;
-        margin-bottom: 10px;
-        transition: all 0.2s ease;
-    }
-    
-    .coupon-input:focus {
-        outline: none;
-        border-color: var(--primary);
-        box-shadow: 0 0 0 3px var(--primary-light);
-    }
-    
-    .btn-apply-coupon {
-        width: 100%;
-        padding: 12px 20px;
-        background: var(--gray-900);
-        color: white;
-        border: none;
-        border-radius: 8px;
-        font-size: 14px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.2s ease;
-    }
-    
-    .btn-apply-coupon:hover {
-        background: var(--gray-600);
-    }
-    
-    .btn-apply-coupon:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-    }
-    
-    .coupon-message {
-        font-size: 13px;
-        margin-top: 8px;
-    }
-    
-    .coupon-applied {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        background: var(--success-light);
-        padding: 12px 16px;
-        border-radius: 8px;
-        margin-top: 10px;
-        font-size: 13px;
-        color: var(--success);
-        font-weight: 600;
-    }
-    
-    .btn-remove-coupon {
-        background: none;
-        border: none;
-        color: var(--gray-600);
-        cursor: pointer;
-        padding: 0;
-        font-size: 16px;
-        transition: color 0.2s ease;
-    }
-    
-    .btn-remove-coupon:hover {
-        color: #dc2626;
-    }
-    
-    .btn-book {
-        width: 100%;
-        padding: 16px;
-        background: var(--gray-900);
-        color: white;
-        border: none;
-        border-radius: 8px;
-        font-size: 16px;
-        font-weight: 600;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        margin-top: 25px;
-    }
-    
-    .btn-book:hover {
-        background: var(--gray-600);
-        transform: translateY(-1px);
-    }
-    
-    .btn-book:disabled {
-        opacity: 0.5;
-        cursor: not-allowed;
-        transform: none;
-    }
-    
-    .security-note {
-        text-align: center;
-        font-size: 12px;
-        color: var(--gray-600);
-        margin-top: 15px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        gap: 6px;
-    }
-    
-    .security-note i {
-        color: var(--success);
-    }
-    
-    .checkbox-group {
-        display: flex;
-        align-items: flex-start;
-        gap: 10px;
-        margin-top: 20px;
-    }
-    
-    .checkbox-group input[type="checkbox"] {
-        margin-top: 3px;
-        width: 18px;
-        height: 18px;
-        cursor: pointer;
-    }
-    
-    .checkbox-group label {
-        font-size: 14px;
-        color: var(--gray-600);
-        cursor: pointer;
-        line-height: 1.5;
-    }
-    
-    .policy-box {
-        background: var(--gray-50);
-        border: 1px solid var(--gray-200);
-        border-radius: 8px;
-        padding: 20px;
-        margin-top: 20px;
-    }
-    
-    .policy-title {
-        font-size: 14px;
-        font-weight: 600;
-        color: var(--gray-900);
-        margin-bottom: 12px;
-    }
-    
-    .policy-list {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-    }
-    
-    .policy-list li {
-        font-size: 13px;
-        color: var(--gray-600);
-        padding: 6px 0;
-        display: flex;
-        align-items: flex-start;
-        gap: 8px;
-    }
-    
-    .policy-list li i {
-        margin-top: 2px;
-        font-size: 12px;
-    }
-    
-    .policy-list li.allowed i {
-        color: var(--success);
-    }
-    
-    .policy-list li.not-allowed i {
-        color: #dc2626;
-    }
-    
-    .btn-book .spinner {
-        display: none;
-        width: 16px;
-        height: 16px;
-        border: 2px solid rgba(255,255,255,0.3);
-        border-top-color: white;
-        border-radius: 50%;
-        animation: spin 0.6s linear infinite;
-    }
-    
-    .btn-book.loading .spinner {
-        display: inline-block;
-    }
-    
-    .btn-book.loading .text {
-        display: none;
-    }
-    
-    @keyframes spin {
-        to { transform: rotate(360deg); }
-    }
+    .checkout-container { max-width: 1200px; margin: 0 auto; }
+    .checkout-main { background: white; border-radius: 12px; padding: 40px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    
+    .session-header { display: flex; align-items: center; gap: 20px; padding-bottom: 30px; margin-bottom: 30px; border-bottom: 2px solid var(--gray-100); }
+    .session-thumbnail { width: 80px; height: 80px; border-radius: 8px; object-fit: cover; }
+    .session-info { flex: 1; }
+    .session-info h4 { font-size: 20px; font-weight: 600; color: var(--gray-900); margin-bottom: 8px; }
+    .session-meta { display: flex; gap: 20px; font-size: 14px; color: var(--gray-600); margin-bottom: 12px; }
+    .session-meta span { display: flex; align-items: center; gap: 6px; }
+    .session-type-badges { display: flex; gap: 8px; margin-top: 8px; }
+    .session-type-badge { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; }
+    .session-type-badge.virtual { background: var(--primary-light); color: var(--primary); }
+    .session-type-badge.physical { background: var(--success-light); color: var(--success); }
+    
+    .section-header { font-size: 16px; font-weight: 600; color: var(--gray-900); margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+    .section-number { width: 28px; height: 28px; border-radius: 50%; background: var(--gray-900); color: white; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; }
+    .section-divider { height: 1px; background: var(--gray-200); margin: 40px 0; }
+    
+    .session-type-selector { display: flex; gap: 12px; margin-bottom: 20px; }
+    .session-type-option { flex: 1; padding: 16px; border: 2px solid var(--gray-300); border-radius: 8px; background: white; cursor: pointer; transition: all 0.2s ease; text-align: center; }
+    .session-type-option:hover { border-color: var(--primary); background: var(--gray-50); }
+    .session-type-option.selected { border-color: var(--primary); background: var(--primary-light); }
+    .session-type-option input[type="radio"] { display: none; }
+    .session-type-option .type-icon { font-size: 24px; margin-bottom: 8px; }
+    .session-type-option .type-label { font-size: 14px; font-weight: 600; color: var(--gray-900); }
+    .session-type-option .type-price { font-size: 12px; color: var(--gray-600); margin-top: 4px; }
+    
+    .datetime-selector { background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: 8px; padding: 20px; }
+    .group-label { font-size: 13px; font-weight: 600; color: var(--gray-900); margin-bottom: 12px; display: block; }
+    .date-input-wrapper { position: relative; margin-bottom: 15px; }
+    .date-input { width: 100%; padding: 12px 16px 12px 40px; border: 1px solid var(--gray-300); border-radius: 8px; font-size: 14px; background: white; cursor: pointer; transition: all 0.2s ease; }
+    .date-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+    .date-input-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--gray-600); pointer-events: none; }
+    
+    .time-duration-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 15px; margin-top: 15px; }
+    .time-input-group { position: relative; }
+    .time-select { width: 100%; padding: 12px 16px 12px 40px; border: 1px solid var(--gray-300); border-radius: 8px; font-size: 14px; background: white; transition: all 0.2s ease; }
+    .time-select:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+    .time-select.invalid { border-color: var(--danger); background: var(--danger-light); }
+    .time-input-icon { position: absolute; left: 14px; top: 50%; transform: translateY(-50%); color: var(--gray-600); pointer-events: none; }
+    .time-validation-message { font-size: 12px; color: var(--danger); margin-top: 6px; display: none; }
+    .time-validation-message.show { display: block; }
+    
+    .availability-info { background: var(--primary-light); border-left: 3px solid var(--primary); padding: 12px 16px; border-radius: 6px; font-size: 13px; color: var(--gray-900); margin-top: 10px; display: none; }
+    .availability-info.show { display: block; }
+    .availability-info strong { color: var(--primary); }
+    
+    .duration-selector { display: flex; align-items: center; gap: 10px; background: white; padding: 8px 12px; border: 1px solid var(--gray-300); border-radius: 8px; }
+    .duration-selector button { width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--gray-300); background: white; color: var(--gray-900); font-size: 18px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; }
+    .duration-selector button:hover:not(:disabled) { background: var(--gray-900); color: white; border-color: var(--gray-900); }
+    .duration-selector button:disabled { opacity: 0.3; cursor: not-allowed; }
+    .duration-display { font-size: 16px; font-weight: 600; color: var(--gray-900); min-width: 80px; text-align: center; }
+    
+    .end-time-display { background: white; border: 1px solid var(--gray-300); border-radius: 8px; padding: 12px 16px 12px 40px; font-size: 14px; color: var(--gray-600); font-weight: 500; }
+    .end-time-display.invalid { border-color: var(--danger); background: var(--danger-light); color: var(--danger); }
+    
+    .booked-sessions-section { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--gray-200); }
+    .booked-sessions-title { font-size: 13px; font-weight: 600; color: var(--gray-900); margin-bottom: 12px; display: flex; align-items: center; gap: 8px; }
+    .booked-sessions-list { display: flex; flex-direction: column; gap: 8px; max-height: 250px; overflow-y: auto; }
+    .booked-session-item { background: white; border: 1px solid var(--gray-200); border-radius: 6px; padding: 12px; font-size: 13px; display: flex; justify-content: space-between; align-items: center; transition: all 0.2s ease; }
+    .booked-session-item:hover { border-color: var(--primary); background: var(--primary-light); }
+    .booked-session-item.own-booking { background: var(--warning-light); border-color: var(--warning); }
+    .booked-session-info { flex: 1; }
+    .booked-session-time { font-weight: 600; color: var(--gray-900); margin-bottom: 4px; }
+    .booked-session-details { color: var(--gray-600); font-size: 12px; }
+    .btn-join-session { padding: 6px 12px; background: var(--primary); color: white; border: none; border-radius: 6px; font-size: 12px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; white-space: nowrap; }
+    .btn-join-session:hover { background: var(--gray-900); }
+    .no-bookings-message { text-align: center; padding: 20px; color: var(--gray-600); font-size: 13px; }
+    
+    .student-number-section { display: flex; align-items: center; justify-content: space-between; background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: 8px; padding: 20px; margin-bottom: 15px; }
+    .student-label-text { font-size: 14px; font-weight: 600; color: var(--gray-900); }
+    .student-selector { display: inline-flex; align-items: center; gap: 15px; background: white; padding: 10px 16px; border-radius: 8px; border: 1px solid var(--gray-300); }
+    .student-selector button { width: 32px; height: 32px; border-radius: 6px; border: 1px solid var(--gray-300); background: white; color: var(--gray-900); font-size: 18px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; display: flex; align-items: center; justify-content: center; }
+    .student-selector button:hover:not(:disabled) { background: var(--gray-900); color: white; border-color: var(--gray-900); }
+    .student-selector button:disabled { opacity: 0.3; cursor: not-allowed; }
+    .student-count { font-size: 18px; font-weight: 600; color: var(--gray-900); min-width: 80px; text-align: center; }
+    
+    .discount-banner { background: var(--success-light); border-left: 3px solid var(--success); padding: 16px 20px; border-radius: 6px; font-size: 14px; color: var(--gray-900); }
+    .discount-banner strong { color: var(--success); }
+    
+    .form-group { margin-bottom: 20px; }
+    .form-label { font-size: 14px; font-weight: 500; color: var(--gray-900); margin-bottom: 8px; display: block; }
+    .form-control-clean { width: 100%; padding: 12px 16px; border: 1px solid var(--gray-300); border-radius: 8px; font-size: 15px; color: var(--gray-900); transition: all 0.2s ease; background: white; }
+    .form-control-clean:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+    .form-control-clean::placeholder { color: var(--gray-300); }
+    
+    .student-card { background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: 8px; padding: 20px; margin-bottom: 15px; }
+    .student-card-header { font-size: 14px; font-weight: 600; color: var(--gray-900); margin-bottom: 15px; padding-bottom: 10px; border-bottom: 1px solid var(--gray-200); }
+    
+    #card-element { padding: 14px 16px; border: 1px solid var(--gray-300); border-radius: 8px; background: white; transition: all 0.2s ease; }
+    #card-element.StripeElement--focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+    #card-errors { font-size: 13px; color: #dc2626; margin-top: 8px; }
+    
+    .order-sidebar { position: sticky; top: 20px; }
+    .order-summary { background: white; border: 1px solid var(--gray-200); border-radius: 12px; padding: 30px; }
+    .summary-title { font-size: 18px; font-weight: 600; color: var(--gray-900); margin-bottom: 25px; }
+    .summary-line { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; font-size: 14px; color: var(--gray-600); }
+    .summary-line.total { border-top: 2px solid var(--gray-200); padding-top: 20px; margin-top: 15px; font-size: 16px; font-weight: 600; color: var(--gray-900); }
+    .summary-line.total .amount { font-size: 28px; color: var(--primary); }
+    .summary-line .amount { font-weight: 600; color: var(--gray-900); }
+    .summary-line.discount .amount { color: var(--success); }
+    
+    .booking-datetime-info { background: var(--gray-50); border-radius: 8px; padding: 15px; margin-bottom: 20px; font-size: 13px; }
+    .booking-datetime-info .info-label { color: var(--gray-600); margin-bottom: 5px; }
+    .booking-datetime-info .info-value { color: var(--gray-900); font-weight: 600; font-size: 14px; }
+    
+    .available-coupons { margin-top: 20px; padding-top: 20px; border-top: 1px solid var(--gray-200); }
+    .coupons-title { font-size: 14px; font-weight: 600; color: var(--gray-900); margin-bottom: 12px; }
+    .coupon-chip { display: inline-flex; align-items: center; gap: 6px; background: var(--primary-light); color: var(--primary); padding: 6px 12px; border-radius: 6px; font-size: 12px; font-weight: 600; margin-right: 8px; margin-bottom: 8px; cursor: pointer; transition: all 0.2s ease; border: 1px solid transparent; }
+    .coupon-chip:hover { background: var(--primary); color: white; border-color: var(--primary); }
+    .coupon-chip i { font-size: 10px; }
+    
+    .coupon-group { margin-top: 15px; }
+    .coupon-input { width: 100%; padding: 12px 16px; border: 1px solid var(--gray-300); border-radius: 8px; font-size: 14px; margin-bottom: 10px; transition: all 0.2s ease; }
+    .coupon-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
+    .btn-apply-coupon { width: 100%; padding: 12px 20px; background: var(--gray-900); color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+    .btn-apply-coupon:hover { background: var(--gray-600); }
+    .btn-apply-coupon:disabled { opacity: 0.5; cursor: not-allowed; }
+    .coupon-message { font-size: 13px; margin-top: 8px; }
+    .coupon-applied { display: flex; justify-content: space-between; align-items: center; background: var(--success-light); padding: 12px 16px; border-radius: 8px; margin-top: 10px; font-size: 13px; color: var(--success); font-weight: 600; }
+    .btn-remove-coupon { background: none; border: none; color: var(--gray-600); cursor: pointer; padding: 0; font-size: 16px; transition: color 0.2s ease; }
+    .btn-remove-coupon:hover { color: #dc2626; }
+    
+    .btn-book { width: 100%; padding: 16px; background: var(--gray-900); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; margin-top: 25px; }
+    .btn-book:hover { background: var(--gray-600); transform: translateY(-1px); }
+    .btn-book:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .security-note { text-align: center; font-size: 12px; color: var(--gray-600); margin-top: 15px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+    .security-note i { color: var(--success); }
+    
+    .checkbox-group { display: flex; align-items: flex-start; gap: 10px; margin-top: 20px; }
+    .checkbox-group input[type="checkbox"] { margin-top: 3px; width: 18px; height: 18px; cursor: pointer; }
+    .checkbox-group label { font-size: 14px; color: var(--gray-600); cursor: pointer; line-height: 1.5; }
+    
+    .policy-box { background: var(--gray-50); border: 1px solid var(--gray-200); border-radius: 8px; padding: 20px; margin-top: 20px; }
+    .policy-title { font-size: 14px; font-weight: 600; color: var(--gray-900); margin-bottom: 12px; }
+    .policy-list { list-style: none; padding: 0; margin: 0; }
+    .policy-list li { font-size: 13px; color: var(--gray-600); padding: 6px 0; display: flex; align-items: flex-start; gap: 8px; }
+    .policy-list li i { margin-top: 2px; font-size: 12px; }
+    .policy-list li.allowed i { color: var(--success); }
+    .policy-list li.not-allowed i { color: #dc2626; }
+    
+    .btn-book .spinner { display: none; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.6s linear infinite; }
+    .btn-book.loading .spinner { display: inline-block; }
+    .btn-book.loading .text { display: none; }
+    
+    @keyframes spin { to { transform: rotate(360deg); } }
     
     @media (max-width: 991px) {
-        .checkout-main {
-            padding: 30px 20px;
-        }
-        
-        .order-sidebar {
-            position: static;
-            margin-top: 30px;
-        }
-        
-        .session-header {
-            flex-direction: column;
-            align-items: flex-start;
-        }
+        .checkout-main { padding: 30px 20px; }
+        .order-sidebar { position: static; margin-top: 30px; }
+        .session-header { flex-direction: column; align-items: flex-start; }
+        .time-duration-grid { grid-template-columns: 1fr; }
     }
     
     @media (max-width: 576px) {
-        .session-meta {
-            flex-direction: column;
-            gap: 8px;
-        }
-        
-        .time-slots-grid {
-            grid-template-columns: repeat(2, 1fr);
-        }
-        
-        .student-number-section {
-            flex-direction: column;
-            align-items: flex-start;
-            gap: 15px;
-        }
-        
-        .student-selector {
-            width: 100%;
-            justify-content: center;
-        }
+        .session-meta { flex-direction: column; gap: 8px; }
+        .student-number-section { flex-direction: column; align-items: flex-start; gap: 15px; }
+        .student-selector { width: 100%; justify-content: center; }
+        .session-type-selector { flex-direction: column; }
     }
 </style>
 {% endblock %}
@@ -719,29 +196,67 @@
         <div class="col-lg-8">
             <div class="checkout-main">
                 <div class="session-header">
-                    <img src="{{ session.instructor.get_avatar }}" alt="{{ session.subject }}" class="session-thumbnail">
+                    <img src="{% if session.get_cover_image %}{{ session.get_cover_image }}{% else %}{{ session.instructor.get_avatar }}{% endif %}" alt="{{ session.title }}" class="session-thumbnail">
                     <div class="session-info">
-                        <h4>{{ session.subject }}</h4>
+                        <h4>{{ session.title }}</h4>
+                        {% if session.subject %}
+                        <div style="font-size: 13px; color: var(--gray-600); margin-bottom: 8px;">
+                            <i class="fas fa-book"></i> {{ session.subject.name }}
+                        </div>
+                        {% endif %}
                         <div class="session-meta">
                             <span><i class="fas fa-user"></i> {{ session.instructor.get_full_name }}</span>
-                            <span><i class="fas fa-clock"></i> {{ session.duration }} min</span>
-                            <span><i class="fas fa-dollar-sign"></i> ${{ session.base_price }}/student</span>
+                        </div>
+                        <div class="session-type-badges">
+                            {% for type in session_types_list %}
+                            <span class="session-type-badge {{ type }}">
+                                {% if type == 'virtual' %}
+                                <i class="fas fa-video"></i> Virtual
+                                {% else %}
+                                <i class="fas fa-map-marker-alt"></i> Physical
+                                {% endif %}
+                            </span>
+                            {% endfor %}
                         </div>
                     </div>
                 </div>
                 
                 <form id="booking-form">
                     {% csrf_token %}
-                    <input type="hidden" name="session_id" value="{{ session.id }}">
-                    <input type="hidden" name="num_students" id="form-num-students" value="{{ num_students }}">
-                    <input type="hidden" name="selected_date" id="selected-date">
-                    <input type="hidden" name="selected_time" id="selected-time">
                     
-                    <!-- Step 1: Date & Time -->
+                    {% if session_types_list|length > 1 %}
                     <div class="mb-5">
                         <div class="section-header">
                             <span class="section-number">1</span>
-                            Select Date & Time
+                            Select Session Type
+                        </div>
+                        
+                        <div class="session-type-selector">
+                            {% if 'virtual' in session_types_list %}
+                            <label class="session-type-option {% if session_type == 'virtual' %}selected{% endif %}" data-type="virtual">
+                                <input type="radio" name="session_type" value="virtual" {% if session_type == 'virtual' %}checked{% endif %}>
+                                <div class="type-icon"><i class="fas fa-video"></i></div>
+                                <div class="type-label">Virtual Session</div>
+                                <div class="type-price">${{ session.subject.online_hourly_student_fee|floatformat:2 }}/hr per student</div>
+                            </label>
+                            {% endif %}
+                            {% if 'physical' in session_types_list %}
+                            <label class="session-type-option {% if session_type == 'physical' %}selected{% endif %}" data-type="physical">
+                                <input type="radio" name="session_type" value="physical" {% if session_type == 'physical' %}checked{% endif %}>
+                                <div class="type-icon"><i class="fas fa-map-marker-alt"></i></div>
+                                <div class="type-label">Physical Session</div>
+                                <div class="type-price">${{ session.subject.in_person_hourly_student_fee|floatformat:2 }}/hr per student</div>
+                            </label>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <div class="section-divider"></div>
+                    {% endif %}
+                    
+                    <div class="mb-5">
+                        <div class="section-header">
+                            <span class="section-number">{% if session_types_list|length > 1 %}2{% else %}1{% endif %}</span>
+                            Select Date, Time & Duration
                         </div>
                         
                         <div class="datetime-selector">
@@ -751,16 +266,66 @@
                             
                             <div class="date-input-wrapper">
                                 <i class="fas fa-calendar date-input-icon"></i>
-                                <input type="text" id="date-picker" class="date-input" placeholder="Select date" readonly>
+                                <input type="text" id="date-picker" name="selected_date" class="date-input" placeholder="Select date" readonly required>
                             </div>
                             
-                            <label class="group-label">
-                                <i class="fas fa-clock"></i> Available time slots
-                            </label>
+                            <div class="availability-info" id="availability-info">
+                                <i class="fas fa-info-circle"></i>
+                                Instructor available: <strong id="availability-range"></strong>
+                            </div>
                             
-                            <div id="time-slots-container">
-                                <div class="no-slots-message">
-                                    <i class="fas fa-info-circle"></i> Please select a date to view available time slots
+                            <div class="time-duration-grid">
+                                <div class="time-input-group">
+                                    <label class="group-label">
+                                        <i class="fas fa-clock"></i> Start time
+                                    </label>
+                                    <div style="position: relative;">
+                                        <i class="fas fa-clock time-input-icon"></i>
+                                        <select id="start-time-select" name="selected_time" class="time-select" required>
+                                            <option value="">Select time</option>
+                                        </select>
+                                    </div>
+                                    <div class="time-validation-message" id="start-time-error"></div>
+                                </div>
+                                
+                                <div>
+                                    <label class="group-label">
+                                        <i class="fas fa-hourglass-half"></i> Duration
+                                    </label>
+                                    <div class="duration-selector">
+                                        <button type="button" id="decrease-duration">−</button>
+                                        <div class="duration-display">
+                                            <span id="duration-display">1.0</span> hrs
+                                        </div>
+                                        <button type="button" id="increase-duration">+</button>
+                                    </div>
+                                    <input type="hidden" name="duration_hours" id="duration-hours-input" value="1.0">
+                                </div>
+                            </div>
+                            
+                            <div class="time-duration-grid" style="margin-top: 10px;">
+                                <div class="time-input-group">
+                                    <label class="group-label">
+                                        <i class="fas fa-clock"></i> End time
+                                    </label>
+                                    <div style="position: relative;">
+                                        <i class="fas fa-clock time-input-icon"></i>
+                                        <div class="end-time-display" id="end-time-display">--:--</div>
+                                    </div>
+                                    <div class="time-validation-message" id="end-time-error"></div>
+                                </div>
+                                <div></div>
+                            </div>
+                            
+                            <div class="booked-sessions-section" id="booked-sessions-section" style="display: none;">
+                                <div class="booked-sessions-title">
+                                    <i class="fas fa-calendar-check"></i>
+                                    Instructor's Sessions on This Date
+                                </div>
+                                <div class="booked-sessions-list" id="booked-sessions-list">
+                                    <div class="no-bookings-message">
+                                        <i class="fas fa-info-circle"></i> No sessions booked yet
+                                    </div>
                                 </div>
                             </div>
                         </div>
@@ -768,10 +333,9 @@
                     
                     <div class="section-divider"></div>
                     
-                    <!-- Step 2: Number of Students & Information -->
                     <div class="mb-5">
                         <div class="section-header">
-                            <span class="section-number">2</span>
+                            <span class="section-number">{% if session_types_list|length > 1 %}3{% else %}2{% endif %}</span>
                             Number of Students & Information
                         </div>
                         
@@ -780,22 +344,19 @@
                                 <i class="fas fa-users"></i> How many students?
                             </span>
                             <div class="student-selector">
-                                <button type="button" id="decrease-students" onclick="updateStudentCount(-1)">
-                                    −
-                                </button>
+                                <button type="button" id="decrease-students">−</button>
                                 <div class="student-count">
                                     <span id="student-count-display">{{ num_students }}</span> <span id="student-label">student{{ num_students|pluralize }}</span>
                                 </div>
-                                <button type="button" id="increase-students" onclick="updateStudentCount(1)">
-                                    +
-                                </button>
+                                <button type="button" id="increase-students">+</button>
                             </div>
+                            <input type="hidden" name="num_students" id="num-students-input" value="{{ num_students }}">
                         </div>
                         
                         {% if has_group_discount %}
                         <div class="discount-banner mb-4">
                             <i class="fas fa-tag"></i>
-                            Save <strong>{{ session.group_discount_per_student|floatformat:0 }}% per additional student</strong> when booking as a group (up to {{ session.max_group_discount|floatformat:0 }}% total discount)
+                            Save <strong>{{ session.subject.group_discount_per_student|floatformat:0 }}% per additional student</strong> when booking as a group
                         </div>
                         {% endif %}
                         
@@ -831,22 +392,20 @@
                     
                     <div class="section-divider"></div>
                     
-                    <!-- Step 3: Additional Notes -->
                     <div class="mb-5">
                         <div class="section-header">
-                            <span class="section-number">3</span>
+                            <span class="section-number">{% if session_types_list|length > 1 %}4{% else %}3{% endif %}</span>
                             Additional Notes <span style="font-weight: 400; color: var(--gray-600); font-size: 14px;">(Optional)</span>
                         </div>
                         
-                        <textarea class="form-control-clean" name="notes" rows="3" placeholder="Any specific learning goals or requirements for the instructor..."></textarea>
+                        <textarea class="form-control-clean" name="notes" rows="3" placeholder="Any specific learning goals or requirements..."></textarea>
                     </div>
                     
                     <div class="section-divider"></div>
                     
-                    <!-- Step 4: Payment Details -->
                     <div>
                         <div class="section-header">
-                            <span class="section-number">4</span>
+                            <span class="section-number">{% if session_types_list|length > 1 %}5{% else %}4{% endif %}</span>
                             Payment Details
                         </div>
                         
@@ -854,11 +413,6 @@
                             <label class="form-label">Card Information</label>
                             <div id="card-element"></div>
                             <div id="card-errors" role="alert"></div>
-                        </div>
-                        
-                        <div class="checkbox-group">
-                            <input type="checkbox" id="saveCard">
-                            <label for="saveCard">Save card for future bookings</label>
                         </div>
                         
                         <div class="checkbox-group">
@@ -900,33 +454,30 @@
                         <div class="info-value">
                             <i class="fas fa-calendar-check"></i> <span id="display-datetime">Not selected</span>
                         </div>
+                        <div class="info-label" style="margin-top: 10px;">Duration</div>
+                        <div class="info-value">
+                            <i class="fas fa-hourglass-half"></i> <span id="display-duration">1.0 hours</span>
+                        </div>
                     </div>
                     
                     <div class="summary-line">
-                        <span>
-                            <span id="sidebar-student-count">{{ num_students }}</span> student{{ num_students|pluralize }} × ${{ session.base_price }}
-                        </span>
-                        <span class="amount">$<span id="sidebar-base-price">{{ pricing_breakdown.base_total|floatformat:2 }}</span></span>
+                        <span id="pricing-breakdown-text">Calculating...</span>
+                        <span class="amount" id="base-price">$0.00</span>
                     </div>
                     
-                    <div class="summary-line discount" id="sidebar-discount-row" style="display: {% if pricing_breakdown.group_discount_amount > 0 %}flex{% else %}none{% endif %};">
-                        <span>Group discount (<span id="sidebar-discount-pct">{{ pricing_breakdown.group_discount_percentage|floatformat:2 }}</span>%)</span>
-                        <span class="amount">−$<span id="sidebar-discount-amt">{{ pricing_breakdown.group_discount_amount|floatformat:2 }}</span></span>
+                    <div class="summary-line discount" id="discount-row" style="display: none;">
+                        <span id="discount-text">Group discount</span>
+                        <span class="amount" id="discount-amount">−$0.00</span>
                     </div>
                     
-                    <div class="summary-line">
-                        <span>Platform fee</span>
-                        <span class="amount">$<span id="sidebar-platform-fee">{{ pricing_breakdown.platform_fee|floatformat:2 }}</span></span>
-                    </div>
-                    
-                    <div class="summary-line">
-                        <span>Tax</span>
-                        <span class="amount">$<span id="sidebar-tax">{{ pricing_breakdown.tax_amount|floatformat:2 }}</span></span>
+                    <div class="summary-line discount" id="coupon-row" style="display: none;">
+                        <span>Coupon discount</span>
+                        <span class="amount" id="coupon-discount">−$0.00</span>
                     </div>
                     
                     <div class="summary-line total">
                         <span>Total</span>
-                        <span class="amount">$<span id="sidebar-total">{{ pricing_breakdown.final_amount|floatformat:2 }}</span></span>
+                        <span class="amount" id="total-price">$0.00</span>
                     </div>
                     
                     {% if available_coupons %}
@@ -934,7 +485,7 @@
                         <div class="coupons-title">Available Coupons</div>
                         <div>
                             {% for coupon in available_coupons %}
-                            <div class="coupon-chip" onclick="applyCouponCode('{{ coupon.code }}')">
+                            <div class="coupon-chip" data-code="{{ coupon.code }}">
                                 <i class="fas fa-tag"></i>
                                 {{ coupon.code }}
                                 {% if coupon.discount_type == 'percentage' %}
@@ -949,11 +500,11 @@
                     {% endif %}
                     
                     <div class="coupon-group">
-                        <input type="text" class="coupon-input" id="coupon-code" placeholder="Enter discount code">
+                        <input type="text" class="coupon-input" id="coupon-code" name="coupon_code" placeholder="Enter discount code">
                         <button type="button" class="btn-apply-coupon" id="apply-coupon">Apply Coupon</button>
                         <div id="coupon-message" class="coupon-message"></div>
                         <div id="coupon-applied" class="coupon-applied" style="display: none;">
-                            <span><i class="fas fa-check-circle"></i> Coupon applied: −$<span id="coupon-discount">0.00</span></span>
+                            <span><i class="fas fa-check-circle"></i> Coupon applied</span>
                             <button type="button" class="btn-remove-coupon" id="remove-coupon">
                                 <i class="fas fa-times"></i>
                             </button>
@@ -980,9 +531,28 @@
 {% block extra_js %}
 <script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
 <script>
-const stripe = Stripe('{{ stripe_publishable_key }}');
-const elements = stripe.elements();
+const CONFIG = {
+    sessionId: '{{ session.id }}',
+    stripeKey: '{{ stripe_publishable_key }}',
+    csrfToken: '{{ csrf_token }}',
+    availability: {{ availability_json|safe }},
+    onlineRate: parseFloat('{{ session.subject.online_hourly_student_fee|default:0 }}'),
+    inPersonRate: parseFloat('{{ session.subject.in_person_hourly_student_fee|default:0 }}')
+};
 
+const STATE = {
+    numStudents: {{ num_students }},
+    sessionType: '{{ session_type }}',
+    durationHours: 1.0,
+    selectedDate: '',
+    selectedTime: '',
+    appliedCoupon: '',
+    availableRanges: [],
+    currentPricing: null
+};
+
+const stripe = Stripe(CONFIG.stripeKey);
+const elements = stripe.elements();
 const cardElement = elements.create('card', {
     style: {
         base: {
@@ -995,221 +565,440 @@ const cardElement = elements.create('card', {
     },
     hidePostalCode: true
 });
-
 cardElement.mount('#card-element');
-
-cardElement.on('change', function(event) {
-    const displayError = document.getElementById('card-errors');
-    displayError.textContent = event.error ? event.error.message : '';
+cardElement.on('change', e => {
+    document.getElementById('card-errors').textContent = e.error ? e.error.message : '';
 });
 
-let numStudents = parseInt('{{ num_students }}');
-const sessionId = '{{ session.id }}';
-const basePrice = parseFloat('{{ session.base_price }}');
-let appliedCouponCode = '';
-let selectedDate = '';
-let selectedTime = '';
-
-const availabilityData = {{ availability_json|safe }};
-
-const datePicker = flatpickr("#date-picker", {
+flatpickr("#date-picker", {
     minDate: "today",
     dateFormat: "Y-m-d",
-    disable: [
-        function(date) {
-            const dateStr = date.toISOString().split('T')[0];
-            return !availabilityData.hasOwnProperty(dateStr);
+    disable: [date => {
+        const year = date.getFullYear();
+        const month = String(date.getMonth() + 1).padStart(2, '0');
+        const day = String(date.getDate()).padStart(2, '0');
+        const dateStr = `${year}-${month}-${day}`;
+        
+        const isAvailable = CONFIG.availability[dateStr] && CONFIG.availability[dateStr].available === true;
+        return !isAvailable;
+    }],
+    onChange: (selectedDates, dateStr) => {
+        if (!dateStr) return;
+        
+        STATE.selectedDate = dateStr;
+        
+        const dayAvailability = CONFIG.availability[dateStr];
+        if (dayAvailability && dayAvailability.ranges && Array.isArray(dayAvailability.ranges)) {
+            STATE.availableRanges = dayAvailability.ranges;
+        } else {
+            STATE.availableRanges = [];
         }
-    ],
-    onChange: function(selectedDates, dateStr, instance) {
-        selectedDate = dateStr;
-        loadTimeSlots(dateStr);
+        
+        updateAvailabilityInfo();
+        populateTimeSlots();
         updateDateTimeDisplay();
+        loadBookedSessions(dateStr);
     }
 });
 
-function loadTimeSlots(date) {
-    const container = document.getElementById('time-slots-container');
-    const slots = availabilityData[date] || [];
+function updateAvailabilityInfo() {
+    const infoEl = document.getElementById('availability-info');
+    const rangeEl = document.getElementById('availability-range');
     
-    if (slots.length === 0) {
-        container.innerHTML = '<div class="no-slots-message"><i class="fas fa-info-circle"></i> No available time slots for this date</div>';
+    if (!STATE.selectedDate) {
+        infoEl.classList.remove('show');
         return;
     }
     
-    let html = '<div class="time-slots-grid">';
-    slots.forEach(slot => {
-        html += `<div class="time-slot" onclick="selectTimeSlot('${slot.time}', this)">${slot.display}</div>`;
-    });
-    html += '</div>';
-    
-    container.innerHTML = html;
+    if (STATE.availableRanges && STATE.availableRanges.length > 0) {
+        const rangeText = STATE.availableRanges.map(r => 
+            `${formatTime(r.start)} - ${formatTime(r.end)}`
+        ).join(', ');
+        rangeEl.textContent = rangeText;
+        infoEl.classList.add('show');
+    } else {
+        rangeEl.textContent = 'No availability';
+        infoEl.classList.add('show');
+    }
 }
 
-function selectTimeSlot(time, element) {
-    document.querySelectorAll('.time-slot').forEach(slot => slot.classList.remove('selected'));
-    element.classList.add('selected');
-    selectedTime = time;
-    document.getElementById('selected-time').value = time;
-    updateDateTimeDisplay();
+function populateTimeSlots() {
+    const select = document.getElementById('start-time-select');
+    select.innerHTML = '<option value="">Select time</option>';
+    
+    STATE.selectedTime = '';
+    
+    if (!STATE.availableRanges || STATE.availableRanges.length === 0) {
+        select.disabled = true;
+        return;
+    }
+    
+    select.disabled = false;
+    
+    STATE.availableRanges.forEach(range => {
+        const startMinutes = timeToMinutes(range.start);
+        const endMinutes = timeToMinutes(range.end);
+        
+        for (let minutes = startMinutes; minutes < endMinutes; minutes += 30) {
+            const timeStr = minutesToTime(minutes);
+            const option = document.createElement('option');
+            option.value = timeStr;
+            option.textContent = formatTime(timeStr);
+            select.appendChild(option);
+        }
+    });
+}
+
+function timeToMinutes(timeStr) {
+    const [h, m] = timeStr.split(':').map(Number);
+    return h * 60 + m;
+}
+
+function minutesToTime(minutes) {
+    const h = Math.floor(minutes / 60);
+    const m = minutes % 60;
+    return `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+}
+
+function formatTime(timeStr) {
+    if (!timeStr) return '--:--';
+    const [h, m] = timeStr.split(':');
+    const hour = parseInt(h);
+    const ampm = hour >= 12 ? 'PM' : 'AM';
+    const displayHour = hour % 12 || 12;
+    return `${displayHour}:${m} ${ampm}`;
+}
+
+function calculateEndTime() {
+    if (!STATE.selectedTime) return null;
+    const startMinutes = timeToMinutes(STATE.selectedTime);
+    const endMinutes = startMinutes + (STATE.durationHours * 60);
+    return minutesToTime(endMinutes);
+}
+
+function validateTime() {
+    const endTime = calculateEndTime();
+    const endDisplay = document.getElementById('end-time-display');
+    const errorEl = document.getElementById('end-time-error');
+    
+    if (!endTime || !STATE.availableRanges || STATE.availableRanges.length === 0) {
+        return true;
+    }
+    
+    const endMinutes = timeToMinutes(endTime);
+    const latestEnd = Math.max(...STATE.availableRanges.map(r => timeToMinutes(r.end)));
+    
+    if (endMinutes > latestEnd) {
+        endDisplay.classList.add('invalid');
+        errorEl.textContent = `Session ends after availability (${formatTime(minutesToTime(latestEnd))})`;
+        errorEl.classList.add('show');
+        return false;
+    }
+    
+    endDisplay.classList.remove('invalid');
+    errorEl.classList.remove('show');
+    return true;
+}
+
+function updateEndTimeDisplay() {
+    const endTime = calculateEndTime();
+    document.getElementById('end-time-display').textContent = endTime ? formatTime(endTime) : '--:--';
+    validateTime();
 }
 
 function updateDateTimeDisplay() {
     const infoBox = document.getElementById('booking-datetime-info');
-    const displayEl = document.getElementById('display-datetime');
     
-    if (selectedDate && selectedTime) {
-        const dateObj = new Date(selectedDate + 'T' + selectedTime);
-        const options = { weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' };
-        displayEl.textContent = dateObj.toLocaleDateString('en-US', options);
+    if (STATE.selectedDate && STATE.selectedTime) {
+        const dateObj = new Date(`${STATE.selectedDate}T${STATE.selectedTime}`);
+        document.getElementById('display-datetime').textContent = dateObj.toLocaleString('en-US', {
+            weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', 
+            hour: '2-digit', minute: '2-digit'
+        });
+        document.getElementById('display-duration').textContent = 
+            `${STATE.durationHours.toFixed(1)} hour${STATE.durationHours > 1 ? 's' : ''}`;
         infoBox.style.display = 'block';
-        document.getElementById('selected-date').value = selectedDate;
     } else {
         infoBox.style.display = 'none';
     }
 }
 
-function updateStudentCount(change) {
-    const newCount = numStudents + change;
-    if (newCount < 1 || newCount > 10) return;
+async function loadBookedSessions(date) {
+    const section = document.getElementById('booked-sessions-section');
+    const container = document.getElementById('booked-sessions-list');
     
-    numStudents = newCount;
-    document.getElementById('student-count-display').textContent = numStudents;
-    document.getElementById('student-label').textContent = numStudents === 1 ? 'student' : 'students';
-    document.getElementById('form-num-students').value = numStudents;
+    if (!date) {
+        section.style.display = 'none';
+        return;
+    }
     
-    document.getElementById('decrease-students').disabled = numStudents <= 1;
-    document.getElementById('increase-students').disabled = numStudents >= 10;
-    
-    updateAdditionalStudentsSection();
-    updatePricing();
-}
-
-function updateAdditionalStudentsSection() {
-    const container = document.getElementById('additional-students-container');
-    const additionalCount = numStudents - 1;
-    
-    if (additionalCount > 0) {
-        container.innerHTML = '';
-        for (let i = 2; i <= numStudents; i++) {
-            container.innerHTML += `
-                <div class="student-card mt-3">
-                    <div class="student-card-header">Student ${i}</div>
-                    <div class="row">
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label">First Name</label>
-                                <input type="text" class="form-control-clean" name="student_${i}_first_name" required>
+    try {
+        const response = await fetch(`{% url 'students:get_booked_sessions' %}?date=${date}&session_id=${CONFIG.sessionId}`);
+        const data = await response.json();
+        
+        if (data.success) {
+            if (data.booked_sessions.length === 0) {
+                container.innerHTML = '<div class="no-bookings-message"><i class="fas fa-info-circle"></i> No sessions booked yet</div>';
+            } else {
+                let html = '';
+                data.booked_sessions.forEach(booking => {
+                    const itemClass = booking.is_current_user ? 'booked-session-item own-booking' : 'booked-session-item';
+                    html += `
+                        <div class="${itemClass}">
+                            <div class="booked-session-info">
+                                <div class="booked-session-time">
+                                    ${formatTime(booking.start_time)} - ${formatTime(booking.end_time)}
+                                </div>
+                                <div class="booked-session-details">
+                                    ${booking.session_title} • ${booking.num_students} student${booking.num_students > 1 ? 's' : ''} • ${booking.duration_hours} hr${booking.duration_hours > 1 ? 's' : ''}
+                                    ${booking.is_current_user ? ' • Your Booking' : ''}
+                                </div>
                             </div>
+                            ${booking.can_join ? `<button type="button" class="btn-join-session" onclick="joinSession('${booking.start_time}', ${booking.duration_hours})">Join Session</button>` : ''}
                         </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label">Last Name</label>
-                                <input type="text" class="form-control-clean" name="student_${i}_last_name" required>
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label">Email <span style="color: var(--gray-600); font-weight: 400;">(Optional)</span></label>
-                                <input type="email" class="form-control-clean" name="student_${i}_email">
-                            </div>
-                        </div>
-                        <div class="col-md-6">
-                            <div class="form-group">
-                                <label class="form-label">Phone <span style="color: var(--gray-600); font-weight: 400;">(Optional)</span></label>
-                                <input type="tel" class="form-control-clean" name="student_${i}_phone">
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            `;
+                    `;
+                });
+                container.innerHTML = html;
+            }
+            
+            section.style.display = 'block';
         }
-    } else {
-        container.innerHTML = '';
+    } catch (error) {
+        console.error('Error loading booked sessions:', error);
+        section.style.display = 'none';
     }
 }
 
-function updatePricing() {
-    fetch('{% url "students:update_booking_price" %}', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            'X-CSRFToken': '{{ csrf_token }}'
-        },
-        body: `session_id=${sessionId}&num_students=${numStudents}&coupon_code=${appliedCouponCode}`
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            document.getElementById('sidebar-student-count').textContent = numStudents;
-            document.getElementById('sidebar-base-price').textContent = data.base_total.toFixed(2);
-            document.getElementById('sidebar-discount-pct').textContent = data.group_discount_percentage.toFixed(1);
-            document.getElementById('sidebar-discount-amt').textContent = data.group_discount_amount.toFixed(2);
-            document.getElementById('sidebar-platform-fee').textContent = data.platform_fee.toFixed(2);
-            document.getElementById('sidebar-tax').textContent = data.tax_amount.toFixed(2);
-            document.getElementById('sidebar-total').textContent = data.final_amount.toFixed(2);
-            
-            const discountRow = document.getElementById('sidebar-discount-row');
-            discountRow.style.display = data.group_discount_amount > 0 ? 'flex' : 'none';
-            
-            if (appliedCouponCode && data.coupon_discount > 0) {
-                document.getElementById('coupon-discount').textContent = data.coupon_discount.toFixed(2);
-            }
+function joinSession(startTime, duration) {
+    document.getElementById('start-time-select').value = startTime;
+    STATE.selectedTime = startTime;
+    
+    STATE.durationHours = parseFloat(duration);
+    document.getElementById('duration-display').textContent = STATE.durationHours.toFixed(1);
+    document.getElementById('duration-hours-input').value = STATE.durationHours;
+    
+    document.getElementById('decrease-duration').disabled = STATE.durationHours <= 1.0;
+    document.getElementById('increase-duration').disabled = STATE.durationHours >= 8.0;
+    
+    updateEndTimeDisplay();
+    updateDateTimeDisplay();
+    updatePricing();
+    
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function updateAdditionalStudents() {
+    const container = document.getElementById('additional-students-container');
+    container.innerHTML = '';
+    
+    for (let i = 2; i <= STATE.numStudents; i++) {
+        container.innerHTML += `
+            <div class="student-card mt-3">
+                <div class="student-card-header">Student ${i}</div>
+                <div class="row">
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">First Name</label>
+                            <input type="text" class="form-control-clean" name="student_${i}_first_name" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">Last Name</label>
+                            <input type="text" class="form-control-clean" name="student_${i}_last_name" required>
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">Email <span style="color: var(--gray-600); font-weight: 400;">(Optional)</span></label>
+                            <input type="email" class="form-control-clean" name="student_${i}_email">
+                        </div>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="form-group">
+                            <label class="form-label">Phone <span style="color: var(--gray-600); font-weight: 400;">(Optional)</span></label>
+                            <input type="tel" class="form-control-clean" name="student_${i}_phone">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        `;
+    }
+}
+
+async function updatePricing() {
+    try {
+        const response = await fetch('{% url "students:update_booking_price" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': CONFIG.csrfToken
+            },
+            body: new URLSearchParams({
+                session_id: CONFIG.sessionId,
+                num_students: STATE.numStudents,
+                session_type: STATE.sessionType,
+                duration_hours: STATE.durationHours,
+                coupon_code: STATE.appliedCoupon
+            })
+        });
+        
+        const data = await response.json();
+        if (!data.success) throw new Error(data.error);
+        
+        STATE.currentPricing = data;
+        
+        const hourlyRate = data.base_price_per_student / data.duration_hours;
+        document.getElementById('pricing-breakdown-text').textContent = 
+            `${data.num_students} student${data.num_students > 1 ? 's' : ''} × ${data.duration_hours.toFixed(1)} hrs × $${hourlyRate.toFixed(2)}`;
+        document.getElementById('base-price').textContent = `$${data.base_total.toFixed(2)}`;
+        
+        const discountRow = document.getElementById('discount-row');
+        if (data.group_discount_amount > 0) {
+            document.getElementById('discount-text').textContent = 
+                `Group discount (${data.group_discount_percentage.toFixed(1)}%)`;
+            document.getElementById('discount-amount').textContent = `−$${data.group_discount_amount.toFixed(2)}`;
+            discountRow.style.display = 'flex';
+        } else {
+            discountRow.style.display = 'none';
         }
-    })
-    .catch(error => console.error('Error:', error));
+        
+        const couponRow = document.getElementById('coupon-row');
+        if (STATE.appliedCoupon && data.coupon_discount > 0) {
+            document.getElementById('coupon-discount').textContent = `−$${data.coupon_discount.toFixed(2)}`;
+            couponRow.style.display = 'flex';
+        } else {
+            couponRow.style.display = 'none';
+        }
+        
+        document.getElementById('total-price').textContent = `$${data.final_amount.toFixed(2)}`;
+    } catch (error) {
+        console.error('Pricing update failed:', error);
+    }
 }
 
-function applyCouponCode(code) {
-    document.getElementById('coupon-code').value = code;
-    document.getElementById('apply-coupon').click();
-}
+document.querySelectorAll('.session-type-option').forEach(option => {
+    option.addEventListener('click', async () => {
+        document.querySelectorAll('.session-type-option').forEach(o => o.classList.remove('selected'));
+        option.classList.add('selected');
+        STATE.sessionType = option.dataset.type;
+        option.querySelector('input').checked = true;
+        await updatePricing();
+    });
+});
 
-document.getElementById('apply-coupon').addEventListener('click', function() {
-    const couponCode = document.getElementById('coupon-code').value.trim();
-    if (!couponCode) {
+document.getElementById('start-time-select').addEventListener('change', e => {
+    STATE.selectedTime = e.target.value;
+    updateEndTimeDisplay();
+    updateDateTimeDisplay();
+});
+
+document.getElementById('decrease-duration').addEventListener('click', () => {
+    if (STATE.durationHours > 1.0) {
+        STATE.durationHours -= 0.5;
+        document.getElementById('duration-display').textContent = STATE.durationHours.toFixed(1);
+        document.getElementById('duration-hours-input').value = STATE.durationHours;
+        updateEndTimeDisplay();
+        updateDateTimeDisplay();
+        updatePricing();
+    }
+    document.getElementById('decrease-duration').disabled = STATE.durationHours <= 1.0;
+    document.getElementById('increase-duration').disabled = STATE.durationHours >= 8.0;
+});
+
+document.getElementById('increase-duration').addEventListener('click', () => {
+    if (STATE.durationHours < 8.0) {
+        STATE.durationHours += 0.5;
+        document.getElementById('duration-display').textContent = STATE.durationHours.toFixed(1);
+        document.getElementById('duration-hours-input').value = STATE.durationHours;
+        updateEndTimeDisplay();
+        updateDateTimeDisplay();
+        updatePricing();
+    }
+    document.getElementById('decrease-duration').disabled = STATE.durationHours <= 1.0;
+    document.getElementById('increase-duration').disabled = STATE.durationHours >= 8.0;
+});
+
+document.getElementById('decrease-students').addEventListener('click', () => {
+    if (STATE.numStudents > 1) {
+        STATE.numStudents--;
+        document.getElementById('student-count-display').textContent = STATE.numStudents;
+        document.getElementById('student-label').textContent = STATE.numStudents === 1 ? 'student' : 'students';
+        document.getElementById('num-students-input').value = STATE.numStudents;
+        updateAdditionalStudents();
+        updatePricing();
+    }
+    document.getElementById('decrease-students').disabled = STATE.numStudents <= 1;
+    document.getElementById('increase-students').disabled = STATE.numStudents >= 10;
+});
+
+document.getElementById('increase-students').addEventListener('click', () => {
+    if (STATE.numStudents < 10) {
+        STATE.numStudents++;
+        document.getElementById('student-count-display').textContent = STATE.numStudents;
+        document.getElementById('student-label').textContent = STATE.numStudents === 1 ? 'student' : 'students';
+        document.getElementById('num-students-input').value = STATE.numStudents;
+        updateAdditionalStudents();
+        updatePricing();
+    }
+    document.getElementById('decrease-students').disabled = STATE.numStudents <= 1;
+    document.getElementById('increase-students').disabled = STATE.numStudents >= 10;
+});
+
+document.querySelectorAll('.coupon-chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+        document.getElementById('coupon-code').value = chip.dataset.code;
+        document.getElementById('apply-coupon').click();
+    });
+});
+
+document.getElementById('apply-coupon').addEventListener('click', async () => {
+    const code = document.getElementById('coupon-code').value.trim();
+    if (!code) {
         showCouponMessage('Please enter a coupon code', 'error');
         return;
     }
     
-    const button = this;
+    const button = document.getElementById('apply-coupon');
     button.disabled = true;
     button.textContent = 'Checking...';
     
-    fetch('{% url "students:validate_coupon" %}', {
-        method: 'POST',
-        headers: {
-            'Content-Type': 'application/x-www-form-urlencoded',
-            'X-CSRFToken': '{{ csrf_token }}'
-        },
-        body: `coupon_code=${couponCode}&session_id=${sessionId}`
-    })
-    .then(response => response.json())
-    .then(data => {
+    try {
+        const response = await fetch('{% url "students:validate_coupon" %}', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/x-www-form-urlencoded',
+                'X-CSRFToken': CONFIG.csrfToken
+            },
+            body: new URLSearchParams({
+                coupon_code: code,
+                session_id: CONFIG.sessionId
+            })
+        });
+        
+        const data = await response.json();
+        
         if (data.valid) {
-            appliedCouponCode = couponCode;
+            STATE.appliedCoupon = code;
             document.getElementById('coupon-applied').style.display = 'flex';
             document.getElementById('coupon-code').disabled = true;
-            button.disabled = true;
             button.textContent = 'Applied';
             showCouponMessage('Coupon applied successfully', 'success');
-            updatePricing();
+            await updatePricing();
         } else {
             showCouponMessage(data.message || 'Invalid coupon', 'error');
             button.disabled = false;
             button.textContent = 'Apply Coupon';
         }
-    })
-    .catch(error => {
-        console.error('Error:', error);
+    } catch (error) {
         showCouponMessage('Error applying coupon', 'error');
         button.disabled = false;
         button.textContent = 'Apply Coupon';
-    });
+    }
 });
 
-document.getElementById('remove-coupon').addEventListener('click', function() {
-    appliedCouponCode = '';
+document.getElementById('remove-coupon').addEventListener('click', () => {
+    STATE.appliedCoupon = '';
     document.getElementById('coupon-applied').style.display = 'none';
     document.getElementById('coupon-code').value = '';
     document.getElementById('coupon-code').disabled = false;
@@ -1225,11 +1014,16 @@ function showCouponMessage(message, type) {
     messageEl.style.color = type === 'success' ? 'var(--success)' : '#dc2626';
 }
 
-document.getElementById('booking-form').addEventListener('submit', async function(event) {
-    event.preventDefault();
+document.getElementById('booking-form').addEventListener('submit', async (e) => {
+    e.preventDefault();
     
-    if (!selectedDate || !selectedTime) {
-        alert('Please select a date and time for your session');
+    if (!STATE.selectedDate || !STATE.selectedTime) {
+        alert('Please select a date and time');
+        return;
+    }
+    
+    if (!validateTime()) {
+        alert('Please ensure your selected time is within instructor availability');
         return;
     }
     
@@ -1239,7 +1033,7 @@ document.getElementById('booking-form').addEventListener('submit', async functio
     
     try {
         const additionalStudents = [];
-        for (let i = 2; i <= numStudents; i++) {
+        for (let i = 2; i <= STATE.numStudents; i++) {
             const firstName = document.querySelector(`[name="student_${i}_first_name"]`)?.value || '';
             const lastName = document.querySelector(`[name="student_${i}_last_name"]`)?.value || '';
             const email = document.querySelector(`[name="student_${i}_email"]`)?.value || '';
@@ -1250,31 +1044,32 @@ document.getElementById('booking-form').addEventListener('submit', async functio
             }
         }
         
-        const response = await fetch('{% url "students:create_payment_intent" %}', {
+        const intentResponse = await fetch('{% url "students:create_payment_intent" %}', {
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'X-CSRFToken': '{{ csrf_token }}'
+                'X-CSRFToken': CONFIG.csrfToken
             },
             body: JSON.stringify({
-                session_id: sessionId,
-                num_students: numStudents,
-                coupon_code: appliedCouponCode,
-                selected_date: selectedDate,
-                selected_time: selectedTime
+                session_id: CONFIG.sessionId,
+                num_students: STATE.numStudents,
+                coupon_code: STATE.appliedCoupon,
+                selected_date: STATE.selectedDate,
+                selected_time: STATE.selectedTime,
+                duration_hours: STATE.durationHours,
+                session_type: STATE.sessionType
             })
         });
         
-        const data = await response.json();
-        if (data.error) throw new Error(data.error);
+        const intentData = await intentResponse.json();
+        if (intentData.error) throw new Error(intentData.error);
         
-        const {error, paymentIntent} = await stripe.confirmCardPayment(data.client_secret, {
+        const {error, paymentIntent} = await stripe.confirmCardPayment(intentData.client_secret, {
             payment_method: {
                 card: cardElement,
                 billing_details: {
-                    name: document.querySelector('[name="first_name"]').value + ' ' + 
-                          document.querySelector('[name="last_name"]').value,
-                    email: document.querySelector('[name="email"]').value,
+                    name: `${document.querySelector('[name="first_name"]').value} ${document.querySelector('[name="last_name"]').value}`,
+                    email: document.querySelector('[name]').value,
                     phone: document.querySelector('[name="phone"]').value
                 }
             }
@@ -1286,21 +1081,23 @@ document.getElementById('booking-form').addEventListener('submit', async functio
             method: 'POST',
             headers: {
                 'Content-Type': 'application/json',
-                'X-CSRFToken': '{{ csrf_token }}'
+                'X-CSRFToken': CONFIG.csrfToken
             },
             body: JSON.stringify({
                 payment_intent_id: paymentIntent.id,
-                session_id: sessionId,
-                num_students: numStudents,
+                session_id: CONFIG.sessionId,
+                num_students: STATE.numStudents,
                 additional_students: additionalStudents,
-                coupon_code: appliedCouponCode,
+                coupon_code: STATE.appliedCoupon,
                 notes: document.querySelector('[name="notes"]').value,
                 first_name: document.querySelector('[name="first_name"]').value,
                 last_name: document.querySelector('[name="last_name"]').value,
                 email: document.querySelector('[name="email"]').value,
                 phone: document.querySelector('[name="phone"]').value,
-                selected_date: selectedDate,
-                selected_time: selectedTime
+                selected_date: STATE.selectedDate,
+                selected_time: STATE.selectedTime,
+                duration_hours: STATE.durationHours,
+                session_type: STATE.sessionType
             })
         });
         
@@ -1320,8 +1117,11 @@ document.getElementById('booking-form').addEventListener('submit', async functio
     }
 });
 
-document.getElementById('decrease-students').disabled = numStudents <= 1;
-document.getElementById('increase-students').disabled = numStudents >= 10;
-updateAdditionalStudentsSection();
+document.getElementById('decrease-duration').disabled = STATE.durationHours <= 1.0;
+document.getElementById('increase-duration').disabled = STATE.durationHours >= 8.0;
+document.getElementById('decrease-students').disabled = STATE.numStudents <= 1;
+document.getElementById('increase-students').disabled = STATE.numStudents >= 10;
+
+updatePricing();
 </script>
 {% endblock %}

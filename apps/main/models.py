@@ -12,6 +12,7 @@ class ContactMessage(models.Model):
     def __str__(self):
         return f"Message from {self.name} - {self.created_at.strftime('%Y-%m-%d')}"
 
+
 class FAQ(models.Model):
     question = models.CharField(max_length=255)
     answer = models.TextField()
@@ -49,6 +50,7 @@ class LegalContent(models.Model):
 
     def __str__(self):
         return self.get_page_type_display()
+
 
 class NewsletterSubscriber(models.Model):
     email = models.EmailField(unique=True)

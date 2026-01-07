@@ -1,24 +1,27 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib import messages
+from django.contrib.auth import update_session_auth_hash
 from django.core.paginator import Paginator
 from django.db.models import Sum, Count, Q, Avg
+from django.db.models.functions import TruncMonth, TruncDay
 from django.utils import timezone
+from django.http import JsonResponse
 from datetime import timedelta, datetime
 from decimal import Decimal
+import json
 
 from .decorators import admin_required
 from apps.instructors.models import (
-    InstructorProfile, Session, Booking, PlatformSettings, Review, PayoutRequest, DiscountCoupon
+    InstructorProfile, InstructorDocument, Session, Booking, Review, 
+    PayoutRequest, Education, Experience
 )
+from apps.admins.models import PlatformSettings, DiscountCoupon, Subject, Announcement, AnnouncementRead
 from apps.main.models import FAQ
 from apps.users.models import Account, SupportTicket, Favorite
 from apps.students.models import StudentProfile
-
-from django.db.models.functions import TruncMonth, TruncDay
-import json
-
-from django.http import JsonResponse
-
+from django.core.mail import send_mail
+from django.template.loader import render_to_string
+from django.conf import settings
 
 @admin_required
 def dashboard(request):
@@ -27,19 +30,10 @@ def dashboard(request):
     last_month_start = (current_month_start - timedelta(days=1)).replace(day=1)
     last_month_end = current_month_start - timedelta(days=1)
     
-    settings = PlatformSettings.get_settings()
-    
     total_instructors = InstructorProfile.objects.filter(is_approved=True).count()
     pending_instructors = InstructorProfile.objects.filter(is_approved=False).count()
-    
     total_students = Account.objects.filter(role='student', is_active=True).count()
-    
     total_sessions = Session.objects.filter(status='active').count()
-    
-    paid_bookings = Booking.objects.filter(
-        payment_status__in=['completed', 'confirmed'],
-        status__in=['confirmed', 'completed']
-    )
     
     completed_bookings = Booking.objects.filter(
         payment_status='completed',
@@ -61,50 +55,16 @@ def dashboard(request):
         bookings_growth = ((current_month_bookings - last_month_bookings) / last_month_bookings) * 100
     else:
         bookings_growth = 100 if current_month_bookings > 0 else 0
-        
-    # Total paid (for all confirmed and completed bookings)
-    total_paid = paid_bookings.aggregate(
-        total=Sum('final_amount')
-    )['total'] or Decimal('0.00')
     
-    # Total revenue (what students paid)
     total_revenue = completed_bookings.aggregate(
         total=Sum('final_amount')
     )['total'] or Decimal('0.00')
     
-    last_month_paid = paid_bookings.filter(
-        scheduled_date__gte=last_month_start,
-        scheduled_date__lte=last_month_end
-    ).aggregate(total=Sum('final_amount'))['total'] or Decimal('0.00')
-
-    current_month_paid = paid_bookings.filter(
-        scheduled_date__gte=current_month_start
-    ).aggregate(total=Sum('final_amount'))['total'] or Decimal('0.00')
-    if last_month_paid > 0:
-        paid_growth = ((current_month_paid - last_month_paid) / last_month_paid) * 100
-    else:
-        paid_growth = 100 if current_month_paid > 0 else 0
-        
-    # Total platform fees collected (per student fee)
-    total_platform_fees = completed_bookings.aggregate(
-        total=Sum('platform_fee')
+    total_instructor_earnings = completed_bookings.aggregate(
+        total=Sum('instructor_earnings')
     )['total'] or Decimal('0.00')
     
-    # Total tax collected
-    total_tax = completed_bookings.aggregate(
-        total=Sum('tax_amount')
-    )['total'] or Decimal('0.00')
-    
-    # Calculate instructor earnings using the model method
-    total_instructor_earnings = Decimal('0.00')
-    for booking in completed_bookings:
-        total_instructor_earnings += booking.get_instructor_earnings()
-    
-    # Platform revenue = Platform fees + Platform's share of revenue
-    # Revenue after fees and tax = final_amount - platform_fee - tax
-    # Instructor gets: (final_amount - platform_fee - tax) × instructor_share_percentage
-    # Platform gets: platform_fee + tax + (final_amount - platform_fee - tax) × (100 - instructor_share_percentage)
-    platform_revenue = total_platform_fees + total_tax + (total_revenue - total_platform_fees - total_tax - total_instructor_earnings)
+    platform_revenue = total_revenue - total_instructor_earnings
     
     current_month_revenue = completed_bookings.filter(
         scheduled_date__gte=current_month_start
@@ -131,39 +91,18 @@ def dashboard(request):
         status__in=['opened', 'inprogress']
     ).count()
     
-    pending_payouts = PayoutRequest.objects.filter(
-        status='pending'
-    ).count()
+    pending_payouts = PayoutRequest.objects.filter(status='pending').count()
+    
+    pending_documents = InstructorDocument.objects.filter(status='pending').count()
     
     recent_bookings = Booking.objects.filter(
         payment_status='completed'
     ).select_related('session', 'student', 'session__instructor').order_by('-created_at')[:10]
     
-    # Top instructors by earnings
-    top_instructors_data = []
-    instructors = InstructorProfile.objects.filter(is_approved=True)
+    top_instructors = InstructorProfile.objects.filter(
+        is_approved=True
+    ).select_related('user').order_by('-rating', '-total_sessions')[:10]
     
-    for instructor in instructors:
-        instructor_bookings = completed_bookings.filter(session__instructor=instructor.user)
-        if instructor_bookings.exists():
-            total_earnings = sum(booking.get_instructor_earnings() for booking in instructor_bookings)
-            total_bookings_count = instructor_bookings.count()
-            avatar = instructor.user.get_avatar
-            name = instructor.user.get_full_name
-            rating = instructor.rating
-            
-            top_instructors_data.append({
-                'avatar': avatar,
-                'name': name,
-                'rating': rating,
-                'total_earnings': total_earnings,
-                'total_bookings': total_bookings_count
-            })
-    
-    top_instructors_data.sort(key=lambda x: x['total_earnings'], reverse=True)
-    top_instructors = top_instructors_data[:10]
-    
-    # Monthly revenue data for chart
     monthly_revenue_data = []
     for i in range(6, -1, -1):
         month_date = (today.replace(day=1) - timedelta(days=i*30)).replace(day=1)
@@ -205,24 +144,17 @@ def dashboard(request):
         'total_revenue': total_revenue,
         'revenue_growth': revenue_growth,
         'platform_revenue': platform_revenue,
-        'total_platform_fees': total_platform_fees,
-        'total_tax': total_tax,
         'total_instructor_earnings': total_instructor_earnings,
         'pending_bookings': pending_bookings,
         'cancelled_bookings': cancelled_bookings,
         'open_support_tickets': open_support_tickets,
         'pending_payouts': pending_payouts,
+        'pending_documents': pending_documents,
         'recent_bookings': recent_bookings,
         'top_instructors': top_instructors,
         'monthly_revenue_data': monthly_revenue_data,
         'booking_status_data': booking_status_data,
         'recent_reviews': recent_reviews,
-        'instructor_share_percentage': settings.instructor_share_percentage,
-        'platform_share_percentage': 100 - settings.instructor_share_percentage,
-        'platform_fee_per_student': settings.platform_fee_per_student,
-        'tax_percentage': settings.tax_percentage,
-        'total_paid': total_paid,
-        'paid_growth': paid_growth,
     }
     
     return render(request, 'admins/dashboard.html', context)
@@ -232,9 +164,27 @@ def dashboard(request):
 def instructors(request):
     status_filter = request.GET.get('status', 'all')
     search_query = request.GET.get('search', '')
-    sort_by = request.GET.get('sort', '-created_at')
     
-    instructors_list = InstructorProfile.objects.select_related('user')
+    instructors_list = InstructorProfile.objects.select_related('user').annotate(
+        total_bookings=Count(
+            'user__instructor_sessions__bookings',
+            filter=Q(
+                user__instructor_sessions__bookings__payment_status='completed',
+                user__instructor_sessions__bookings__status='completed'
+            )
+        ),
+        total_earnings=Sum(
+            'user__instructor_sessions__bookings__instructor_earnings',
+            filter=Q(
+                user__instructor_sessions__bookings__payment_status='completed',
+                user__instructor_sessions__bookings__status='completed'
+            )
+        ),
+        active_sessions=Count(
+            'user__instructor_sessions',
+            filter=Q(user__instructor_sessions__status='active')
+        )
+    )
     
     if status_filter == 'approved':
         instructors_list = instructors_list.filter(is_approved=True)
@@ -246,148 +196,48 @@ def instructors(request):
             Q(user__first_name__icontains=search_query) |
             Q(user__last_name__icontains=search_query) |
             Q(user__email__icontains=search_query) |
-            Q(subjects__icontains=search_query)
+            Q(specialization__icontains=search_query)
         )
     
-    # Calculate earnings for each instructor and attach to the object
-    instructors_with_stats = []
-    for instructor in instructors_list:
-        completed_bookings = Booking.objects.filter(
-            session__instructor=instructor.user,
-            payment_status='completed',
-            status='completed'
-        )
-        
-        # Calculate stats
-        total_earnings = sum(booking.get_instructor_earnings() for booking in completed_bookings)
-        total_bookings = completed_bookings.count()
-        active_sessions = Session.objects.filter(instructor=instructor.user, status='active').count()
-        
-        # Attach stats as attributes to the instructor object
-        instructor.total_earnings = total_earnings
-        instructor.total_bookings = total_bookings
-        instructor.active_sessions = active_sessions
-        
-        instructors_with_stats.append(instructor)
+    instructors_list = instructors_list.order_by('-created_at')
     
-    # Apply sorting
-    if sort_by == '-total_bookings':
-        instructors_with_stats.sort(key=lambda x: x.total_bookings, reverse=True)
-    elif sort_by == '-total_earnings':
-        instructors_with_stats.sort(key=lambda x: x.total_earnings, reverse=True)
-    elif sort_by == '-rating':
-        instructors_with_stats.sort(key=lambda x: x.rating, reverse=True)
-    elif sort_by == 'created_at':
-        instructors_with_stats.sort(key=lambda x: x.created_at)
-    else:  # -created_at
-        instructors_with_stats.sort(key=lambda x: x.created_at, reverse=True)
-    
-    # Pagination
-    paginator = Paginator(instructors_with_stats, 15)
+    paginator = Paginator(instructors_list, 15)
     page_number = request.GET.get('page')
     instructors = paginator.get_page(page_number)
     
-    # Statistics
-    total_instructors = InstructorProfile.objects.count()
-    approved_instructors = InstructorProfile.objects.filter(is_approved=True).count()
-    pending_instructors = InstructorProfile.objects.filter(is_approved=False).count()
-    
-    # Calculate total platform earnings
-    all_completed_bookings = Booking.objects.filter(
-        payment_status='completed',
-        status='completed'
-    )
-    total_platform_earnings = all_completed_bookings.aggregate(total=Sum('final_amount'))['total'] or Decimal('0.00')
+    stats = {
+        'total': InstructorProfile.objects.count(),
+        'approved': InstructorProfile.objects.filter(is_approved=True).count(),
+        'pending': InstructorProfile.objects.filter(is_approved=False).count(),
+    }
     
     context = {
         'instructors': instructors,
-        'total_instructors': total_instructors,
-        'approved_instructors': approved_instructors,
-        'pending_instructors': pending_instructors,
-        'total_platform_earnings': total_platform_earnings,
+        'stats': stats,
         'status_filter': status_filter,
         'search_query': search_query,
-        'sort_by': sort_by,
     }
     
     return render(request, 'admins/instructors.html', context)
 
 
 @admin_required
-def instructor_approve(request, instructor_id):
-    """Approve an instructor"""
-    if request.method == 'POST':
-        instructor = get_object_or_404(InstructorProfile, id=instructor_id)
-        instructor.is_approved = True
-        instructor.save()
-        
-        messages.success(request, f'{instructor.user.get_full_name} has been approved as an instructor.')
-        
-        # TODO: Send email notification to instructor
-        
-        return redirect('admins:instructors')
-    
-    return redirect('admins:instructors')
-
-
-@admin_required
-def instructor_suspend(request, instructor_id):
-    """Suspend/Unapprove an instructor"""
-    if request.method == 'POST':
-        instructor = get_object_or_404(InstructorProfile, id=instructor_id)
-        instructor.is_approved = False
-        instructor.save()
-        
-        messages.warning(request, f'{instructor.user.get_full_name} has been suspended.')
-        
-        # TODO: Send email notification to instructor
-        
-        return redirect('admins:instructors')
-    
-    return redirect('admins:instructors')
-
-
-@admin_required
-def instructor_delete(request, instructor_id):
-    """Delete an instructor account"""
-    if request.method == 'POST':
-        instructor = get_object_or_404(InstructorProfile, id=instructor_id)
-        user = instructor.user
-        name = user.get_full_name
-        
-        # Check if instructor has active bookings
-        active_bookings = Booking.objects.filter(
-            session__instructor=user,
-            status__in=['pending', 'confirmed']
-        ).count()
-        
-        if active_bookings > 0:
-            messages.error(request, f'Cannot delete {name}. They have {active_bookings} active bookings.')
-            return redirect('admins:instructors')
-        
-        # Delete the user (cascade will delete profile)
-        user.delete()
-        
-        messages.success(request, f'{name} has been deleted successfully.')
-        
-        return redirect('admins:instructors')
-    
-    return redirect('admins:instructors')
-
-
-@admin_required
 def instructor_detail(request, instructor_id):
-    instructor = get_object_or_404(InstructorProfile.objects.select_related('user'), id=instructor_id)
+    instructor = get_object_or_404(
+        InstructorProfile.objects.select_related('user'),
+        id=instructor_id
+    )
     
-    # Get completed bookings
     completed_bookings = Booking.objects.filter(
         session__instructor=instructor.user,
         payment_status='completed',
-        status__in=['confirmed', 'completed']
+        status='completed'
     )
     
-    # Calculate earnings
-    total_earnings = sum(booking.get_instructor_earnings() for booking in completed_bookings)
+    total_earnings = completed_bookings.aggregate(
+        total=Sum('instructor_earnings')
+    )['total'] or Decimal('0.00')
+    
     total_bookings = completed_bookings.count()
     
     active_sessions = Session.objects.filter(
@@ -400,21 +250,25 @@ def instructor_detail(request, instructor_id):
         status='completed'
     ).values('student').distinct().count()
     
-    # Recent bookings
     recent_bookings = Booking.objects.filter(
         session__instructor=instructor.user
     ).select_related('session', 'student').order_by('-created_at')[:10]
     
-    # Recent reviews
     recent_reviews = Review.objects.filter(
         instructor=instructor.user,
         is_approved=True
     ).select_related('student').order_by('-created_at')[:10]
     
-    # Sessions
     sessions = Session.objects.filter(
         instructor=instructor.user
-    ).order_by('-created_at')
+    ).select_related('subject').order_by('-created_at')
+    
+    documents = InstructorDocument.objects.filter(
+        instructor=instructor.user
+    ).order_by('-uploaded_at')
+    
+    education = Education.objects.filter(user=instructor.user)
+    experience = Experience.objects.filter(user=instructor.user)
     
     context = {
         'instructor': instructor,
@@ -425,86 +279,198 @@ def instructor_detail(request, instructor_id):
         'recent_bookings': recent_bookings,
         'recent_reviews': recent_reviews,
         'sessions': sessions,
+        'documents': documents,
+        'education': education,
+        'experience': experience,
     }
     
     return render(request, 'admins/instructor_detail.html', context)
 
 
 @admin_required
-def students(request):
-    # Get filter parameters
-    status_filter = request.GET.get('status', 'all')
-    search_query = request.GET.get('search', '')
-    sort_by = request.GET.get('sort', '-created_at')
-    grade_filter = request.GET.get('grade', 'all')
+def instructor_approve(request, instructor_id):
+    if request.method == 'POST':
+        instructor = get_object_or_404(InstructorProfile, id=instructor_id)
+        instructor.is_approved = True
+        instructor.save()
+        
+        messages.success(request, f'{instructor.user.get_full_name} has been approved.')
+        return redirect('admins:instructors')
     
-    # Base queryset
-    students_list = Account.objects.filter(role='student').select_related('student_profile').annotate(
-        total_bookings=Count('student_bookings',
-                           filter=Q(student_bookings__payment_status='completed',
-                                  student_bookings__status='completed')),
-        total_spent=Sum('student_bookings__final_amount',
-                      filter=Q(student_bookings__payment_status='completed',
-                             student_bookings__status='completed')),
-        pending_bookings=Count('student_bookings',
-                             filter=Q(student_bookings__status__in=['pending', 'confirmed'])),
-        total_reviews=Count('given_reviews')
+    return redirect('admins:instructors')
+
+
+@admin_required
+def instructor_suspend(request, instructor_id):
+    if request.method == 'POST':
+        instructor = get_object_or_404(InstructorProfile, id=instructor_id)
+        instructor.is_approved = False
+        instructor.save()
+        
+        messages.warning(request, f'{instructor.user.get_full_name} has been suspended.')
+        return redirect('admins:instructors')
+    
+    return redirect('admins:instructors')
+
+
+@admin_required
+def instructor_delete(request, instructor_id):
+    if request.method == 'POST':
+        instructor = get_object_or_404(InstructorProfile, id=instructor_id)
+        user = instructor.user
+        name = user.get_full_name
+        
+        active_bookings = Booking.objects.filter(
+            session__instructor=user,
+            status__in=['pending', 'confirmed']
+        ).count()
+        
+        if active_bookings > 0:
+            messages.error(request, f'Cannot delete {name}. They have {active_bookings} active bookings.')
+            return redirect('admins:instructors')
+        
+        user.delete()
+        messages.success(request, f'{name} has been deleted.')
+        return redirect('admins:instructors')
+    
+    return redirect('admins:instructors')
+
+
+@admin_required
+def instructor_documents(request):
+    status_filter = request.GET.get('status', 'pending')
+    search_query = request.GET.get('search', '')
+    
+    documents_list = InstructorDocument.objects.select_related(
+        'instructor',
+        'instructor__instructor_profile',
+        'reviewed_by'
     )
     
-    # Apply status filter
+    if status_filter != 'all':
+        documents_list = documents_list.filter(status=status_filter)
+    
+    if search_query:
+        documents_list = documents_list.filter(
+            Q(instructor__first_name__icontains=search_query) |
+            Q(instructor__last_name__icontains=search_query) |
+            Q(instructor__email__icontains=search_query) |
+            Q(document_name__icontains=search_query)
+        )
+    
+    documents_list = documents_list.order_by('-uploaded_at')
+    
+    paginator = Paginator(documents_list, 20)
+    page_number = request.GET.get('page')
+    documents = paginator.get_page(page_number)
+    
+    stats = {
+        'total': InstructorDocument.objects.count(),
+        'pending': InstructorDocument.objects.filter(status='pending').count(),
+        'approved': InstructorDocument.objects.filter(status='approved').count(),
+        'rejected': InstructorDocument.objects.filter(status='rejected').count(),
+    }
+    
+    context = {
+        'documents': documents,
+        'stats': stats,
+        'status_filter': status_filter,
+        'search_query': search_query,
+    }
+    
+    return render(request, 'admins/instructor_documents.html', context)
+
+
+@admin_required
+def document_approve(request, document_id):
+    if request.method == 'POST':
+        document = get_object_or_404(InstructorDocument, id=document_id)
+        document.status = 'approved'
+        document.reviewed_by = request.user
+        document.reviewed_at = timezone.now()
+        document.save()
+        
+        messages.success(request, f'Document "{document.document_name}" has been approved.')
+        return redirect('admins:instructor_documents')
+    
+    return redirect('admins:instructor_documents')
+
+
+@admin_required
+def document_reject(request, document_id):
+    if request.method == 'POST':
+        document = get_object_or_404(InstructorDocument, id=document_id)
+        notes = request.POST.get('notes', '')
+        
+        document.status = 'rejected'
+        document.reviewed_by = request.user
+        document.reviewed_at = timezone.now()
+        document.notes = notes
+        document.save()
+        
+        messages.success(request, f'Document "{document.document_name}" has been rejected.')
+        return redirect('admins:instructor_documents')
+    
+    return redirect('admins:instructor_documents')
+
+
+@admin_required
+def students(request):
+    status_filter = request.GET.get('status', 'all')
+    search_query = request.GET.get('search', '')
+    grade_filter = request.GET.get('grade', 'all')
+    
+    students_list = Account.objects.filter(role='student').select_related('student_profile').annotate(
+        total_bookings=Count(
+            'student_bookings',
+            filter=Q(
+                student_bookings__payment_status='completed',
+                student_bookings__status='completed'
+            )
+        ),
+        total_spent=Sum(
+            'student_bookings__final_amount',
+            filter=Q(
+                student_bookings__payment_status='completed',
+                student_bookings__status='completed'
+            )
+        )
+    )
+    
     if status_filter == 'active':
         students_list = students_list.filter(is_active=True)
     elif status_filter == 'inactive':
         students_list = students_list.filter(is_active=False)
     
-    # Apply grade filter
     if grade_filter != 'all':
         students_list = students_list.filter(student_profile__grade_level=grade_filter)
     
-    # Apply search filter
     if search_query:
         students_list = students_list.filter(
             Q(first_name__icontains=search_query) |
             Q(last_name__icontains=search_query) |
-            Q(email__icontains=search_query) |
-            Q(username__icontains=search_query)
+            Q(email__icontains=search_query)
         )
     
-    # Apply sorting
-    valid_sorts = ['-created_at', 'created_at', '-total_bookings', '-total_spent']
-    if sort_by in valid_sorts:
-        students_list = students_list.order_by(sort_by)
-    else:
-        students_list = students_list.order_by('-created_at')
+    students_list = students_list.order_by('-created_at')
     
-    # Pagination
     paginator = Paginator(students_list, 15)
     page_number = request.GET.get('page')
     students = paginator.get_page(page_number)
     
-    # Statistics
-    total_students = Account.objects.filter(role='student').count()
-    active_students = Account.objects.filter(role='student', is_active=True).count()
-    inactive_students = Account.objects.filter(role='student', is_active=False).count()
+    stats = {
+        'total': Account.objects.filter(role='student').count(),
+        'active': Account.objects.filter(role='student', is_active=True).count(),
+        'inactive': Account.objects.filter(role='student', is_active=False).count(),
+    }
     
-    # Calculate total revenue from students
-    total_student_spending = Booking.objects.filter(
-        payment_status='completed',
-        status='completed'
-    ).aggregate(total=Sum('final_amount'))['total'] or 0
-    
-    # Grade level choices
     grade_choices = StudentProfile.GRADE_LEVEL_CHOICES
     
     context = {
         'students': students,
-        'total_students': total_students,
-        'active_students': active_students,
-        'inactive_students': inactive_students,
-        'total_student_spending': total_student_spending,
+        'stats': stats,
         'status_filter': status_filter,
         'search_query': search_query,
-        'sort_by': sort_by,
         'grade_filter': grade_filter,
         'grade_choices': grade_choices,
     }
@@ -513,104 +479,37 @@ def students(request):
 
 
 @admin_required
-def student_activate(request, student_id):
-    """Activate a student account"""
-    if request.method == 'POST':
-        student = get_object_or_404(Account, id=student_id, role='student')
-        student.is_active = True
-        student.save()
-        
-        messages.success(request, f'{student.get_full_name} has been activated.')
-        
-        return redirect('admins:students')
-    
-    return redirect('admins:students')
-
-
-@admin_required
-def student_deactivate(request, student_id):
-    """Deactivate a student account"""
-    if request.method == 'POST':
-        student = get_object_or_404(Account, id=student_id, role='student')
-        student.is_active = False
-        student.save()
-        
-        messages.warning(request, f'{student.get_full_name} has been deactivated.')
-        
-        return redirect('admins:students')
-    
-    return redirect('admins:students')
-
-
-@admin_required
-def student_delete(request, student_id):
-    """Delete a student account"""
-    if request.method == 'POST':
-        student = get_object_or_404(Account, id=student_id, role='student')
-        name = student.get_full_name
-        
-        # Check if student has active bookings
-        active_bookings = Booking.objects.filter(
-            student=student,
-            status__in=['pending', 'confirmed']
-        ).count()
-        
-        if active_bookings > 0:
-            messages.error(request, f'Cannot delete {name}. They have {active_bookings} active bookings.')
-            return redirect('admins:students')
-        
-        # Delete the user
-        student.delete()
-        
-        messages.success(request, f'{name} has been deleted successfully.')
-        
-        return redirect('admins:students')
-    
-    return redirect('admins:students')
-
-
-@admin_required
 def student_detail(request, student_id):
-    """View detailed student information"""
-    student = get_object_or_404(Account.objects.select_related('student_profile'), id=student_id, role='student')
+    student = get_object_or_404(
+        Account.objects.select_related('student_profile'),
+        id=student_id,
+        role='student'
+    )
     
-    # Get student statistics
-    total_bookings = Booking.objects.filter(
-        student=student,
-        payment_status='completed',
-        status__in=['confirmed', 'completed']
-    ).count()
-    
-    total_spent = Booking.objects.filter(
+    completed_bookings = Booking.objects.filter(
         student=student,
         payment_status='completed',
         status='completed'
-    ).aggregate(total=Sum('final_amount'))['total'] or 0
+    )
+    
+    total_bookings = completed_bookings.count()
+    total_spent = completed_bookings.aggregate(total=Sum('final_amount'))['total'] or Decimal('0.00')
     
     pending_bookings = Booking.objects.filter(
         student=student,
         status__in=['pending', 'confirmed']
     ).count()
     
-    completed_bookings = Booking.objects.filter(
-        student=student,
-        payment_status='completed',
-        status='completed'
-    ).count()
-    
     total_reviews = Review.objects.filter(student=student).count()
     
-    # Recent bookings
     recent_bookings = Booking.objects.filter(
         student=student
     ).select_related('session', 'session__instructor').order_by('-created_at')[:10]
     
-    # Recent reviews
     recent_reviews = Review.objects.filter(
         student=student
     ).select_related('instructor').order_by('-created_at')[:10]
     
-    # Favorite instructors
     favorite_instructors = Favorite.objects.filter(
         student=student
     ).select_related('instructor', 'instructor__instructor_profile')[:5]
@@ -618,7 +517,6 @@ def student_detail(request, student_id):
     context = {
         'student': student,
         'total_bookings': total_bookings,
-        'completed_bookings': completed_bookings,
         'total_spent': total_spent,
         'pending_bookings': pending_bookings,
         'total_reviews': total_reviews,
@@ -631,92 +529,113 @@ def student_detail(request, student_id):
 
 
 @admin_required
+def student_activate(request, student_id):
+    if request.method == 'POST':
+        student = get_object_or_404(Account, id=student_id, role='student')
+        student.is_active = True
+        student.save()
+        
+        messages.success(request, f'{student.get_full_name} has been activated.')
+        return redirect('admins:students')
+    
+    return redirect('admins:students')
+
+
+@admin_required
+def student_deactivate(request, student_id):
+    if request.method == 'POST':
+        student = get_object_or_404(Account, id=student_id, role='student')
+        student.is_active = False
+        student.save()
+        
+        messages.warning(request, f'{student.get_full_name} has been deactivated.')
+        return redirect('admins:students')
+    
+    return redirect('admins:students')
+
+
+@admin_required
+def student_delete(request, student_id):
+    if request.method == 'POST':
+        student = get_object_or_404(Account, id=student_id, role='student')
+        name = student.get_full_name
+        
+        active_bookings = Booking.objects.filter(
+            student=student,
+            status__in=['pending', 'confirmed']
+        ).count()
+        
+        if active_bookings > 0:
+            messages.error(request, f'Cannot delete {name}. They have {active_bookings} active bookings.')
+            return redirect('admins:students')
+        
+        student.delete()
+        messages.success(request, f'{name} has been deleted.')
+        return redirect('admins:students')
+    
+    return redirect('admins:students')
+
+
+@admin_required
 def bookings(request):
-    # Get filter parameters
     status_filter = request.GET.get('status', 'all')
     payment_filter = request.GET.get('payment', 'all')
     search_query = request.GET.get('search', '')
-    sort_by = request.GET.get('sort', '-created_at')
     date_from = request.GET.get('date_from', '')
     date_to = request.GET.get('date_to', '')
     
-    # Base queryset
     bookings_list = Booking.objects.select_related(
-        'student', 
-        'session', 
+        'student',
+        'session',
         'session__instructor',
-        'session__instructor__instructor_profile'
-    ).all()
+        'session__subject'
+    )
     
-    # Apply status filter
     if status_filter != 'all':
         bookings_list = bookings_list.filter(status=status_filter)
     
-    # Apply payment filter
     if payment_filter != 'all':
         bookings_list = bookings_list.filter(payment_status=payment_filter)
     
-    # Apply date range filter
     if date_from:
         bookings_list = bookings_list.filter(scheduled_date__gte=date_from)
     if date_to:
         bookings_list = bookings_list.filter(scheduled_date__lte=date_to)
     
-    # Apply search filter
     if search_query:
         bookings_list = bookings_list.filter(
             Q(booking_id__icontains=search_query) |
             Q(student__first_name__icontains=search_query) |
             Q(student__last_name__icontains=search_query) |
-            Q(student__email__icontains=search_query) |
             Q(session__instructor__first_name__icontains=search_query) |
             Q(session__instructor__last_name__icontains=search_query) |
-            Q(session__subject__icontains=search_query)
+            Q(session__title__icontains=search_query)
         )
     
-    # Apply sorting
-    valid_sorts = ['-created_at', 'created_at', '-scheduled_date', 'scheduled_date', '-final_amount']
-    if sort_by in valid_sorts:
-        bookings_list = bookings_list.order_by(sort_by)
-    else:
-        bookings_list = bookings_list.order_by('-created_at')
+    bookings_list = bookings_list.order_by('-created_at')
     
-    # Pagination
     paginator = Paginator(bookings_list, 20)
     page_number = request.GET.get('page')
     bookings = paginator.get_page(page_number)
     
-    # Statistics
-    total_bookings = Booking.objects.count()
-    completed_bookings = Booking.objects.filter(status='completed').count()
-    pending_bookings = Booking.objects.filter(status='pending').count()
-    confirmed_bookings = Booking.objects.filter(status='confirmed').count()
-    cancelled_bookings = Booking.objects.filter(status='cancelled').count()
-    
-    # Revenue statistics
-    total_revenue = Booking.objects.filter(
-        payment_status='completed',
-        status='completed'
-    ).aggregate(total=Sum('final_amount'))['total'] or 0
-    
-    pending_revenue = Booking.objects.filter(
-        payment_status='pending',
-        status__in=['pending', 'confirmed']
-    ).aggregate(total=Sum('final_amount'))['total'] or 0
+    stats = {
+        'total': Booking.objects.count(),
+        'completed': Booking.objects.filter(status='completed').count(),
+        'pending': Booking.objects.filter(status='pending').count(),
+        'confirmed': Booking.objects.filter(status='confirmed').count(),
+        'cancelled': Booking.objects.filter(status='cancelled').count(),
+        'total_revenue': Booking.objects.filter(
+            payment_status='completed',
+            status='completed'
+        ).aggregate(total=Sum('final_amount'))['total'] or Decimal('0.00'),
+    }
     
     context = {
         'bookings': bookings,
-        'total_bookings': total_bookings,
-        'completed_bookings': completed_bookings,
-        'pending_bookings': pending_bookings,
-        'confirmed_bookings': confirmed_bookings,
-        'cancelled_bookings': cancelled_bookings,
-        'total_revenue': total_revenue,
-        'pending_revenue': pending_revenue,
+        'stats': stats,
         'status_filter': status_filter,
         'payment_filter': payment_filter,
         'search_query': search_query,
-        'sort_by': sort_by,
         'date_from': date_from,
         'date_to': date_to,
     }
@@ -726,14 +645,14 @@ def bookings(request):
 
 @admin_required
 def booking_detail(request, booking_id):
-    """View detailed booking information"""
     booking = get_object_or_404(
         Booking.objects.select_related(
             'student',
             'session',
             'session__instructor',
-            'session__instructor__instructor_profile',
-            'student__student_profile'
+            'session__subject',
+            'coupon',
+            'cancelled_by'
         ),
         id=booking_id
     )
@@ -747,7 +666,6 @@ def booking_detail(request, booking_id):
 
 @admin_required
 def booking_cancel(request, booking_id):
-    """Cancel a booking"""
     if request.method == 'POST':
         booking = get_object_or_404(Booking, id=booking_id)
         
@@ -756,35 +674,12 @@ def booking_cancel(request, booking_id):
             return redirect('admins:bookings')
         
         booking.status = 'cancelled'
+        booking.cancelled_at = timezone.now()
+        booking.cancelled_by = request.user
+        booking.cancellation_reason = request.POST.get('reason', 'Cancelled by admin')
         booking.save()
         
         messages.success(request, f'Booking {booking.booking_id} has been cancelled.')
-        
-        # TODO: Send email notifications to student and instructor
-        # TODO: Process refund if payment was completed
-        
-        return redirect('admins:bookings')
-    
-    return redirect('admins:bookings')
-
-
-@admin_required
-def booking_confirm(request, booking_id):
-    """Confirm a pending booking"""
-    if request.method == 'POST':
-        booking = get_object_or_404(Booking, id=booking_id)
-        
-        if booking.status != 'pending':
-            messages.error(request, 'Only pending bookings can be confirmed.')
-            return redirect('admins:bookings')
-        
-        booking.status = 'confirmed'
-        booking.save()
-        
-        messages.success(request, f'Booking {booking.booking_id} has been confirmed.')
-        
-        # TODO: Send email notification to student and instructor
-        
         return redirect('admins:bookings')
     
     return redirect('admins:bookings')
@@ -792,7 +687,6 @@ def booking_confirm(request, booking_id):
 
 @admin_required
 def booking_complete(request, booking_id):
-    """Mark a booking as completed"""
     if request.method == 'POST':
         booking = get_object_or_404(Booking, id=booking_id)
         
@@ -801,12 +695,9 @@ def booking_complete(request, booking_id):
             return redirect('admins:bookings')
         
         booking.status = 'completed'
-        if booking.payment_status == 'pending':
-            booking.payment_status = 'completed'
         booking.save()
         
         messages.success(request, f'Booking {booking.booking_id} has been marked as completed.')
-        
         return redirect('admins:bookings')
     
     return redirect('admins:bookings')
@@ -814,63 +705,47 @@ def booking_complete(request, booking_id):
 
 @admin_required
 def sessions(request):
-    # Get filter parameters
     status_filter = request.GET.get('status', 'all')
     search_query = request.GET.get('search', '')
-    sort_by = request.GET.get('sort', '-created_at')
     
-    # Base queryset
     sessions_list = Session.objects.select_related(
         'instructor',
-        'instructor__instructor_profile'
-    ).all()
+        'instructor__instructor_profile',
+        'subject'
+    )
     
-    # Apply status filter
-    if status_filter == 'active':
-        sessions_list = sessions_list.filter(status='active')
-    elif status_filter == 'pending':
-        sessions_list = sessions_list.filter(status='pending')
-    elif status_filter == 'draft':
-        sessions_list = sessions_list.filter(status='draft')
-    elif status_filter == 'inactive':
-        sessions_list = sessions_list.filter(status='inactive')
+    if status_filter != 'all':
+        sessions_list = sessions_list.filter(status=status_filter)
     
-    # Apply search filter
     if search_query:
         sessions_list = sessions_list.filter(
-            Q(subject__icontains=search_query) |
+            Q(title__icontains=search_query) |
             Q(description__icontains=search_query) |
             Q(instructor__first_name__icontains=search_query) |
             Q(instructor__last_name__icontains=search_query)
         )
     
-    # Apply sorting
-    valid_sorts = ['-created_at', 'created_at', '-base_price', 'base_price', 'subject']
-    if sort_by in valid_sorts:
-        sessions_list = sessions_list.order_by(sort_by)
-    else:
-        sessions_list = sessions_list.order_by('-created_at')
+    sessions_list = sessions_list.order_by('-created_at')
     
-    # Calculate statistics
     stats = {
         'total': Session.objects.count(),
         'active': Session.objects.filter(status='active').count(),
         'pending': Session.objects.filter(status='pending').count(),
-        'draft': Session.objects.filter(status='draft').count(),
         'inactive': Session.objects.filter(status='inactive').count(),
     }
     
-    # Pagination
-    paginator = Paginator(sessions_list, 9)
+    paginator = Paginator(sessions_list, 12)
     page_number = request.GET.get('page')
     sessions = paginator.get_page(page_number)
+    
+    subjects = Subject.objects.filter(is_active=True).order_by('name')
     
     context = {
         'sessions': sessions,
         'stats': stats,
-        'current_status': status_filter,
+        'status_filter': status_filter,
         'search_query': search_query,
-        'sort_by': sort_by,
+        'subjects': subjects,
     }
     
     return render(request, 'admins/sessions.html', context)
@@ -878,230 +753,218 @@ def sessions(request):
 
 @admin_required
 def session_approve(request, session_id):
-    """Approve a pending session"""
-    session = get_object_or_404(Session, id=session_id)
-    
-    if session.status != 'pending':
-        messages.error(request, 'Only pending sessions can be approved.')
+    if request.method == 'POST':
+        session = get_object_or_404(Session, id=session_id)
+        subject_id = request.POST.get('subject_id')
+        
+        if not subject_id:
+            messages.error(request, 'Please select a subject for this session.')
+            return redirect('admins:sessions')
+        
+        subject = get_object_or_404(Subject, id=subject_id)
+        
+        session.subject = subject
+        session.status = 'active'
+        session.save()
+        
+        messages.success(request, f'Session "{session.title}" has been approved.')
         return redirect('admins:sessions')
-    
-    session.status = 'active'
-    session.save()
-    
-    messages.success(request, f'Session "{session.subject}" has been approved.')
-    
-    # TODO: Send email notification to instructor
     
     return redirect('admins:sessions')
 
 
 @admin_required
 def session_reject(request, session_id):
-    """Reject a pending session"""
-    session = get_object_or_404(Session, id=session_id)
+    if request.method == 'POST':
+        session = get_object_or_404(Session, id=session_id)
         
-    if session.status != 'pending':
-        messages.error(request, 'Only pending sessions can be rejected.')
+        if session.status != 'pending':
+            messages.error(request, 'Only pending sessions can be rejected.')
+            return redirect('admins:sessions')
+        
+        session.status = 'inactive'
+        session.save()
+        
+        messages.success(request, f'Session "{session.title}" has been rejected.')
         return redirect('admins:sessions')
-    
-    session.status = 'inactive'
-    session.save()
-    
-    messages.success(request, f'Session "{session.subject}" has been rejected.')
-    
-    # TODO: Send email notification to instructor
     
     return redirect('admins:sessions')
 
-@admin_required
-def session_deactivate(request, session_id):
-    """Deactivate an active session"""
-    session = get_object_or_404(Session, id=session_id)
-    
-    if session.status != 'active':
-        messages.error(request, 'Only active sessions can be deactivated.')
-        return redirect('admins:sessions')
-    
-    session.status = 'inactive'
-    session.save()
-    
-    messages.success(request, f'Session "{session.subject}" has been deactivated.')
-    return redirect('admins:sessions')
 
 @admin_required
-def session_activate(request, session_id):
-    """Activate an inactive session"""
-    session = get_object_or_404(Session, id=session_id)
-    
-    if session.status != 'inactive':
-        messages.error(request, 'Only inactive sessions can be activated.')
+def session_toggle(request, session_id):
+    if request.method == 'POST':
+        session = get_object_or_404(Session, id=session_id)
+        
+        if session.status == 'active':
+            session.status = 'inactive'
+            status_text = 'deactivated'
+        else:
+            session.status = 'active'
+            status_text = 'activated'
+        
+        session.save()
+        messages.success(request, f'Session "{session.title}" has been {status_text}.')
         return redirect('admins:sessions')
     
-    session.status = 'active'
-    session.save()
-    
-    messages.success(request, f'Session "{session.subject}" has been activated.')
     return redirect('admins:sessions')
 
 
 @admin_required
 def session_delete(request, session_id):
-    """Delete a session"""
     if request.method == 'POST':
         session = get_object_or_404(Session, id=session_id)
         
-        # Check if session has any bookings
         if session.bookings.exists():
             messages.error(request, 'Cannot delete a session with existing bookings.')
             return redirect('admins:sessions')
         
-        subject = session.subject
+        title = session.title
         session.delete()
         
-        messages.success(request, f'Session "{subject}" has been deleted.')
-        
+        messages.success(request, f'Session "{title}" has been deleted.')
         return redirect('admins:sessions')
     
     return redirect('admins:sessions')
 
+
 @admin_required
-def revenue(request):
-    period = request.GET.get('period', 'month')
-    year = int(request.GET.get('year', timezone.now().year))
-    month = int(request.GET.get('month', timezone.now().month))
+def subjects(request):
+    search_query = request.GET.get('search', '')
+    status_filter = request.GET.get('status', 'all')
     
-    settings = PlatformSettings.get_settings()
-    
-    completed_bookings = Booking.objects.filter(
-        status='completed',
-        payment_status='completed'
+    subjects_list = Subject.objects.annotate(
+        sessions_count=Count('sessions'),
+        total_bookings=Count('sessions__bookings', filter=Q(sessions__bookings__status='completed'))
     )
     
-    # Total revenue (what students paid)
-    total_revenue = completed_bookings.aggregate(
-        total=Sum('final_amount')
-    )['total'] or Decimal('0.00')
+    if status_filter == 'active':
+        subjects_list = subjects_list.filter(is_active=True)
+    elif status_filter == 'inactive':
+        subjects_list = subjects_list.filter(is_active=False)
     
-    # Platform fees collected (per student fee)
-    platform_fees = completed_bookings.aggregate(
-        total=Sum('platform_fee')
-    )['total'] or Decimal('0.00')
+    if search_query:
+        subjects_list = subjects_list.filter(
+            Q(name__icontains=search_query) |
+            Q(description__icontains=search_query)
+        )
     
-    # Tax collected
-    total_tax = completed_bookings.aggregate(
-        total=Sum('tax_amount')
-    )['total'] or Decimal('0.00')
+    subjects_list = subjects_list.order_by('name')
     
-    # Calculate instructor earnings
-    instructor_earnings = sum(booking.get_instructor_earnings() for booking in completed_bookings)
+    paginator = Paginator(subjects_list, 15)
+    page_number = request.GET.get('page')
+    subjects = paginator.get_page(page_number)
     
-    # Platform earnings = Platform fees + Tax + Platform's share of revenue
-    # Revenue after platform fee and tax
-    revenue_after_fees_tax = total_revenue - platform_fees - total_tax
-    
-    # Platform's share of revenue (the remaining after instructor gets their share)
-    platform_share_of_revenue = revenue_after_fees_tax - instructor_earnings
-    
-    # Total platform earnings
-    platform_earnings = platform_fees + total_tax + platform_share_of_revenue
-    
-    total_bookings = completed_bookings.count()
-    avg_booking_value = completed_bookings.aggregate(
-        avg=Avg('final_amount')
-    )['avg'] or Decimal('0.00')
-    
-    if period == 'year':
-        revenue_data = completed_bookings.filter(
-            created_at__year=year
-        ).annotate(
-            period=TruncMonth('created_at')
-        ).values('period').annotate(
-            revenue=Sum('final_amount'),
-            bookings=Count('id')
-        ).order_by('period')
-    elif period == 'month':
-        revenue_data = completed_bookings.filter(
-            created_at__year=year,
-            created_at__month=month
-        ).annotate(
-            period=TruncDay('created_at')
-        ).values('period').annotate(
-            revenue=Sum('final_amount'),
-            bookings=Count('id')
-        ).order_by('period')
-    else:
-        start_date = timezone.now() - timedelta(days=30)
-        revenue_data = completed_bookings.filter(
-            created_at__gte=start_date
-        ).annotate(
-            period=TruncDay('created_at')
-        ).values('period').annotate(
-            revenue=Sum('final_amount'),
-            bookings=Count('id')
-        ).order_by('period')
-    
-    # Top instructors by earnings
-    top_instructors_data = []
-    instructors = Account.objects.filter(role='instructor')
-    
-    for instructor in instructors:
-        instructor_bookings = completed_bookings.filter(session__instructor=instructor)
-        if instructor_bookings.exists():
-            total_earnings = sum(booking.get_instructor_earnings() for booking in instructor_bookings)
-            total_bookings_count = instructor_bookings.count()
-            
-            top_instructors_data.append({
-                'instructor': instructor,
-                'total_revenue': total_earnings,
-                'total_bookings': total_bookings_count
-            })
-    
-    top_instructors_data.sort(key=lambda x: x['total_revenue'], reverse=True)
-    top_instructors = top_instructors_data[:10]
-    
-    # Top sessions
-    top_sessions = Session.objects.filter(
-        bookings__status='completed',
-        bookings__payment_status='completed'
-    ).annotate(
-        total_revenue=Sum('bookings__final_amount'),
-        total_bookings=Count('bookings', distinct=True)
-    ).select_related('instructor').order_by('-total_revenue')[:10]
-    
-    recent_transactions = completed_bookings.select_related(
-        'student',
-        'session',
-        'session__instructor'
-    ).order_by('-created_at')[:20]
-    
-    revenue_list = []
-    for item in revenue_data:
-        revenue_list.append({
-            'period': item['period'].isoformat() if item['period'] else '',
-            'revenue': float(item['revenue'] or 0),
-            'bookings': item['bookings']
-        })
-    
-    context = {
-        'total_revenue': total_revenue,
-        'platform_earnings': platform_earnings,
-        'platform_fees': platform_fees,
-        'total_tax': total_tax,
-        'platform_share_of_revenue': platform_share_of_revenue,
-        'instructor_earnings': instructor_earnings,
-        'total_bookings': total_bookings,
-        'avg_booking_value': avg_booking_value,
-        'revenue_data': revenue_list,
-        'top_instructors': top_instructors,
-        'top_sessions': top_sessions,
-        'recent_transactions': recent_transactions,
-        'period': period,
-        'year': year,
-        'month': month,
-        'settings': settings,
+    stats = {
+        'total': Subject.objects.count(),
+        'active': Subject.objects.filter(is_active=True).count(),
+        'inactive': Subject.objects.filter(is_active=False).count(),
     }
     
-    return render(request, 'admins/revenue.html', context)
+    context = {
+        'subjects': subjects,
+        'stats': stats,
+        'search_query': search_query,
+        'status_filter': status_filter,
+    }
+    
+    return render(request, 'admins/subjects.html', context)
+
+
+@admin_required
+def subject_create(request):
+    if request.method == 'POST':
+        name = request.POST.get('name')
+        description = request.POST.get('description', '')
+        online_hourly_student_fee = request.POST.get('online_hourly_student_fee')
+        online_hourly_instructor_fee = request.POST.get('online_hourly_instructor_fee')
+        in_person_hourly_student_fee = request.POST.get('in_person_hourly_student_fee')
+        in_person_hourly_instructor_fee = request.POST.get('in_person_hourly_instructor_fee')
+        group_discount_per_student = request.POST.get('group_discount_per_student', 0)
+        max_group_discount = request.POST.get('max_group_discount', 0)
+        is_active = request.POST.get('is_active') == 'on'
+        
+        if Subject.objects.filter(name__iexact=name).exists():
+            messages.error(request, f'Subject "{name}" already exists.')
+            return redirect('admins:subjects')
+        
+        Subject.objects.create(
+            name=name,
+            description=description,
+            online_hourly_student_fee=online_hourly_student_fee or None,
+            online_hourly_instructor_fee=online_hourly_instructor_fee or None,
+            in_person_hourly_student_fee=in_person_hourly_student_fee or None,
+            in_person_hourly_instructor_fee=in_person_hourly_instructor_fee or None,
+            group_discount_per_student=group_discount_per_student,
+            max_group_discount=max_group_discount,
+            is_active=is_active,
+            created_by=request.user
+        )
+        
+        messages.success(request, f'Subject "{name}" created successfully.')
+        return redirect('admins:subjects')
+    
+    return redirect('admins:subjects')
+
+
+@admin_required
+def subject_update(request, subject_id):
+    subject = get_object_or_404(Subject, id=subject_id)
+    
+    if request.method == 'POST':
+        name = request.POST.get('name')
+        
+        if Subject.objects.filter(name__iexact=name).exclude(id=subject_id).exists():
+            messages.error(request, f'Subject "{name}" already exists.')
+            return redirect('admins:subjects')
+        
+        subject.name = name
+        subject.description = request.POST.get('description', '')
+        subject.online_hourly_student_fee = request.POST.get('online_hourly_student_fee') or None
+        subject.online_hourly_instructor_fee = request.POST.get('online_hourly_instructor_fee') or None
+        subject.in_person_hourly_student_fee = request.POST.get('in_person_hourly_student_fee') or None
+        subject.in_person_hourly_instructor_fee = request.POST.get('in_person_hourly_instructor_fee') or None
+        subject.group_discount_per_student = request.POST.get('group_discount_per_student', 0)
+        subject.max_group_discount = request.POST.get('max_group_discount', 0)
+        subject.is_active = request.POST.get('is_active') == 'on'
+        subject.save()
+        
+        messages.success(request, f'Subject "{subject.name}" updated successfully.')
+        return redirect('admins:subjects')
+    
+    return redirect('admins:subjects')
+
+
+@admin_required
+def subject_toggle(request, subject_id):
+    if request.method == 'POST':
+        subject = get_object_or_404(Subject, id=subject_id)
+        subject.is_active = not subject.is_active
+        subject.save()
+        
+        status = "activated" if subject.is_active else "deactivated"
+        messages.success(request, f'Subject "{subject.name}" has been {status}.')
+        return redirect('admins:subjects')
+    
+    return redirect('admins:subjects')
+
+
+@admin_required
+def subject_delete(request, subject_id):
+    if request.method == 'POST':
+        subject = get_object_or_404(Subject, id=subject_id)
+        
+        if subject.sessions.exists():
+            messages.error(request, 'Cannot delete a subject with existing sessions.')
+            return redirect('admins:subjects')
+        
+        name = subject.name
+        subject.delete()
+        
+        messages.success(request, f'Subject "{name}" has been deleted.')
+        return redirect('admins:subjects')
+    
+    return redirect('admins:subjects')
 
 
 @admin_required
@@ -1114,7 +977,7 @@ def payouts(request):
         'instructor',
         'instructor__instructor_profile',
         'processed_by'
-    ).all()
+    )
     
     if status_filter != 'all':
         payouts_list = payouts_list.filter(status=status_filter)
@@ -1126,21 +989,35 @@ def payouts(request):
             Q(instructor__email__icontains=search_query)
         )
     
-    valid_sorts = ['-created_at', 'created_at', '-amount', 'amount']
-    if sort_by in valid_sorts:
-        payouts_list = payouts_list.order_by(sort_by)
-    else:
-        payouts_list = payouts_list.order_by('-created_at')
+    # Apply sorting
+    payouts_list = payouts_list.order_by(sort_by)
     
+    # Calculate stats with amounts
     stats = {
         'total': PayoutRequest.objects.count(),
-        'pending': PayoutRequest.objects.filter(status='pending').count(),
-        'processing': PayoutRequest.objects.filter(status='processing').count(),
-        'completed': PayoutRequest.objects.filter(status='completed').count(),
-        'rejected': PayoutRequest.objects.filter(status='rejected').count(),
-        'total_amount': PayoutRequest.objects.filter(status='completed').aggregate(
+        'total_amount': PayoutRequest.objects.aggregate(
             total=Sum('amount')
-        )['total'] or 0,
+        )['total'] or Decimal('0.00'),
+        
+        'pending': PayoutRequest.objects.filter(status='pending').count(),
+        'pending_amount': PayoutRequest.objects.filter(status='pending').aggregate(
+            total=Sum('amount')
+        )['total'] or Decimal('0.00'),
+        
+        'processing': PayoutRequest.objects.filter(status='processing').count(),
+        'processing_amount': PayoutRequest.objects.filter(status='processing').aggregate(
+            total=Sum('amount')
+        )['total'] or Decimal('0.00'),
+        
+        'completed': PayoutRequest.objects.filter(status='completed').count(),
+        'completed_amount': PayoutRequest.objects.filter(status='completed').aggregate(
+            total=Sum('amount')
+        )['total'] or Decimal('0.00'),
+        
+        'rejected': PayoutRequest.objects.filter(status='rejected').count(),
+        'rejected_amount': PayoutRequest.objects.filter(status='rejected').aggregate(
+            total=Sum('amount')
+        )['total'] or Decimal('0.00'),
     }
     
     paginator = Paginator(payouts_list, 20)
@@ -1150,13 +1027,12 @@ def payouts(request):
     context = {
         'payouts': payouts,
         'stats': stats,
-        'current_status': status_filter,
+        'status_filter': status_filter,
         'search_query': search_query,
         'sort_by': sort_by,
     }
     
     return render(request, 'admins/payouts.html', context)
-
 
 @admin_required
 def payout_approve(request, payout_id):
@@ -1173,7 +1049,6 @@ def payout_approve(request, payout_id):
         payout.save()
         
         messages.success(request, f'Payout of ${payout.amount} to {payout.instructor.get_full_name} has been approved.')
-        
         return redirect('admins:payouts')
     
     return redirect('admins:payouts')
@@ -1188,16 +1063,13 @@ def payout_reject(request, payout_id):
             messages.error(request, 'Only pending payouts can be rejected.')
             return redirect('admins:payouts')
         
-        reason = request.POST.get('reason', '')
-        
         payout.status = 'rejected'
         payout.processed_at = timezone.now()
         payout.processed_by = request.user
-        payout.notes = reason
+        payout.notes = request.POST.get('reason', '')
         payout.save()
         
         messages.success(request, f'Payout request from {payout.instructor.get_full_name} has been rejected.')
-        
         return redirect('admins:payouts')
     
     return redirect('admins:payouts')
@@ -1207,29 +1079,22 @@ def payout_reject(request, payout_id):
 def coupons(request):
     status_filter = request.GET.get('status', 'all')
     search_query = request.GET.get('search', '')
-    sort_by = request.GET.get('sort', '-created_at')
     
-    coupons_list = DiscountCoupon.objects.select_related('created_by').prefetch_related('instructors').all()
+    coupons_list = DiscountCoupon.objects.select_related('created_by')
     
+    now = timezone.now()
     if status_filter == 'active':
-        coupons_list = coupons_list.filter(is_active=True, valid_until__gte=timezone.now())
+        coupons_list = coupons_list.filter(is_active=True, valid_until__gte=now)
     elif status_filter == 'inactive':
         coupons_list = coupons_list.filter(is_active=False)
     elif status_filter == 'expired':
-        coupons_list = coupons_list.filter(valid_until__lt=timezone.now())
+        coupons_list = coupons_list.filter(valid_until__lt=now)
     
     if search_query:
-        coupons_list = coupons_list.filter(
-            Q(code__icontains=search_query)
-        )
+        coupons_list = coupons_list.filter(code__icontains=search_query)
     
-    valid_sorts = ['-created_at', 'created_at', '-discount_value', 'discount_value', 'code']
-    if sort_by in valid_sorts:
-        coupons_list = coupons_list.order_by(sort_by)
-    else:
-        coupons_list = coupons_list.order_by('-created_at')
+    coupons_list = coupons_list.order_by('-created_at')
     
-    now = timezone.now()
     stats = {
         'total': DiscountCoupon.objects.count(),
         'active': DiscountCoupon.objects.filter(is_active=True, valid_until__gte=now).count(),
@@ -1244,9 +1109,8 @@ def coupons(request):
     context = {
         'coupons': coupons,
         'stats': stats,
-        'current_status': status_filter,
+        'status_filter': status_filter,
         'search_query': search_query,
-        'sort_by': sort_by,
     }
     
     return render(request, 'admins/coupons.html', context)
@@ -1256,31 +1120,51 @@ def coupons(request):
 def coupon_create(request):
     if request.method == 'POST':
         code = request.POST.get('code', '').upper().strip()
-        discount_type = request.POST.get('discount_type')
-        discount_value = request.POST.get('discount_value')
-        valid_from = request.POST.get('valid_from')
-        valid_until = request.POST.get('valid_until')
-        max_uses = request.POST.get('max_uses')
-        min_amount = request.POST.get('min_amount', 0)
-        is_active = request.POST.get('is_active') == 'on'
         
         if DiscountCoupon.objects.filter(code=code).exists():
             messages.error(request, f'Coupon code "{code}" already exists.')
             return redirect('admins:coupons')
         
-        coupon = DiscountCoupon.objects.create(
+        DiscountCoupon.objects.create(
             code=code,
-            discount_type=discount_type,
-            discount_value=discount_value,
-            valid_from=valid_from,
-            valid_until=valid_until,
-            max_uses=max_uses if max_uses else None,
-            min_amount=min_amount,
-            is_active=is_active,
+            discount_type=request.POST.get('discount_type'),
+            discount_value=request.POST.get('discount_value'),
+            valid_from=request.POST.get('valid_from'),
+            valid_until=request.POST.get('valid_until'),
+            max_uses=request.POST.get('max_uses') or None,
+            min_amount=request.POST.get('min_amount', 0),
+            is_active=request.POST.get('is_active') == 'on',
             created_by=request.user
         )
         
         messages.success(request, f'Coupon "{code}" created successfully.')
+        return redirect('admins:coupons')
+    
+    return redirect('admins:coupons')
+
+
+@admin_required
+def coupon_update(request, coupon_id):
+    coupon = get_object_or_404(DiscountCoupon, id=coupon_id)
+    
+    if request.method == 'POST':
+        code = request.POST.get('code', '').upper().strip()
+        
+        if code != coupon.code and DiscountCoupon.objects.filter(code=code).exists():
+            messages.error(request, f'Coupon code "{code}" already exists.')
+            return redirect('admins:coupons')
+        
+        coupon.code = code
+        coupon.discount_type = request.POST.get('discount_type')
+        coupon.discount_value = request.POST.get('discount_value')
+        coupon.valid_from = request.POST.get('valid_from')
+        coupon.valid_until = request.POST.get('valid_until')
+        coupon.max_uses = request.POST.get('max_uses') or None
+        coupon.min_amount = request.POST.get('min_amount', 0)
+        coupon.is_active = request.POST.get('is_active') == 'on'
+        coupon.save()
+        
+        messages.success(request, f'Coupon "{code}" updated successfully.')
         return redirect('admins:coupons')
     
     return redirect('admins:coupons')
@@ -1295,41 +1179,6 @@ def coupon_toggle(request, coupon_id):
         
         status = "activated" if coupon.is_active else "deactivated"
         messages.success(request, f'Coupon "{coupon.code}" has been {status}.')
-        
-        return redirect('admins:coupons')
-    
-    return redirect('admins:coupons')
-
-
-@admin_required
-def coupon_update(request, coupon_id):
-    coupon = get_object_or_404(DiscountCoupon, id=coupon_id)
-    
-    if request.method == 'POST':
-        code = request.POST.get('code', '').upper().strip()
-        discount_type = request.POST.get('discount_type')
-        discount_value = request.POST.get('discount_value')
-        valid_from = request.POST.get('valid_from')
-        valid_until = request.POST.get('valid_until')
-        max_uses = request.POST.get('max_uses')
-        min_amount = request.POST.get('min_amount', 0)
-        is_active = request.POST.get('is_active') == 'on'
-        
-        if code != coupon.code and DiscountCoupon.objects.filter(code=code).exists():
-            messages.error(request, f'Coupon code "{code}" already exists.')
-            return redirect('admins:coupons')
-        
-        coupon.code = code
-        coupon.discount_type = discount_type
-        coupon.discount_value = discount_value
-        coupon.valid_from = valid_from
-        coupon.valid_until = valid_until
-        coupon.max_uses = max_uses if max_uses else None
-        coupon.min_amount = min_amount
-        coupon.is_active = is_active
-        coupon.save()
-        
-        messages.success(request, f'Coupon "{code}" updated successfully.')
         return redirect('admins:coupons')
     
     return redirect('admins:coupons')
@@ -1343,7 +1192,6 @@ def coupon_delete(request, coupon_id):
         coupon.delete()
         
         messages.success(request, f'Coupon "{code}" has been deleted.')
-        
         return redirect('admins:coupons')
     
     return redirect('admins:coupons')
@@ -1354,15 +1202,13 @@ def reviews(request):
     status_filter = request.GET.get('status', 'all')
     rating_filter = request.GET.get('rating', 'all')
     search_query = request.GET.get('search', '')
-    sort_by = request.GET.get('sort', '-created_at')
     
     reviews_list = Review.objects.select_related(
         'student',
         'instructor',
-        'instructor__instructor_profile',
         'booking',
         'booking__session'
-    ).all()
+    )
     
     if status_filter == 'approved':
         reviews_list = reviews_list.filter(is_approved=True, is_flagged=False)
@@ -1383,11 +1229,7 @@ def reviews(request):
             Q(comment__icontains=search_query)
         )
     
-    valid_sorts = ['-created_at', 'created_at', '-rating', 'rating']
-    if sort_by in valid_sorts:
-        reviews_list = reviews_list.order_by(sort_by)
-    else:
-        reviews_list = reviews_list.order_by('-created_at')
+    reviews_list = reviews_list.order_by('-created_at')
     
     stats = {
         'total': Review.objects.count(),
@@ -1406,10 +1248,9 @@ def reviews(request):
     context = {
         'reviews': reviews,
         'stats': stats,
-        'current_status': status_filter,
-        'current_rating': rating_filter,
+        'status_filter': status_filter,
+        'rating_filter': rating_filter,
         'search_query': search_query,
-        'sort_by': sort_by,
     }
     
     return render(request, 'admins/reviews.html', context)
@@ -1419,16 +1260,13 @@ def reviews(request):
 def review_approve(request, review_id):
     if request.method == 'POST':
         review = get_object_or_404(Review, id=review_id)
-        
         review.is_approved = True
         review.is_flagged = False
         review.save()
         
-        # Update instructor rating
         review.instructor.instructor_profile.update_rating()
         
-        messages.success(request, f'Review from {review.student.get_full_name} has been approved.')
-        
+        messages.success(request, 'Review has been approved.')
         return redirect('admins:reviews')
     
     return redirect('admins:reviews')
@@ -1438,16 +1276,13 @@ def review_approve(request, review_id):
 def review_flag(request, review_id):
     if request.method == 'POST':
         review = get_object_or_404(Review, id=review_id)
-        
         review.is_flagged = True
         review.is_approved = False
         review.save()
         
-        # Update instructor rating
         review.instructor.instructor_profile.update_rating()
         
-        messages.success(request, f'Review from {review.student.get_full_name} has been flagged.')
-        
+        messages.success(request, 'Review has been flagged.')
         return redirect('admins:reviews')
     
     return redirect('admins:reviews')
@@ -1457,233 +1292,121 @@ def review_flag(request, review_id):
 def review_delete(request, review_id):
     if request.method == 'POST':
         review = get_object_or_404(Review, id=review_id)
-        student_name = review.student.get_full_name
         instructor = review.instructor
-        
         review.delete()
         
-        # Update instructor rating after deletion
         instructor.instructor_profile.update_rating()
         
-        messages.success(request, f'Review from {student_name} has been deleted.')
-        
+        messages.success(request, 'Review has been deleted.')
         return redirect('admins:reviews')
     
     return redirect('admins:reviews')
 
+
 @admin_required
-def reports(request):
-    end_date = timezone.now().date()
-    start_date = end_date - timedelta(days=30)
+def support_tickets(request):
+    status_filter = request.GET.get('status', 'all')
+    priority_filter = request.GET.get('priority', 'all')
+    search_query = request.GET.get('search', '')
     
-    date_range = request.GET.get('range', '30')
-    if date_range == '7':
-        start_date = end_date - timedelta(days=7)
-    elif date_range == '30':
-        start_date = end_date - timedelta(days=30)
-    elif date_range == '90':
-        start_date = end_date - timedelta(days=90)
-    elif date_range == '365':
-        start_date = end_date - timedelta(days=365)
-    elif date_range == 'custom':
-        start_date_str = request.GET.get('start_date')
-        end_date_str = request.GET.get('end_date')
-        if start_date_str and end_date_str:
-            try:
-                start_date = datetime.strptime(start_date_str, '%Y-%m-%d').date()
-                end_date = datetime.strptime(end_date_str, '%Y-%m-%d').date()
-            except ValueError:
-                pass
+    tickets_list = SupportTicket.objects.select_related('user', 'responded_by')
     
-    settings = PlatformSettings.get_settings()
+    if status_filter != 'all':
+        tickets_list = tickets_list.filter(status=status_filter)
     
-    # Revenue Statistics
-    completed_bookings = Booking.objects.filter(
-        payment_status='completed',
-        status='completed',
-        scheduled_date__range=[start_date, end_date]
-    )
+    if priority_filter != 'all':
+        tickets_list = tickets_list.filter(priority=priority_filter)
     
-    revenue_data = completed_bookings.aggregate(
-        total_revenue=Sum('final_amount'),
-        total_bookings=Count('id'),
-        avg_booking_value=Avg('final_amount'),
-        total_students=Sum('num_students'),
-        total_platform_fees=Sum('platform_fee'),
-        total_tax=Sum('tax_amount')
-    )
-    
-    total_revenue = revenue_data['total_revenue'] or Decimal('0.00')
-    platform_fees = revenue_data['total_platform_fees'] or Decimal('0.00')
-    total_tax = revenue_data['total_tax'] or Decimal('0.00')
-    
-    # Calculate instructor earnings
-    instructor_earnings = sum(booking.get_instructor_earnings() for booking in completed_bookings)
-    
-    # Platform earnings calculation
-    revenue_after_fees_tax = total_revenue - platform_fees - total_tax
-    platform_share_of_revenue = revenue_after_fees_tax - instructor_earnings
-    platform_earnings = platform_fees + total_tax + platform_share_of_revenue
-    
-    # User Statistics
-    user_stats = {
-        'total_users': Account.objects.filter(created_at__date__range=[start_date, end_date]).count(),
-        'new_students': Account.objects.filter(role='student', created_at__date__range=[start_date, end_date]).count(),
-        'new_instructors': Account.objects.filter(role='instructor', created_at__date__range=[start_date, end_date]).count(),
-    }
-    
-    # Active users
-    active_student_ids = Booking.objects.filter(
-        scheduled_date__range=[start_date, end_date]
-    ).values_list('student_id', flat=True).distinct()
-    
-    active_instructor_ids = Booking.objects.filter(
-        scheduled_date__range=[start_date, end_date]
-    ).values_list('session__instructor_id', flat=True).distinct()
-    
-    active_user_ids = set(list(active_student_ids) + list(active_instructor_ids))
-    user_stats['active_users'] = len(active_user_ids)
-    
-    # Booking Statistics
-    booking_stats = {
-        'total_bookings': revenue_data['total_bookings'] or 0,
-        'completed': completed_bookings.count(),
-        'cancelled': Booking.objects.filter(status='cancelled', scheduled_date__range=[start_date, end_date]).count(),
-        'pending': Booking.objects.filter(status='pending', scheduled_date__range=[start_date, end_date]).count(),
-    }
-    
-    # Session Statistics
-    session_stats = {
-        'total_sessions': Session.objects.filter(created_at__date__range=[start_date, end_date]).count(),
-        'active_sessions': Session.objects.filter(status='active').count(),
-        'total_hours': completed_bookings.aggregate(
-            total=Sum('session__duration')
-        )['total'] or 0,
-    }
-    session_stats['total_hours'] = session_stats['total_hours'] / 60
-    
-    # Daily Revenue Chart Data
-    daily_revenue_qs = completed_bookings.values('scheduled_date').annotate(
-        revenue=Sum('final_amount'),
-        bookings=Count('id')
-    ).order_by('scheduled_date')
-    
-    revenue_chart_labels = []
-    revenue_chart_data = []
-    
-    for item in daily_revenue_qs:
-        date_obj = item['scheduled_date']
-        if isinstance(date_obj, datetime):
-            date_obj = date_obj.date()
-        revenue_chart_labels.append(date_obj.strftime('%Y-%m-%d'))
-        revenue_chart_data.append(float(item['revenue']))
-    
-    # Top Instructors
-    top_instructors_data = []
-    instructors = InstructorProfile.objects.all()
-    
-    for instructor in instructors:
-        instructor_bookings = completed_bookings.filter(session__instructor=instructor.user)
-        if instructor_bookings.exists():
-            total_earnings = sum(booking.get_instructor_earnings() for booking in instructor_bookings)
-            total_bookings_count = instructor_bookings.count()
-            
-            top_instructors_data.append({
-                'profile': instructor,
-                'total_earnings': total_earnings,
-                'total_bookings': total_bookings_count
-            })
-    
-    top_instructors_data.sort(key=lambda x: x['total_earnings'], reverse=True)
-    top_instructors = top_instructors_data[:10]
-    
-    # Top Students
-    top_students = Account.objects.filter(role='student').annotate(
-        total_spent=Sum(
-            'student_bookings__final_amount',
-            filter=Q(
-                student_bookings__payment_status='completed',
-                student_bookings__status='completed',
-                student_bookings__scheduled_date__range=[start_date, end_date]
-            )
-        ),
-        total_bookings=Count(
-            'student_bookings',
-            filter=Q(
-                student_bookings__status='completed',
-                student_bookings__scheduled_date__range=[start_date, end_date]
-            )
+    if search_query:
+        tickets_list = tickets_list.filter(
+            Q(subject__icontains=search_query) |
+            Q(description__icontains=search_query) |
+            Q(user__first_name__icontains=search_query) |
+            Q(user__last_name__icontains=search_query) |
+            Q(ticket_id__icontains=search_query)
         )
-    ).filter(total_bookings__gt=0).order_by('-total_spent')[:10]
     
-    # Popular Sessions
-    popular_sessions = Session.objects.annotate(
-        bookings_count=Count(
-            'bookings',
-            filter=Q(
-                bookings__status='completed',
-                bookings__scheduled_date__range=[start_date, end_date]
-            )
-        ),
-        total_revenue=Sum(
-            'bookings__final_amount',
-            filter=Q(
-                bookings__payment_status='completed',
-                bookings__status='completed',
-                bookings__scheduled_date__range=[start_date, end_date]
-            )
-        )
-    ).filter(bookings_count__gt=0).order_by('-bookings_count')[:10]
+    tickets_list = tickets_list.order_by('-created_at')
     
-    # Review Statistics
-    review_stats = {
-        'total_reviews': Review.objects.filter(created_at__date__range=[start_date, end_date]).count(),
-        'average_rating': Review.objects.filter(
-            is_approved=True,
-            created_at__date__range=[start_date, end_date]
-        ).aggregate(avg=Avg('rating'))['avg'] or 0,
-        'five_star': Review.objects.filter(rating=5, created_at__date__range=[start_date, end_date]).count(),
-        'four_star': Review.objects.filter(rating=4, created_at__date__range=[start_date, end_date]).count(),
-        'three_star': Review.objects.filter(rating=3, created_at__date__range=[start_date, end_date]).count(),
-        'two_star': Review.objects.filter(rating=2, created_at__date__range=[start_date, end_date]).count(),
-        'one_star': Review.objects.filter(rating=1, created_at__date__range=[start_date, end_date]).count(),
+    stats = {
+        'total': SupportTicket.objects.count(),
+        'opened': SupportTicket.objects.filter(status='opened').count(),
+        'inprogress': SupportTicket.objects.filter(status='inprogress').count(),
+        'closed': SupportTicket.objects.filter(status='closed').count(),
     }
+    
+    paginator = Paginator(tickets_list, 20)
+    page_number = request.GET.get('page')
+    tickets = paginator.get_page(page_number)
     
     context = {
-        'start_date': start_date,
-        'end_date': end_date,
-        'date_range': date_range,
-        'total_revenue': total_revenue,
-        'platform_earnings': platform_earnings,
-        'platform_fees': platform_fees,
-        'total_tax': total_tax,
-        'platform_share_of_revenue': platform_share_of_revenue,
-        'instructor_earnings': instructor_earnings,
-        'avg_booking_value': revenue_data['avg_booking_value'] or Decimal('0.00'),
-        'user_stats': user_stats,
-        'booking_stats': booking_stats,
-        'session_stats': session_stats,
-        'review_stats': review_stats,
-        'top_instructors': top_instructors,
-        'top_students': top_students,
-        'popular_sessions': popular_sessions,
-        'revenue_chart_labels': json.dumps(revenue_chart_labels),
-        'revenue_chart_data': json.dumps(revenue_chart_data),
-        'settings': settings,
+        'tickets': tickets,
+        'stats': stats,
+        'status_filter': status_filter,
+        'priority_filter': priority_filter,
+        'search_query': search_query,
     }
     
-    return render(request, 'admins/reports.html', context)
+    return render(request, 'admins/support_tickets.html', context)
 
 
 @admin_required
-def settings(request):
+def ticket_update_status(request, ticket_id):
+    if request.method == 'POST':
+        ticket = get_object_or_404(SupportTicket, id=ticket_id)
+        new_status = request.POST.get('status')
+        
+        if new_status in ['opened', 'inprogress', 'closed']:
+            ticket.status = new_status
+            ticket.save()
+            messages.success(request, f'Ticket #{ticket.ticket_id} status updated.')
+        
+        return redirect('admins:support_tickets')
+    
+    return redirect('admins:support_tickets')
+
+
+@admin_required
+def ticket_reply(request, ticket_id):
+    if request.method == 'POST':
+        ticket = get_object_or_404(SupportTicket, id=ticket_id)
+        reply_message = request.POST.get('reply_message', '').strip()
+        
+        if reply_message:
+            ticket.admin_response = reply_message
+            ticket.responded_at = timezone.now()
+            ticket.responded_by = request.user
+            if ticket.status == 'opened':
+                ticket.status = 'inprogress'
+            ticket.save()
+            
+            messages.success(request, f'Reply sent for ticket #{ticket.ticket_id}.')
+        
+        return redirect('admins:support_tickets')
+    
+    return redirect('admins:support_tickets')
+
+
+@admin_required
+def ticket_delete(request, ticket_id):
+    if request.method == 'POST':
+        ticket = get_object_or_404(SupportTicket, id=ticket_id)
+        ticket_number = ticket.ticket_id
+        ticket.delete()
+        
+        messages.success(request, f'Ticket #{ticket_number} has been deleted.')
+        return redirect('admins:support_tickets')
+    
+    return redirect('admins:support_tickets')
+
+
+@admin_required
+def admins_settings(request):
     if request.method == 'POST':
         user = request.user
         
-        # Update basic info
         user.first_name = request.POST.get('first_name')
         user.last_name = request.POST.get('last_name')
-        user.email = request.POST.get('email')
         user.phone = request.POST.get('phone')
         
         gender = request.POST.get('gender')
@@ -1697,7 +1420,6 @@ def settings(request):
         user.location = request.POST.get('location')
         user.bio = request.POST.get('bio')
         
-        # Handle profile photo
         if 'profile_photo' in request.FILES:
             user.profile_picture = request.FILES['profile_photo']
         
@@ -1732,9 +1454,6 @@ def settings_security(request):
         
         request.user.set_password(new_password)
         request.user.save()
-        
-        # Re-authenticate the user
-        from django.contrib.auth import update_session_auth_hash
         update_session_auth_hash(request, request.user)
         
         messages.success(request, 'Password changed successfully!')
@@ -1747,38 +1466,17 @@ def settings_security(request):
 
 
 @admin_required
-def settings_notifications(request):
-    if request.method == 'POST':
-        user = request.user
-        
-        # Email notifications
-        user.email_booking_notifications = 'email_booking_notifications' in request.POST
-        user.email_payment_updates = 'email_payment_updates' in request.POST
-        user.email_new_messages = 'email_new_messages' in request.POST
-        user.email_promotions = 'email_promotions' in request.POST
-        
-        # SMS notifications
-        user.sms_booking_reminders = 'sms_booking_reminders' in request.POST
-        user.sms_urgent_updates = 'sms_urgent_updates' in request.POST
-        
-        user.save()
-        messages.success(request, 'Notification preferences updated successfully!')
-        return redirect('admins:settings_notifications')
-    
-    context = {
-        'active_tab': 'notifications'
-    }
-    return render(request, 'admins/settings.html', context)
-
-@admin_required
 def settings_platform(request):
     platform_settings = PlatformSettings.get_settings()
     
     if request.method == 'POST':
-        platform_settings.platform_fee_per_student = Decimal(request.POST.get('platform_fee_per_student'))
-        platform_settings.instructor_share_percentage = Decimal(request.POST.get('instructor_share_percentage'))
-        platform_settings.minimum_payout_amount = Decimal(request.POST.get('minimum_payout_amount'))
-        platform_settings.tax_percentage = Decimal(request.POST.get('tax_percentage'))
+        platform_settings.minimum_payout_amount = Decimal(request.POST.get('minimum_payout_amount', 50))
+        platform_settings.max_students_per_booking = int(request.POST.get('max_students_per_booking', 10))
+        platform_settings.booking_cancellation_hours = int(request.POST.get('booking_cancellation_hours', 24))
+        platform_settings.session_approval_required = 'session_approval_required' in request.POST
+        platform_settings.instructor_approval_required = 'instructor_approval_required' in request.POST
+        platform_settings.allow_group_bookings = 'allow_group_bookings' in request.POST
+        platform_settings.site_maintenance_mode = 'site_maintenance_mode' in request.POST
         platform_settings.updated_by = request.user
         platform_settings.save()
         
@@ -1791,27 +1489,21 @@ def settings_platform(request):
     }
     return render(request, 'admins/settings.html', context)
 
+
 @admin_required
 def settings_faqs(request):
-    if request.user.role != 'admin':
-        messages.error(request, 'Access denied.')
-        return redirect('main:home')
-    
-    faqs = FAQ.objects.all()
+    faqs = FAQ.objects.all().order_by('order', 'id')
     
     context = {
-        'user': request.user,
         'active_tab': 'faqs',
         'faqs': faqs,
     }
     return render(request, 'admins/settings.html', context)
 
+
 @admin_required
 def add_faq(request):
-    if request.user.role != 'admin':
-        return JsonResponse({'success': False, 'error': 'Access denied'}, status=403)
-    
-    try:
+    if request.method == 'POST':
         question = request.POST.get('question', '').strip()
         answer = request.POST.get('answer', '').strip()
         order = int(request.POST.get('order', 0))
@@ -1831,16 +1523,12 @@ def add_faq(request):
         messages.success(request, 'FAQ added successfully!')
         return redirect('admins:settings_faqs')
     
-    except Exception as e:
-        messages.error(request, f'Error adding FAQ: {str(e)}')
-        return redirect('admins:settings_faqs')
+    return redirect('admins:settings_faqs')
+
 
 @admin_required
 def edit_faq(request, faq_id):
-    if request.user.role != 'admin':
-        return JsonResponse({'success': False, 'error': 'Access denied'}, status=403)
-    
-    try:
+    if request.method == 'POST':
         faq = get_object_or_404(FAQ, id=faq_id)
         
         question = request.POST.get('question', '').strip()
@@ -1861,40 +1549,36 @@ def edit_faq(request, faq_id):
         messages.success(request, 'FAQ updated successfully!')
         return redirect('admins:settings_faqs')
     
-    except Exception as e:
-        messages.error(request, f'Error updating FAQ: {str(e)}')
-        return redirect('admins:settings_faqs')
+    return redirect('admins:settings_faqs')
+
 
 @admin_required
 def toggle_faq_status(request, faq_id):
-    if request.user.role != 'admin':
-        return JsonResponse({'success': False, 'error': 'Access denied'}, status=403)
+    if request.method == 'POST':
+        try:
+            data = json.loads(request.body)
+            faq = get_object_or_404(FAQ, id=faq_id)
+            faq.is_active = data.get('is_active', False)
+            faq.save()
+            return JsonResponse({'success': True})
+        except Exception as e:
+            return JsonResponse({'success': False, 'error': str(e)})
     
-    try:
-        import json
-        data = json.loads(request.body)
-        faq = get_object_or_404(FAQ, id=faq_id)
-        faq.is_active = data.get('is_active', False)
-        faq.save()
-        
-        return JsonResponse({'success': True})
-    
-    except Exception as e:
-        return JsonResponse({'success': False, 'error': str(e)}, status=400)
+    return JsonResponse({'success': False, 'error': 'Invalid request'})
+
 
 @admin_required
 def delete_faq(request, faq_id):
-    if request.user.role != 'admin':
-        return JsonResponse({'success': False, 'error': 'Access denied'}, status=403)
+    if request.method == 'POST':
+        try:
+            faq = get_object_or_404(FAQ, id=faq_id)
+            faq.delete()
+            return JsonResponse({'success': True})
+        except Exception as e:
+            return JsonResponse({'success': False, 'error': str(e)})
     
-    try:
-        faq = get_object_or_404(FAQ, id=faq_id)
-        faq.delete()
-        
-        return JsonResponse({'success': True})
-    
-    except Exception as e:
-        return JsonResponse({'success': False, 'error': str(e)}, status=400)
+    return JsonResponse({'success': False, 'error': 'Invalid request'})
+
 
 @admin_required
 def delete_profile_photo(request):
@@ -1908,168 +1592,208 @@ def delete_profile_photo(request):
             return JsonResponse({'success': True})
         except Exception as e:
             return JsonResponse({'success': False, 'error': str(e)})
-    return JsonResponse({'success': False, 'error': 'Invalid request method'})
+    
+    return JsonResponse({'success': False, 'error': 'Invalid request'})
 
 
 @admin_required
-def toggle_two_factor(request):
-    if request.method == 'POST':
-        try:
-            import json
-            data = json.loads(request.body)
-            enabled = data.get('enabled', False)
-            
-            user = request.user
-            user.two_factor_enabled = enabled
-            user.save()
-            
-            return JsonResponse({'success': True})
-        except Exception as e:
-            return JsonResponse({'success': False, 'error': str(e)})
-    return JsonResponse({'success': False, 'error': 'Invalid request method'})
-
-
-@admin_required
-def activity_logs(request):
-    context = {}
-    return render(request, 'admins/activity_logs.html', context)
-
-@admin_required
-def support_tickets(request):
-    status_filter = request.GET.get('status', 'all')
-    priority_filter = request.GET.get('priority', 'all')
-    search_query = request.GET.get('search', '')
-    sort_by = request.GET.get('sort', '-created_at')
+def announcements_list(request):
+    announcements = Announcement.objects.annotate(
+        read_count=Count('reads')
+    ).order_by('-created_at')
     
-    tickets_list = SupportTicket.objects.select_related(
-        'user',
-        'responded_by'
-    ).all()
+    # Pagination
+    paginator = Paginator(announcements, 10)
+    page = request.GET.get('page')
+    announcements = paginator.get_page(page)
     
-    if status_filter != 'all':
-        tickets_list = tickets_list.filter(status=status_filter)
-    
-    if priority_filter != 'all':
-        tickets_list = tickets_list.filter(priority=priority_filter)
-    
-    if search_query:
-        tickets_list = tickets_list.filter(
-            Q(subject__icontains=search_query) |
-            Q(description__icontains=search_query) |
-            Q(user__first_name__icontains=search_query) |
-            Q(user__last_name__icontains=search_query) |
-            Q(user__email__icontains=search_query) |
-            Q(ticket_id__icontains=search_query)
-        )
-    
-    valid_sorts = ['-created_at', 'created_at', '-updated_at', 'updated_at']
-    if sort_by in valid_sorts:
-        tickets_list = tickets_list.order_by(sort_by)
-    else:
-        tickets_list = tickets_list.order_by('-created_at')
+    # Stats
+    now = timezone.now()
+    expiring_soon = now + timedelta(days=7)
     
     stats = {
-        'total': SupportTicket.objects.count(),
-        'opened': SupportTicket.objects.filter(status='opened').count(),
-        'inprogress': SupportTicket.objects.filter(status='inprogress').count(),
-        'closed': SupportTicket.objects.filter(status='closed').count(),
+        'total': Announcement.objects.count(),
+        'active': Announcement.objects.filter(is_active=True, expires_at__gt=now).count(),
+        'expiring_soon': Announcement.objects.filter(
+            is_active=True, 
+            expires_at__gt=now,
+            expires_at__lte=expiring_soon
+        ).count(),
+        'expired': Announcement.objects.filter(expires_at__lte=now).count(),
     }
     
-    paginator = Paginator(tickets_list, 20)
-    page_number = request.GET.get('page')
-    tickets = paginator.get_page(page_number)
-    
-    # Get all admin users for assignment
-    admin_users = Account.objects.filter(role='admin', is_active=True)
+    # Default expiry (30 days from now)
+    default_expiry = timezone.now() + timedelta(days=30)
     
     context = {
-        'tickets': tickets,
+        'announcements': announcements,
         'stats': stats,
-        'current_status': status_filter,
-        'current_priority': priority_filter,
-        'search_query': search_query,
-        'sort_by': sort_by,
-        'admin_users': admin_users,
+        'default_expiry': default_expiry,
     }
     
-    return render(request, 'admins/support_tickets.html', context)
+    return render(request, 'admins/announcements.html', context)
 
 
 @admin_required
-def ticket_update_status(request, ticket_id):
+def create_announcement(request):
     if request.method == 'POST':
-        ticket = get_object_or_404(SupportTicket, id=ticket_id)
-        new_status = request.POST.get('status')
+        title = request.POST.get('title')
+        content = request.POST.get('content')
+        target_audience = request.POST.get('target_audience')
+        priority = request.POST.get('priority', 'medium')
+        expires_at = request.POST.get('expires_at')
+        send_email = request.POST.get('send_email') == 'on'
         
-        if new_status in ['opened', 'inprogress', 'closed']:
-            ticket.status = new_status
-            ticket.save()
-            
-            messages.success(request, f'Ticket #{ticket.ticket_id} status updated to {ticket.get_status_display()}.')
+        # Parse expiry date or use default
+        if expires_at:
+            from django.utils.dateparse import parse_datetime
+            expires_at = parse_datetime(expires_at)
         else:
-            messages.error(request, 'Invalid status.')
+            expires_at = timezone.now() + timedelta(days=30)
         
-        return redirect('admins:support_tickets')
+        # Create announcement
+        announcement = Announcement.objects.create(
+            title=title,
+            content=content,
+            target_audience=target_audience,
+            priority=priority,
+            expires_at=expires_at,
+            send_email=send_email,
+            created_by=request.user
+        )
+        
+        # Send emails if requested
+        if send_email:
+            send_announcement_emails(announcement)
+        
+        messages.success(request, 'Announcement created successfully!')
     
-    return redirect('admins:support_tickets')
+    return redirect('admins:announcements')
+
+@admin_required
+def edit_announcement(request, announcement_id):
+    if request.method == 'POST':
+        announcement = get_object_or_404(Announcement, id=announcement_id)
+        
+        title = request.POST.get('title')
+        content = request.POST.get('content')
+        target_audience = request.POST.get('target_audience')
+        priority = request.POST.get('priority', 'medium')
+        expires_at = request.POST.get('expires_at')
+        is_active = request.POST.get('is_active') == '1'
+        
+        if expires_at:
+            from django.utils.dateparse import parse_datetime
+            expires_at = parse_datetime(expires_at)
+        
+        announcement.title = title
+        announcement.content = content
+        announcement.target_audience = target_audience
+        announcement.priority = priority
+        announcement.is_active = is_active
+        if expires_at:
+            announcement.expires_at = expires_at
+        announcement.save()
+        
+        messages.success(request, 'Announcement updated successfully!')
+        return redirect('admins:announcements')
+    
+    return redirect('admins:announcements')
 
 
 @admin_required
-def ticket_assign(request, ticket_id):
+def view_announcement(request, announcement_id):
+    announcement = get_object_or_404(Announcement, id=announcement_id)
+    
+    data = {
+        'title': announcement.title,
+        'content': announcement.content,
+        'target_audience': announcement.get_target_audience_display(),
+        'priority': announcement.get_priority_display(),
+        'created_at': announcement.created_at.strftime('%B %d, %Y at %I:%M %p'),
+        'expires_at': announcement.expires_at.strftime('%B %d, %Y at %I:%M %p'),
+        'read_count': announcement.reads.count(),
+    }
+    
+    return JsonResponse(data)
+
+
+@admin_required
+def toggle_announcement_status(request, announcement_id):
     if request.method == 'POST':
-        ticket = get_object_or_404(SupportTicket, id=ticket_id)
-        admin_id = request.POST.get('admin_id')
+        announcement = get_object_or_404(Announcement, id=announcement_id)
+        announcement.is_active = not announcement.is_active
+        announcement.save()
         
-        if admin_id:
-            admin_user = get_object_or_404(Account, id=admin_id, role='admin')
-            ticket.responded_by = admin_user
-            if ticket.status == 'opened':
-                ticket.status = 'inprogress'
-            ticket.save()
-            
-            messages.success(request, f'Ticket #{ticket.ticket_id} assigned to {admin_user.get_full_name}.')
+        return JsonResponse({'success': True})
+    
+    return JsonResponse({'success': False})
+
+
+@admin_required
+def delete_announcement(request, announcement_id):
+    if request.method == 'POST':
+        announcement = get_object_or_404(Announcement, id=announcement_id)
+        announcement.delete()
+        
+        return JsonResponse({'success': True})
+    
+    return JsonResponse({'success': False})
+
+
+def send_announcement_emails(announcement):
+    try:
+        # Get recipients based on target audience
+        if announcement.target_audience == 'all':
+            recipients = Account.objects.filter(is_active=True)
+        elif announcement.target_audience == 'students':
+            recipients = Account.objects.filter(role='student', is_active=True)
+        elif announcement.target_audience == 'instructors':
+            recipients = Account.objects.filter(role='instructor', is_active=True)
         else:
-            ticket.responded_by = None
-            ticket.save()
-            messages.success(request, f'Ticket #{ticket.ticket_id} unassigned.')
+            recipients = Account.objects.none()
         
-        return redirect('admins:support_tickets')
-    
-    return redirect('admins:support_tickets')
-
-
-@admin_required
-def ticket_reply(request, ticket_id):
-    if request.method == 'POST':
-        ticket = get_object_or_404(SupportTicket, id=ticket_id)
-        reply_message = request.POST.get('reply_message', '').strip()
+        # Get site URL
+        site_url = settings.SITE_URL if hasattr(settings, 'SITE_URL') else 'http://localhost:8000'
         
-        if reply_message:
-            ticket.admin_response = reply_message
-            ticket.responded_at = timezone.now()
-            ticket.responded_by = request.user
-            if ticket.status == 'opened':
-                ticket.status = 'inprogress'
-            ticket.save()
+        # Prepare email
+        subject = f"📢 {announcement.title}"
+        
+        # Send emails in batches
+        email_list = list(recipients.values_list('email', flat=True))
+        
+        for email in email_list:
+            html_message = render_to_string('emails/announcement.html', {
+                'announcement': announcement,
+                'site_url': site_url,
+            })
             
-            messages.success(request, f'Reply sent for ticket #{ticket.ticket_id}.')
-        else:
-            messages.error(request, 'Reply message cannot be empty.')
+            send_mail(
+                subject=subject,
+                message=announcement.content,  # Plain text version
+                from_email=settings.DEFAULT_FROM_EMAIL,
+                recipient_list=[email],
+                html_message=html_message,
+                fail_silently=True,
+            )
         
-        return redirect('admins:support_tickets')
-    
-    return redirect('admins:support_tickets')
+        # Mark as sent
+        announcement.email_sent = True
+        announcement.email_sent_at = timezone.now()
+        announcement.save()
+        
+    except Exception as e:
+        print(f"Error sending announcement emails: {e}")
 
 
-@admin_required
-def ticket_delete(request, ticket_id):
-    if request.method == 'POST':
-        ticket = get_object_or_404(SupportTicket, id=ticket_id)
-        ticket_number = ticket.ticket_id
-        ticket.delete()
-        
-        messages.success(request, f'Ticket #{ticket_number} has been deleted.')
-        
-        return redirect('admins:support_tickets')
+# Mark announcement as read
+def mark_announcement_read(request, announcement_id):
+    if request.user.is_authenticated:
+        announcement = get_object_or_404(Announcement, id=announcement_id)
+        AnnouncementRead.objects.get_or_create(
+            announcement=announcement,
+            user=request.user
+        )
+        return JsonResponse({'success': True})
     
-    return redirect('admins:support_tickets')
+    return JsonResponse({'success': False})

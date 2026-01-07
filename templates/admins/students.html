@@ -19,11 +19,16 @@
         box-shadow: 0 2px 8px rgba(0,0,0,0.08);
         border-left: 3px solid #e9ecef;
         height: 100%;
+        transition: all 0.3s ease;
+    }
+
+    .stats-card:hover {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.12);
+        transform: translateY(-2px);
     }
 
     .stats-card.primary { border-left-color: #FF6B35; }
     .stats-card.success { border-left-color: #28a745; }
-    .stats-card.warning { border-left-color: #ffc107; }
     .stats-card.info { border-left-color: #17a2b8; }
 
     .stats-value {
@@ -37,6 +42,8 @@
         font-size: 0.875rem;
         color: #6c757d;
         font-weight: 500;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
     }
 
     .filter-card {
@@ -54,11 +61,13 @@
         box-shadow: 0 2px 8px rgba(0,0,0,0.08);
         margin-bottom: 1rem;
         transition: all 0.3s ease;
+        border: 1px solid #f1f1f1;
     }
 
     .student-card:hover {
         box-shadow: 0 4px 12px rgba(0,0,0,0.12);
         transform: translateY(-2px);
+        border-color: #FF6B35;
     }
 
     .student-avatar {
@@ -66,6 +75,7 @@
         height: 60px;
         border-radius: 50%;
         object-fit: cover;
+        border: 2px solid #f1f1f1;
     }
 
     .status-badge {
@@ -124,52 +134,70 @@
         font-size: 0.75rem;
         color: #495057;
         font-weight: 500;
+        border: 1px solid #e9ecef;
+    }
+
+    .dropdown-menu {
+        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        border: none;
+    }
+
+    .dropdown-item {
+        padding: 0.5rem 1rem;
+        font-size: 0.875rem;
+    }
+
+    .dropdown-item i {
+        width: 20px;
+    }
+
+    @media (max-width: 991px) {
+        .student-stats {
+            margin-top: 1rem;
+        }
+
+        .student-card .text-end {
+            text-align: left !important;
+            margin-top: 1rem;
+        }
     }
 </style>
 {% endblock %}
 
 {% block dashboard_content %}
 
-<!-- Statistics Cards -->
 <div class="row g-3 mb-4">
-    <div class="col-xl-3 col-lg-6 col-md-6">
+    <div class="col-xl-4 col-lg-4 col-md-6">
         <div class="stats-card primary">
             <div class="stats-label">Total Students</div>
-            <div class="stats-value">{{ total_students }}</div>
+            <div class="stats-value">{{ stats.total }}</div>
         </div>
     </div>
-    <div class="col-xl-3 col-lg-6 col-md-6">
+    <div class="col-xl-4 col-lg-4 col-md-6">
         <div class="stats-card success">
             <div class="stats-label">Active Students</div>
-            <div class="stats-value">{{ active_students }}</div>
+            <div class="stats-value">{{ stats.active }}</div>
         </div>
     </div>
-    <div class="col-xl-3 col-lg-6 col-md-6">
-        <div class="stats-card warning">
-            <div class="stats-label">Inactive Students</div>
-            <div class="stats-value">{{ inactive_students }}</div>
-        </div>
-    </div>
-    <div class="col-xl-3 col-lg-6 col-md-6">
+    <div class="col-xl-4 col-lg-4 col-md-6">
         <div class="stats-card info">
-            <div class="stats-label">Total Spending</div>
-            <div class="stats-value">${{ total_student_spending|floatformat:0|intcomma }}</div>
+            <div class="stats-label">Total Bookings</div>
+            <div class="stats-value">{{ stats.total_bookings }}</div>
         </div>
     </div>
 </div>
 
-<!-- Filters -->
 <div class="filter-card">
     <form method="get" action="{% url 'admins:students' %}">
         <div class="row g-3 align-items-end">
-            <div class="col-lg-3">
+            <div class="col-lg-6">
                 <label class="form-label">Search</label>
                 <div class="search-box">
                     <i class="isax isax-search-normal-1"></i>
                     <input type="text" name="search" class="form-control" placeholder="Search by name or email..." value="{{ search_query }}">
                 </div>
             </div>
-            <div class="col-lg-2">
+            <div class="col-lg-3">
                 <label class="form-label">Status</label>
                 <select name="status" class="form-select">
                     <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Status</option>
@@ -177,34 +205,15 @@
                     <option value="inactive" {% if status_filter == 'inactive' %}selected{% endif %}>Inactive</option>
                 </select>
             </div>
-            <div class="col-lg-2">
-                <label class="form-label">Grade Level</label>
-                <select name="grade" class="form-select">
-                    <option value="all" {% if grade_filter == 'all' %}selected{% endif %}>All Grades</option>
-                    {% for value, label in grade_choices %}
-                    <option value="{{ value }}" {% if grade_filter == value %}selected{% endif %}>{{ label }}</option>
-                    {% endfor %}
-                </select>
-            </div>
             <div class="col-lg-3">
-                <label class="form-label">Sort By</label>
-                <select name="sort" class="form-select">
-                    <option value="-created_at" {% if sort_by == '-created_at' %}selected{% endif %}>Newest First</option>
-                    <option value="created_at" {% if sort_by == 'created_at' %}selected{% endif %}>Oldest First</option>
-                    <option value="-total_bookings" {% if sort_by == '-total_bookings' %}selected{% endif %}>Most Bookings</option>
-                    <option value="-total_spent" {% if sort_by == '-total_spent' %}selected{% endif %}>Highest Spending</option>
-                </select>
-            </div>
-            <div class="col-lg-2">
                 <button type="submit" class="btn btn-primary w-100">
-                    <i class="isax isax-filter-search me-1"></i>Apply
+                    <i class="isax isax-filter-search me-1"></i>Apply Filters
                 </button>
             </div>
         </div>
     </form>
 </div>
 
-<!-- Students List -->
 {% if students %}
     {% for student in students %}
     <div class="student-card">
@@ -214,7 +223,7 @@
                     <img src="{{ student.get_avatar }}" alt="{{ student.get_full_name }}" class="student-avatar me-3">
                     <div class="flex-grow-1">
                         <h6 class="mb-1">
-                            <a href="{% url 'admins:student_detail' student.id %}" class="text-dark">
+                            <a href="{% url 'admins:student_detail' student.id %}" class="text-dark text-decoration-none">
                                 {{ student.get_full_name }}
                             </a>
                             {% if student.is_verified %}
@@ -222,16 +231,19 @@
                             {% endif %}
                         </h6>
                         <p class="text-muted mb-1 small">{{ student.email }}</p>
-                        <div class="d-flex align-items-center gap-2 flex-wrap">
+                        {% if student.phone %}
+                        <p class="text-muted mb-1 small"><i class="isax isax-call me-1"></i>{{ student.phone }}</p>
+                        {% endif %}
+                        <div class="d-flex align-items-center gap-2 flex-wrap mt-2">
                             {% if student.is_active %}
                                 <span class="status-badge bg-success text-white">Active</span>
                             {% else %}
                                 <span class="status-badge bg-secondary text-white">Inactive</span>
                             {% endif %}
-                            {% if student.student_profile %}
+                            {% if student.student_profile and student.student_profile.grade_level %}
                                 <span class="grade-badge">{{ student.student_profile.get_grade_level_display }}</span>
                             {% endif %}
-                            <span class="text-muted small">Joined {{ student.created_at|date:"M d, Y" }}</span>
+                            <span class="text-muted small">Joined {{ student.date_joined|date:"M d, Y" }}</span>
                         </div>
                     </div>
                 </div>
@@ -244,23 +256,17 @@
                     </div>
                     <div class="student-stat-item">
                         <i class="isax isax-dollar-circle"></i>
-                        <span><strong>${{ student.total_spent|default:0|floatformat:0|intcomma }}</strong> Spent</span>
+                        <span><strong>${{ student.total_spent|floatformat:0|intcomma }}</strong> Spent</span>
                     </div>
                     <div class="student-stat-item">
                         <i class="isax isax-star"></i>
                         <span><strong>{{ student.total_reviews }}</strong> Reviews</span>
                     </div>
-                    {% if student.pending_bookings > 0 %}
-                    <div class="student-stat-item">
-                        <i class="isax isax-clock"></i>
-                        <span><strong>{{ student.pending_bookings }}</strong> Pending</span>
-                    </div>
-                    {% endif %}
                 </div>
             </div>
             <div class="col-lg-2 text-end mt-3 mt-lg-0">
                 <div class="dropdown">
-                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle rounded-pill" type="button" data-bs-toggle="dropdown">
                         Actions
                     </button>
                     <ul class="dropdown-menu dropdown-menu-end">
@@ -304,13 +310,14 @@
     </div>
     {% endfor %}
 
-    <!-- Pagination -->
     {% if students.has_other_pages %}
     <nav aria-label="Page navigation">
         <ul class="pagination justify-content-center">
             {% if students.has_previous %}
             <li class="page-item">
-                <a class="page-link" href="?page={{ students.previous_page_number }}&status={{ status_filter }}&search={{ search_query }}&sort={{ sort_by }}&grade={{ grade_filter }}">Previous</a>
+                <a class="page-link" href="?page={{ students.previous_page_number }}&status={{ status_filter }}&search={{ search_query }}">
+                    <i class="isax isax-arrow-left-2 me-1"></i>Previous
+                </a>
             </li>
             {% endif %}
 
@@ -318,13 +325,15 @@
                 {% if students.number == num %}
                 <li class="page-item active"><a class="page-link" href="#">{{ num }}</a></li>
                 {% elif num > students.number|add:'-3' and num < students.number|add:'3' %}
-                <li class="page-item"><a class="page-link" href="?page={{ num }}&status={{ status_filter }}&search={{ search_query }}&sort={{ sort_by }}&grade={{ grade_filter }}">{{ num }}</a></li>
+                <li class="page-item"><a class="page-link" href="?page={{ num }}&status={{ status_filter }}&search={{ search_query }}">{{ num }}</a></li>
                 {% endif %}
             {% endfor %}
 
             {% if students.has_next %}
             <li class="page-item">
-                <a class="page-link" href="?page={{ students.next_page_number }}&status={{ status_filter }}&search={{ search_query }}&sort={{ sort_by }}&grade={{ grade_filter }}">Next</a>
+                <a class="page-link" href="?page={{ students.next_page_number }}&status={{ status_filter }}&search={{ search_query }}">
+                    Next<i class="isax isax-arrow-right-3 ms-1"></i>
+                </a>
             </li>
             {% endif %}
         </ul>
@@ -336,7 +345,13 @@
         <div class="card-body text-center py-5">
             <i class="isax isax-profile-2user fs-1 text-muted mb-3 d-block"></i>
             <h5 class="text-muted">No students found</h5>
-            <p class="text-muted">Try adjusting your filters or search query.</p>
+            <p class="text-muted mb-0">
+                {% if search_query or status_filter != 'all' %}
+                    Try adjusting your filters or search query.
+                {% else %}
+                    No students have registered yet.
+                {% endif %}
+            </p>
         </div>
     </div>
 {% endif %}

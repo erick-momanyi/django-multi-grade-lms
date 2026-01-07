@@ -10,7 +10,6 @@
 {% endblock %}
 
 {% block extra_css %}
-<link rel="stylesheet" href="{% static 'plugins/daterangepicker/daterangepicker.css' %}">
 <link rel="stylesheet" href="{% static 'plugins/apexchart/apexcharts.css' %}">
 <style>
     .stat-card {
@@ -33,7 +32,6 @@
     .stat-card.info { border-left-color: #17a2b8; }
     .stat-card.warning { border-left-color: #ffc107; }
     .stat-card.danger { border-left-color: #dc3545; }
-    .stat-card.secondary { border-left-color: #6c757d; }
 
     .stat-icon {
         width: 48px;
@@ -52,7 +50,6 @@
     .stat-card.info .stat-icon { background: #f0f8fa; color: #17a2b8; }
     .stat-card.warning .stat-icon { background: #fffbf0; color: #ffc107; }
     .stat-card.danger .stat-icon { background: #fef5f6; color: #dc3545; }
-    .stat-card.secondary .stat-icon { background: #f8f9fa; color: #6c757d; }
 
     .stat-value {
         font-size: 1.75rem;
@@ -140,73 +137,49 @@
         font-size: 0.875rem;
     }
 
-    .revenue-summary {
+    .alert-banner {
         background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
         color: white;
         border-radius: 8px;
         padding: 1.5rem;
+        margin-bottom: 1.5rem;
     }
 
-    .revenue-item {
-        display: flex;
-        justify-content: space-between;
-        padding: 0.75rem 0;
-        border-bottom: 1px solid rgba(255,255,255,0.15);
+    .alert-banner h6 {
+        color: white;
+        margin-bottom: 0.5rem;
     }
 
-    .revenue-item .fs-5 {
-        font-size: 1.25rem !important;
-        font-weight: 600;
-    }
-
-    .revenue-item .fs-4 {
-        font-size: 1.5rem !important;
-        font-weight: 700;
-    }
-
-    .revenue-item:last-child {
-        border-bottom: none;
+    .alert-banner p {
+        margin-bottom: 0;
+        opacity: 0.9;
     }
 </style>
 {% endblock %}
 
 {% block dashboard_content %}
 
-<!-- Support Tickets Card -->
-<div class="card bg-light-gray quiz-ans-card mb-4">
-    <img src="{% static 'img/shapes/withdraw-bg1.svg' %}" class="quiz-ans-bg1" alt="img">
-    <img src="{% static 'img/shapes/withdraw-bg2.svg' %}" class="quiz-ans-bg2" alt="img">
-    <div class="card-body">
-        <div class="row align-items-center">
-            <div class="col-md-8">
-                <div>
-                    <h6 class="mb-1">Support Tickets</h6>
-                    <p>Open Tickets: {{ open_support_tickets }}</p>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="text-end">
-                    <a href="{% url 'admins:support_tickets' %}" class="btn btn-primary rounded-pill">View all</a>
-                </div>
-            </div>
-        </div>
+<div class="alert-banner d-flex align-items-center justify-content-between">
+    <div>
+        <h6 class="mb-1">
+            <i class="isax isax-message-question me-2"></i>Support Tickets
+        </h6>
+        <p class="mb-0 text-white">
+            {% if open_support_tickets > 0 %}
+                You have {{ open_support_tickets }} open support ticket{{ open_support_tickets|pluralize }}
+            {% else %}
+                No open support tickets
+            {% endif %}
+        </p>
     </div>
+    <a href="{% url 'admins:support_tickets' %}" class="btn btn-light rounded-pill">View All</a>
 </div>
 
-<!-- Stats Cards -->
 <div class="row g-3 mb-4">
-
-    <!-- Revenue Stats -->
-    <div class="col-lg-6">
+    <div class="col-lg-3 col-md-6">
         <div class="stat-card primary">
-            <div class="d-flex align-items-start justify-content-between mb-1">
-                <h6 class="mb-0">Revenue Overview</h6>
-                <div class="stat-icon">
-                    <i class="isax isax-dollar-circle"></i>
-                </div>
-            </div>
-            <div class="row g-3">
-                <div class="col-6">
+            <div class="d-flex align-items-start justify-content-between">
+                <div class="flex-grow-1">
                     <div class="stat-label">Total Revenue</div>
                     <div class="stat-value">${{ total_revenue|floatformat:0|intcomma }}</div>
                     <span class="stat-change {% if revenue_growth >= 0 %}positive{% else %}negative{% endif %}">
@@ -214,26 +187,17 @@
                         {{ revenue_growth|floatformat:1 }}%
                     </span>
                 </div>
-                <div class="col-6">
-                    <div class="stat-label">Platform Revenue</div>
-                    <div class="stat-value">${{ platform_revenue|floatformat:0|intcomma }}</div>
-                    <span class="text-muted small">{{ platform_share_percentage|floatformat:0 }}%</span>
+                <div class="stat-icon">
+                    <i class="isax isax-dollar-circle"></i>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Booking & Payment Stats -->
-    <div class="col-lg-6">
+    <div class="col-lg-3 col-md-6">
         <div class="stat-card success">
-            <div class="d-flex align-items-start justify-content-between mb-1">
-                <h6 class="mb-0">Booking & Payment</h6>
-                <div class="stat-icon">
-                    <i class="isax isax-calendar-tick"></i>
-                </div>
-            </div>
-            <div class="row g-3">
-                <div class="col-6">
+            <div class="d-flex align-items-start justify-content-between">
+                <div class="flex-grow-1">
                     <div class="stat-label">Total Bookings</div>
                     <div class="stat-value">{{ total_bookings }}</div>
                     <span class="stat-change {% if bookings_growth >= 0 %}positive{% else %}negative{% endif %}">
@@ -241,34 +205,32 @@
                         {{ bookings_growth|floatformat:1 }}%
                     </span>
                 </div>
-                <div class="col-6">
-                    <div class="stat-label">Total Paid</div>
-                    <div class="stat-value">${{ total_paid|floatformat:0|intcomma }}</div>
-                    <span class="stat-change {% if paid_growth >= 0 %}positive{% else %}negative{% endif %}">
-                        <i class="fas fa-arrow-{% if paid_growth >= 0 %}up{% else %}down{% endif %}"></i>
-                        {{ paid_growth|floatformat:1 }}%
-                    </span>
+                <div class="stat-icon">
+                    <i class="isax isax-calendar-tick"></i>
                 </div>
             </div>
         </div>
     </div>
 
-    <!-- Users Stats -->
-    <div class="col-lg-6">
+    <div class="col-lg-3 col-md-6">
         <div class="stat-card info">
-            <div class="d-flex align-items-start justify-content-between mb-1">
-                <h6 class="mb-0">Users</h6>
-                <div class="stat-icon">
-                    <i class="isax isax-profile-2user"></i>
-                </div>
-            </div>
-            <div class="row g-3">
-                <div class="col-6">
+            <div class="d-flex align-items-start justify-content-between">
+                <div class="flex-grow-1">
                     <div class="stat-label">Active Students</div>
                     <div class="stat-value">{{ total_students }}</div>
                     <span class="text-muted small">{{ total_sessions }} sessions</span>
                 </div>
-                <div class="col-6">
+                <div class="stat-icon">
+                    <i class="isax isax-profile-2user"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+        <div class="stat-card warning">
+            <div class="d-flex align-items-start justify-content-between">
+                <div class="flex-grow-1">
                     <div class="stat-label">Active Instructors</div>
                     <div class="stat-value">{{ total_instructors }}</div>
                     {% if pending_instructors > 0 %}
@@ -277,76 +239,79 @@
                     <span class="text-muted small">All approved</span>
                     {% endif %}
                 </div>
+                <div class="stat-icon">
+                    <i class="isax isax-teacher"></i>
+                </div>
             </div>
         </div>
     </div>
+</div>
 
-    <!-- Earnings & Payouts -->
-    <div class="col-lg-6">
-        <div class="stat-card warning">
-            <div class="d-flex align-items-start justify-content-between mb-1">
-                <h6 class="mb-0">Earnings & Payouts</h6>
+<div class="row g-3 mb-4">
+    <div class="col-lg-3 col-md-6">
+        <div class="stat-card primary">
+            <div class="d-flex align-items-start justify-content-between">
+                <div class="flex-grow-1">
+                    <div class="stat-label">Platform Revenue</div>
+                    <div class="stat-value">${{ platform_revenue|floatformat:0|intcomma }}</div>
+                    <span class="text-muted small">Net earnings</span>
+                </div>
                 <div class="stat-icon">
                     <i class="isax isax-money-recive"></i>
                 </div>
             </div>
-            <div class="row g-3">
-                <div class="col-6">
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+        <div class="stat-card success">
+            <div class="d-flex align-items-start justify-content-between">
+                <div class="flex-grow-1">
                     <div class="stat-label">Instructor Earnings</div>
                     <div class="stat-value">${{ total_instructor_earnings|floatformat:0|intcomma }}</div>
-                    <span class="text-muted small">{{ instructor_share_percentage|floatformat:0 }}% share</span>
+                    <span class="text-muted small">Total paid out</span>
                 </div>
-                <div class="col-6">
+                <div class="stat-icon">
+                    <i class="isax isax-wallet-money"></i>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-lg-3 col-md-6">
+        <div class="stat-card warning">
+            <div class="d-flex align-items-start justify-content-between">
+                <div class="flex-grow-1">
                     <div class="stat-label">Pending Payouts</div>
                     <div class="stat-value">{{ pending_payouts }}</div>
                     <a href="{% url 'admins:payouts' %}" class="text-danger small">Process →</a>
                 </div>
+                <div class="stat-icon">
+                    <i class="isax isax-wallet-check"></i>
+                </div>
             </div>
         </div>
     </div>
 
+    <div class="col-lg-3 col-md-6">
+        <div class="stat-card danger">
+            <div class="d-flex align-items-start justify-content-between">
+                <div class="flex-grow-1">
+                    <div class="stat-label">Pending Documents</div>
+                    <div class="stat-value">{{ pending_documents }}</div>
+                    <a href="{% url 'admins:instructor_documents' %}" class="text-danger small">Review →</a>
+                </div>
+                <div class="stat-icon">
+                    <i class="isax isax-document-text"></i>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
-<!-- Revenue Summary & Charts -->
 <div class="row g-3 mb-4">
-    <div class="col-lg-4">
-        <div class="card h-100">
-            <div class="card-header">
-                <h5>Revenue Breakdown</h5>
-            </div>
-            <div class="card-body pb-0">
-                <div class="revenue-summary">
-                    <div class="revenue-item">
-                        <span>Total Revenue</span>
-                        <strong>${{ total_revenue|floatformat:0|intcomma }}</strong>
-                    </div>
-                    <div class="revenue-item">
-                        <span>Platform Fees</span>
-                        <strong>-${{ total_platform_fees|floatformat:0|intcomma }}</strong>
-                    </div>
-                    <div class="revenue-item">
-                        <span>Tax Fees</span>
-                        <strong>-${{ total_tax|floatformat:0|intcomma }}</strong>
-                    </div>
-                    <div class="revenue-item">
-                        <span>Instructor Earnings</span>
-                        <strong>-${{ total_instructor_earnings|floatformat:0|intcomma }}</strong>
-                    </div>
-                    <div class="revenue-item">
-                        <span class="fs-5">Net Revenue</span>
-                        <strong class="fs-4">${{ platform_revenue|floatformat:0|intcomma }}</strong>
-                    </div>
-                </div>
-                <div class="alert alert-info mt-3 mb-0 d-flex align-items-center d-none" role="alert">
-                    <i class="isax isax-info-circle"></i>
-                    <span>Configure the rates in <a href="{% url 'admins:settings' %}" class="alert-link">settings</a></span>
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <div class="col-lg-8">
-        <div class="card mb-0">
+    <div class="col-12">
+        <div class="card">
             <div class="card-header">
                 <h5>Revenue Trend (Last 7 Months)</h5>
             </div>
@@ -357,43 +322,94 @@
     </div>
 </div>
 
-<!-- Recent Bookings & Top Instructors -->
 <div class="row g-3 mb-4">
     <div class="col-12">
-        <div class="card">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h5>Recent Bookings</h5>
-                <a href="{% url 'admins:bookings' %}" class="btn btn-sm btn-primary">View All</a>
+        <div class="bookings-card">
+            <div class="bookings-card-header">
+                <div class="d-flex align-items-center gap-2">
+                    <i class="isax isax-calendar-2"></i>
+                    <h5>Recent Bookings</h5>
+                </div>
+                <a href="{% url 'admins:bookings' %}" class="btn-view-all">
+                    View All
+                    <i class="isax isax-arrow-right-3 ms-1"></i>
+                </a>
             </div>
-            <div class="card-body">
+            <div class="bookings-card-body">
                 {% if recent_bookings %}
                 <div class="table-responsive">
-                    <table class="table table-hover">
+                    <table class="table bookings-table">
                         <thead>
                             <tr>
-                                <th>ID</th>
+                                <th>Booking ID</th>
+                                <th>Student</th>
+                                <th>Instructor</th>
                                 <th>Session</th>
-                                <th>Date</th>
+                                <th>Date & Time</th>
                                 <th>Amount</th>
                                 <th>Status</th>
+                                <th>Payment</th>
                             </tr>
                         </thead>
                         <tbody>
                             {% for booking in recent_bookings %}
                             <tr>
-                                <td><a href="{% url 'admins:bookings' %}" class="text-primary">{{ booking.booking_id }}</a></td>
-                                <td>{{ booking.session.subject }}</td>
-                                <td>{{ booking.scheduled_date|date:"d M Y" }}</td>
-                                <td>${{ booking.final_amount|floatformat:0|intcomma }}</td>
+                                <td>
+                                    <a href="{% url 'admins:booking_detail' booking.id %}" class="booking-id-link">
+                                        {{ booking.booking_id }}
+                                    </a>
+                                </td>
+                                <td>
+                                    <div class="user-info-compact">
+                                        <img src="{{ booking.student.get_avatar }}" 
+                                             alt="{{ booking.student.get_full_name }}" 
+                                             class="user-avatar-sm">
+                                        <span class="user-name-sm">{{ booking.student.get_full_name|truncatewords:2 }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="user-info-compact">
+                                        <img src="{{ booking.session.instructor.get_avatar }}" 
+                                             alt="{{ booking.session.instructor.get_full_name }}" 
+                                             class="user-avatar-sm">
+                                        <span class="user-name-sm">{{ booking.session.instructor.get_full_name|truncatewords:2 }}</span>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="session-info">
+                                        <div class="session-title-sm">{{ booking.session.title|truncatewords:4 }}</div>
+                                        <div class="session-meta-sm">{{ booking.session.subject.name }}</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <div class="date-info">
+                                        <div class="date-value">{{ booking.scheduled_date|date:"M d, Y" }}</div>
+                                        <div class="time-value">{{ booking.scheduled_time|time:"g:i A" }}</div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <span class="amount-value-sm">${{ booking.final_amount|floatformat:2 }}</span>
+                                </td>
                                 <td>
                                     {% if booking.status == 'completed' %}
-                                        <span class="badge bg-success">Completed</span>
+                                        <span class="status-badge-sm success">Completed</span>
                                     {% elif booking.status == 'confirmed' %}
-                                        <span class="badge bg-info">Confirmed</span>
+                                        <span class="status-badge-sm info">Confirmed</span>
                                     {% elif booking.status == 'pending' %}
-                                        <span class="badge bg-warning">Pending</span>
+                                        <span class="status-badge-sm warning">Pending</span>
                                     {% else %}
-                                        <span class="badge bg-danger">Cancelled</span>
+                                        <span class="status-badge-sm danger">Cancelled</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    {% if booking.payment_status == 'completed' %}
+                                        <span class="status-badge-sm success">Paid</span>
+                                    {% elif booking.payment_status == 'pending' %}
+                                        <span class="status-badge-sm warning">Pending</span>
+                                    {% elif booking.payment_status == 'failed' %}
+                                        <span class="status-badge-sm danger">Failed</span>
+                                    {% else %}
+                                        <span class="status-badge-sm secondary">{{ booking.payment_status|title }}</span>
                                     {% endif %}
                                 </td>
                             </tr>
@@ -402,9 +418,10 @@
                     </table>
                 </div>
                 {% else %}
-                <div class="text-center py-4">
-                    <i class="isax isax-calendar-remove fs-1 text-muted mb-3 d-block"></i>
-                    <p class="text-muted">No bookings yet</p>
+                <div class="empty-state-sm">
+                    <i class="isax isax-calendar-remove"></i>
+                    <h6>No Recent Bookings</h6>
+                    <p>Bookings will appear here once students start booking sessions.</p>
                 </div>
                 {% endif %}
             </div>
@@ -412,13 +429,275 @@
     </div>
 </div>
 
-<!-- Recent Reviews -->
+<style>
+    .bookings-card {
+        background: white;
+        border-radius: 12px;
+        border: 1px solid #e5e7eb;
+        overflow: hidden;
+    }
+
+    .bookings-card-header {
+        padding: 20px 24px;
+        border-bottom: 2px solid #f1f1f1;
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background: #f9fafb;
+    }
+
+    .bookings-card-header h5 {
+        font-size: 18px;
+        font-weight: 600;
+        color: #212529;
+        margin: 0;
+    }
+
+    .bookings-card-header i {
+        font-size: 20px;
+        color: #667eea;
+    }
+
+    .btn-view-all {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        padding: 8px 16px;
+        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        color: white;
+        border-radius: 8px;
+        text-decoration: none;
+        font-size: 14px;
+        font-weight: 600;
+        transition: all 0.3s ease;
+    }
+
+    .btn-view-all:hover {
+        transform: translateY(-2px);
+        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        color: white;
+    }
+
+    .btn-view-all i {
+        font-size: 16px;
+        transition: transform 0.3s ease;
+    }
+
+    .btn-view-all:hover i {
+        transform: translateX(4px);
+    }
+
+    .bookings-card-body {
+        padding: 0;
+    }
+
+    .bookings-table {
+        margin: 0;
+        font-size: 14px;
+    }
+
+    .bookings-table thead th {
+        background: #f9fafb;
+        border-bottom: 2px solid #e5e7eb;
+        font-weight: 600;
+        color: #6b7280;
+        font-size: 12px;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+        padding: 16px 20px;
+        white-space: nowrap;
+    }
+
+    .bookings-table tbody td {
+        padding: 16px 20px;
+        vertical-align: middle;
+        border-bottom: 1px solid #f1f1f1;
+        color: #374151;
+    }
+
+    .bookings-table tbody tr {
+        transition: all 0.2s ease;
+    }
+
+    .bookings-table tbody tr:hover {
+        background: #f9fafb;
+    }
+
+    .bookings-table tbody tr:last-child td {
+        border-bottom: none;
+    }
+
+    .booking-id-link {
+        color: #667eea;
+        font-weight: 600;
+        text-decoration: none;
+        font-size: 14px;
+    }
+
+    .booking-id-link:hover {
+        color: #764ba2;
+        text-decoration: underline;
+    }
+
+    .user-info-compact {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+    }
+
+    .user-avatar-sm {
+        width: 36px;
+        height: 36px;
+        border-radius: 50%;
+        object-fit: cover;
+        border: 2px solid #e5e7eb;
+        flex-shrink: 0;
+    }
+
+    .user-name-sm {
+        font-weight: 500;
+        color: #212529;
+        font-size: 14px;
+    }
+
+    .session-info {
+        max-width: 200px;
+    }
+
+    .session-title-sm {
+        font-weight: 600;
+        color: #212529;
+        font-size: 14px;
+        margin-bottom: 4px;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+    }
+
+    .session-meta-sm {
+        font-size: 12px;
+        color: #6b7280;
+    }
+
+    .date-info {
+        line-height: 1.4;
+    }
+
+    .date-value {
+        font-weight: 600;
+        color: #212529;
+        font-size: 14px;
+    }
+
+    .time-value {
+        font-size: 12px;
+        color: #6b7280;
+    }
+
+    .amount-value-sm {
+        font-weight: 700;
+        color: #198754;
+        font-size: 15px;
+    }
+
+    .status-badge-sm {
+        padding: 6px 12px;
+        border-radius: 8px;
+        font-size: 12px;
+        font-weight: 600;
+        display: inline-block;
+        white-space: nowrap;
+    }
+
+    .status-badge-sm.success {
+        background: linear-gradient(135deg, rgba(25, 135, 84, 0.1) 0%, rgba(40, 167, 69, 0.1) 100%);
+        color: #198754;
+    }
+
+    .status-badge-sm.info {
+        background: linear-gradient(135deg, rgba(13, 202, 240, 0.1) 0%, rgba(0, 123, 255, 0.1) 100%);
+        color: #0dcaf0;
+    }
+
+    .status-badge-sm.warning {
+        background: linear-gradient(135deg, rgba(255, 193, 7, 0.1) 0%, rgba(255, 152, 0, 0.1) 100%);
+        color: #ff9800;
+    }
+
+    .status-badge-sm.danger {
+        background: linear-gradient(135deg, rgba(220, 53, 69, 0.1) 0%, rgba(255, 82, 82, 0.1) 100%);
+        color: #dc3545;
+    }
+
+    .status-badge-sm.secondary {
+        background: linear-gradient(135deg, rgba(108, 117, 125, 0.1) 0%, rgba(73, 80, 87, 0.1) 100%);
+        color: #6c757d;
+    }
+
+    .empty-state-sm {
+        text-align: center;
+        padding: 60px 20px;
+    }
+
+    .empty-state-sm i {
+        font-size: 64px;
+        color: #d1d5db;
+        margin-bottom: 16px;
+        display: block;
+    }
+
+    .empty-state-sm h6 {
+        font-size: 18px;
+        font-weight: 600;
+        color: #212529;
+        margin-bottom: 8px;
+    }
+
+    .empty-state-sm p {
+        font-size: 14px;
+        color: #6b7280;
+        margin-bottom: 0;
+    }
+
+    @media (max-width: 768px) {
+        .bookings-card-header {
+            flex-direction: column;
+            gap: 12px;
+            align-items: flex-start;
+        }
+
+        .btn-view-all {
+            width: 100%;
+            justify-content: center;
+        }
+
+        .bookings-table {
+            font-size: 12px;
+        }
+
+        .bookings-table thead th,
+        .bookings-table tbody td {
+            padding: 12px;
+        }
+
+        .user-avatar-sm {
+            width: 32px;
+            height: 32px;
+        }
+
+        .session-info {
+            max-width: 150px;
+        }
+    }
+</style>
+
+
 <div class="row g-3 mb-4">
     <div class="col-lg-7">
-        <div class="card">
+        <div class="card h-100">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h5>Recent Reviews</h5>
-                <a href="{% url 'admins:reviews' %}" class="btn btn-sm btn-primary">View All</a>
+                <a href="{% url 'admins:reviews' %}" class="btn btn-sm btn-primary rounded-pill">View All</a>
             </div>
             <div class="card-body">
                 {% if recent_reviews %}
@@ -444,9 +723,9 @@
                     </div>
                     {% endfor %}
                 {% else %}
-                <div class="text-center py-4">
+                <div class="text-center py-5">
                     <i class="isax isax-star fs-1 text-muted mb-3 d-block"></i>
-                    <p class="text-muted">No reviews yet</p>
+                    <p class="text-muted mb-0">No reviews yet</p>
                 </div>
                 {% endif %}
             </div>
@@ -454,34 +733,34 @@
     </div>
 
     <div class="col-lg-5">
-        <div class="card">
+        <div class="card h-100">
             <div class="card-header d-flex justify-content-between align-items-center">
                 <h5>Top Instructors</h5>
-                <a href="{% url 'admins:instructors' %}" class="btn btn-sm btn-primary">View All</a>
+                <a href="{% url 'admins:instructors' %}" class="btn btn-sm btn-primary rounded-pill">View All</a>
             </div>
             <div class="card-body">
                 {% if top_instructors %}
                 <div class="list-group list-group-flush">
                     {% for instructor in top_instructors %}
                     <div class="list-group-item d-flex align-items-center px-0 border-0">
-                        <img src="{{ instructor.avatar }}" 
-                             alt="{{ instructor.name }}" 
+                        <img src="{{ instructor.user.get_avatar }}" 
+                             alt="{{ instructor.user.get_full_name }}" 
                              class="instructor-avatar me-3">
                         <div class="flex-grow-1">
-                            <h6 class="mb-0">{{ instructor.name }}</h6>
-                            <small class="text-muted">{{ instructor.total_bookings }} bookings</small>
+                            <h6 class="mb-0">{{ instructor.user.get_full_name }}</h6>
+                            <small class="text-muted">{{ instructor.total_sessions }} sessions</small>
                         </div>
                         <div class="text-end">
-                            <strong class="text-success d-block">${{ instructor.total_earnings|floatformat:0|intcomma }}</strong>
-                            <small class="text-muted">⭐ {{ instructor.rating|floatformat:1 }}</small>
+                            <small class="text-muted d-block">⭐ {{ instructor.rating|floatformat:1 }}</small>
+                            <small class="text-muted">{{ instructor.total_reviews }} reviews</small>
                         </div>
                     </div>
                     {% endfor %}
                 </div>
                 {% else %}
-                <div class="text-center py-4">
+                <div class="text-center py-5">
                     <i class="isax isax-teacher fs-1 text-muted mb-3 d-block"></i>
-                    <p class="text-muted">No instructors yet</p>
+                    <p class="text-muted mb-0">No instructors yet</p>
                 </div>
                 {% endif %}
             </div>
@@ -508,7 +787,7 @@ $(document).ready(function() {
             }],
             chart: {
                 type: 'line',
-                height: 300,
+                height: 350,
                 toolbar: {
                     show: false
                 }
@@ -537,7 +816,11 @@ $(document).ready(function() {
             }],
             colors: ['#FF6B35', '#17a2b8'],
             legend: {
-                position: 'top'
+                position: 'top',
+                horizontalAlign: 'left'
+            },
+            grid: {
+                borderColor: '#f1f1f1'
             }
         };
 

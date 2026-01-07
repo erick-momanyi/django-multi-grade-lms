@@ -417,6 +417,18 @@
             width: 100%;
         }
     }
+    
+    @media print {
+        .modal-header,
+        .modal-footer {
+            display: none !important;
+        }
+        
+        .modal-content {
+            border: none !important;
+            box-shadow: none !important;
+        }
+    }
 </style>
 {% endblock %}
 
@@ -458,7 +470,7 @@
             <div class="session-info">
                 <img src="{{ booking.session.instructor.get_avatar }}" alt="{{ booking.session.instructor.get_full_name }}" class="instructor-avatar">
                 <div class="session-details">
-                    <h6>{{ booking.session.subject }}</h6>
+                    <h6>{{ booking.session.title }}</h6>
                     <div class="session-meta">
                         <span>
                             <i class="isax isax-user"></i>
@@ -467,6 +479,10 @@
                         <span>
                             <i class="isax isax-calendar"></i>
                             {{ booking.scheduled_date|date:"M d, Y" }}
+                        </span>
+                        <span>
+                            <i class="isax isax-clock"></i>
+                            {{ booking.get_duration_display }}
                         </span>
                         <span>
                             <i class="isax isax-people"></i>
@@ -525,7 +541,7 @@
                             <div class="party-name">{{ booking.student_first_name }} {{ booking.student_last_name }}</div>
                             <div class="party-details">
                                 {{ booking.student_email }}<br>
-                                {{ booking.student_phone }}
+                                {% if booking.student_phone %}{{ booking.student_phone }}{% endif %}
                             </div>
                         </div>
                     </div>
@@ -534,19 +550,22 @@
                         <thead>
                             <tr>
                                 <th>Description</th>
-                                <th style="text-align: center;">Qty</th>
-                                <th style="text-align: right;">Price</th>
+                                <th style="text-align: center;">Duration</th>
+                                <th style="text-align: center;">Students</th>
                                 <th style="text-align: right;">Total</th>
                             </tr>
                         </thead>
                         <tbody>
                             <tr>
                                 <td>
-                                    <strong>{{ booking.session.subject }}</strong><br>
-                                    <small style="color: #6b7280;">{{ booking.scheduled_date|date:"F d, Y" }} at {{ booking.scheduled_time|time:"g:i A" }}</small>
+                                    <strong>{{ booking.session.title }}</strong><br>
+                                    <small style="color: #6b7280;">
+                                        {{ booking.scheduled_date|date:"F d, Y" }} at {{ booking.scheduled_time|time:"g:i A" }}<br>
+                                        {{ booking.get_session_type_display }} Session
+                                    </small>
                                 </td>
+                                <td style="text-align: center;">{{ booking.get_duration_display }}</td>
                                 <td style="text-align: center;">{{ booking.num_students }}</td>
-                                <td style="text-align: right;">${{ booking.base_price|floatformat:2 }}</td>
                                 <td style="text-align: right;">${{ booking.base_total|floatformat:2 }}</td>
                             </tr>
                         </tbody>
@@ -554,7 +573,7 @@
                     
                     <div class="invoice-summary">
                         <div class="summary-row">
-                            <span>Subtotal</span>
+                            <span>Base Total</span>
                             <span>${{ booking.base_total|floatformat:2 }}</span>
                         </div>
                         {% if booking.group_discount_amount > 0 %}
@@ -565,28 +584,28 @@
                         {% endif %}
                         {% if booking.coupon_discount > 0 %}
                         <div class="summary-row">
-                            <span>Coupon Discount</span>
+                            <span>Coupon Discount{% if booking.coupon %} ({{ booking.coupon.code }}){% endif %}</span>
                             <span class="discount">-${{ booking.coupon_discount|floatformat:2 }}</span>
                         </div>
                         {% endif %}
-                        <div class="summary-row">
-                            <span>Platform Fee</span>
-                            <span>${{ booking.platform_fee|floatformat:2 }}</span>
-                        </div>
-                        {% if booking.tax_amount > 0 %}
-                        <div class="summary-row">
-                            <span>Tax</span>
-                            <span>${{ booking.tax_amount|floatformat:2 }}</span>
-                        </div>
-                        {% endif %}
                         <div class="summary-row total">
-                            <span>Total</span>
+                            <span>Total Paid</span>
                             <span>${{ booking.final_amount|floatformat:2 }}</span>
                         </div>
+                        {% if booking.group_discount_amount > 0 or booking.coupon_discount > 0 %}
+                        <div class="summary-row" style="color: #059669; margin-top: 8px;">
+                            <span>Total Savings</span>
+                            {% with total_savings=booking.group_discount_amount|add:booking.coupon_discount %}
+                            <span>${{ total_savings|floatformat:2 }}</span>
+                            {% endwith %}
+                        </div>
+                        {% endif %}
                     </div>
                     
                     <div style="margin-top: 30px; padding-top: 20px; border-top: 1px solid #e5e7eb;">
                         <p style="font-size: 12px; color: #6b7280; margin: 0;">
+                            <strong>Payment Method:</strong> {{ booking.payment_method|default:"Credit Card" }}<br>
+                            <strong>Payment Date:</strong> {{ booking.paid_at|date:"F d, Y at g:i A"|default:"Pending" }}<br>
                             <strong>Terms:</strong> Payment confirms your booking. Cancellations are subject to our refund policy.
                         </p>
                     </div>

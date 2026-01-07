@@ -19,7 +19,6 @@
         --info-light: rgba(13, 202, 240, 0.1);
     }
 
-    /* Stats Cards */
     .stats-card {
         background: white;
         border-radius: 12px;
@@ -123,7 +122,6 @@
         color: var(--danger);
     }
 
-    /* Section Headers */
     .section-header {
         display: flex;
         justify-content: space-between;
@@ -161,7 +159,6 @@
         gap: 10px;
     }
 
-    /* Booking Cards */
     .booking-card {
         height: 100%;
         display: flex;
@@ -292,7 +289,6 @@
         transform: translateX(3px);
     }
 
-    /* Payments Table */
     .payments-card {
         background: white;
         border-radius: 12px;
@@ -357,7 +353,6 @@
         font-size: 14px;
     }
 
-    /* Empty State */
     .empty-state {
         text-align: center;
         padding: 60px 20px;
@@ -430,27 +425,6 @@
 
 {% block dashboard_content %}
 
-{% comment %} <div class="card bg-light quiz-ans-card">
-    <img src="/static/img/shapes/withdraw-bg1.svg" class="quiz-ans-bg1" alt="img">
-    <img src="/static/img/shapes/withdraw-bg2.svg" class="quiz-ans-bg2" alt="img">
-    <div class="card-body">
-        <div class="row align-items-center">
-            <div class="col-md-8">
-                <div>
-                    <h6 class="mb-1">Quiz : Build Responsive Real World </h6>
-                    <p>Answered : 15/22</p>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="text-end">
-                    <a href="student-quiz.html" class="btn btn-primary rounded-pill">Continue Quiz</a>
-                </div>
-            </div>
-        </div>
-    </div>
-</div> {% endcomment %}
-
-<!-- Stats Cards - 2 per row on large screens -->
 <div class="row g-3 mb-4">
     <div class="col-md-6 col-xl-6">
         <div class="stats-card stats-card-primary">
@@ -526,7 +500,6 @@
     </div>
 </div>
 
-<!-- Upcoming Sessions -->
 <div class="section-header">
     <h5 class="section-title">
         <i class="isax isax-calendar-tick"></i>
@@ -547,11 +520,17 @@
                         <img src="{{ booking.session.instructor.get_avatar }}" class="instructor-avatar" alt="{{ booking.session.instructor.get_full_name }}">
                         <div class="instructor-info">
                             <div class="instructor-name">{{ booking.session.instructor.get_full_name }}</div>
-                            <div class="session-subject">{{ booking.session.subject }}</div>
+                            <div class="session-subject">{{ booking.session.title }}</div>
                         </div>
                     </div>
                     
                     <div class="booking-details">
+                        {% if booking.session.subject %}
+                        <div class="detail-item">
+                            <i class="isax isax-book"></i>
+                            <span>{{ booking.session.subject.name }}</span>
+                        </div>
+                        {% endif %}
                         <div class="detail-item">
                             <i class="isax isax-calendar"></i>
                             <span>{{ booking.scheduled_date|date:"M d, Y" }}</span>
@@ -589,14 +568,13 @@
             <h5>No Upcoming Sessions</h5>
             <p>You don't have any scheduled sessions. Book a session with an expert tutor to get started.</p>
             <a href="{% url 'main:sessions_list' %}" class="btn btn-primary">
-                <i class="isax isax-search-normal me-2"></i> Find a Tutor
+                <i class="isax isax-search-normal me-2"></i> Find Sessions
             </a>
         </div>
     </div>
     {% endif %}
 </div>
 
-<!-- Recent Bookings -->
 <div class="section-header">
     <h5 class="section-title">
         <i class="isax isax-book"></i>
@@ -617,11 +595,17 @@
                         <img src="{{ booking.session.instructor.get_avatar }}" class="instructor-avatar" alt="{{ booking.session.instructor.get_full_name }}">
                         <div class="instructor-info">
                             <div class="instructor-name">{{ booking.session.instructor.get_full_name }}</div>
-                            <div class="session-subject">{{ booking.session.subject }}</div>
+                            <div class="session-subject">{{ booking.session.title }}</div>
                         </div>
                     </div>
                     
                     <div class="booking-details">
+                        {% if booking.session.subject %}
+                        <div class="detail-item">
+                            <i class="isax isax-book"></i>
+                            <span>{{ booking.session.subject.name }}</span>
+                        </div>
+                        {% endif %}
                         <div class="detail-item">
                             <i class="isax isax-calendar"></i>
                             <span>{{ booking.scheduled_date|date:"M d, Y" }}</span>
@@ -659,20 +643,19 @@
             <h5>No Bookings Yet</h5>
             <p>Start your learning journey by booking your first session with an expert tutor.</p>
             <a href="{% url 'main:sessions_list' %}" class="btn btn-primary">
-                <i class="isax isax-search-normal me-2"></i> Find a Tutor
+                <i class="isax isax-search-normal me-2"></i> Find Sessions
             </a>
         </div>
     </div>
     {% endif %}
 </div>
 
-<!-- Recent Payments -->
 <div class="section-header">
     <h5 class="section-title">
         <i class="isax isax-receipt"></i>
         Recent Payments
     </h5>
-    <a href="{% url 'students:sessions' %}" class="view-all-link">
+    <a href="{% url 'students:payment_history' %}" class="view-all-link">
         View All <i class="fas fa-arrow-right"></i>
     </a>
 </div>
@@ -701,8 +684,10 @@
                         </span>
                     </td>
                     <td>
-                        <div style="font-weight: 600; color: #212529;">{{ payment.session.subject }}</div>
-                        <div class="payment-date">{{ payment.scheduled_date|date:"M d, Y" }} at {{ payment.scheduled_time|time:"g:i A" }}</div>
+                        <div style="font-weight: 600; color: #212529;">{{ payment.session.title }}</div>
+                        {% if payment.session.subject %}
+                        <div class="payment-date">{{ payment.session.subject.name }}</div>
+                        {% endif %}
                     </td>
                     <td>
                         <div class="d-flex align-items-center gap-2">

@@ -10,7 +10,7 @@
     .instructor-details .instructor-img {
         width: 120px;
         height: 120px;
-        border-radius: 8px;
+        border-radius: 50%;
         overflow: hidden;
         flex-shrink: 0;
     }
@@ -19,25 +19,6 @@
         width: 100%;
         height: 100%;
         object-fit: cover;
-    }
-    
-    .instructor-details .btn.heart {
-        position: absolute;
-        top: 10px;
-        right: 10px;
-        width: 40px;
-        height: 40px;
-        border-radius: 50%;
-        background: rgba(255, 255, 255, 0.9);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: all 0.3s ease;
-    }
-    
-    .instructor-details .btn.heart:hover {
-        background: #fff;
-        transform: scale(1.1);
     }
     
     .timeline-flow {
@@ -67,11 +48,12 @@
         color: var(--secondary);
     }
     
-    .certificate-img {
-        width: 60px;
-        height: 60px;
+    .certificate-badge {
         background: #f8f9fa;
-        padding: 10px;
+        padding: 10px 15px;
+        border-radius: 8px;
+        border-left: 3px solid var(--secondary);
+        margin-bottom: 10px;
     }
     
     .read-more-btn {
@@ -163,22 +145,6 @@
         object-fit: cover;
     }
 
-    .like {
-        width: 32px;
-        height: 32px;
-        background: rgba(255, 255, 255, 0.9);
-        border-radius: 50%;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: all 0.3s ease;
-    }
-
-    .like:hover {
-        background: #fff;
-        transform: scale(1.1);
-    }
-
     .view-course-btn {
         background: var(--secondary);
         color: #fff;
@@ -191,6 +157,11 @@
     .view-course-btn:hover {
         background: var(--primary);
         color: #fff;
+    }
+
+    .session-type-badge {
+        font-size: 0.75rem;
+        padding: 0.35rem 0.75rem;
     }
 </style>
 {% endblock %}
@@ -221,20 +192,20 @@
                 <div class="card bg-light mb-4">
                     <div class="card-body instructor-details">
                         <div class="instructor-img position-relative">
-                            <a href="javascript:void(0);">
-                                <img src="{{ instructor.user.get_avatar }}" alt="{{ instructor.user.get_full_name }}" class="img-fluid">
-                            </a>
-                            <a href="javascript:void(0);" class="btn heart" onclick="toggleFavorite({{ instructor.user.id }})">
-                                <i class="isax isax-heart5 {% if is_favorite %}text-danger{% endif %}" id="favoriteIcon"></i>
-                            </a>
+                            <img src="{{ instructor.user.get_avatar }}" alt="{{ instructor.user.get_full_name }}" class="img-fluid">
                         </div>
                         <div class="flex-fill">
                             <div class="pb-3 border-bottom mb-3">
                                 <div class="d-flex align-items-center justify-content-between mb-1">
-                                    <h6 class="fw-bold"><a href="javascript:void(0);">{{ instructor.user.get_full_name }}</a></h6>
+                                    <h6 class="fw-bold">{{ instructor.user.get_full_name }}</h6>
                                 </div>
-                                <div class="d-flex align-items-center mb-1">
-                                    <a href="javascript:void(0);" class="fs-14 me-2">{{ instructor.specialization|default:"Instructor" }}</a>
+                                <div class="d-flex align-items-center mb-2">
+                                    <span class="fs-14 me-2 text-muted">{{ instructor.specialization|default:"Instructor" }}</span>
+                                    {% if instructor.experience_years > 0 %}
+                                    <span class="fs-14 text-muted">• {{ instructor.experience_years }}+ years experience</span>
+                                    {% endif %}
+                                </div>
+                                <div class="d-flex align-items-center mb-2">
                                     <span class="me-2">
                                         <i class="fa-solid fa-star text-warning"></i>
                                     </span>
@@ -248,65 +219,79 @@
                                 <div class="d-flex align-items-center counts-details">
                                     <span class="d-flex align-items-center me-4">
                                         <span class="d-flex align-items-center"><i class="isax isax-book-saved5 fs-16 text-secondary me-2"></i></span>
-                                        {{ total_sessions }}+ Sessions
+                                        {{ total_sessions }} Session{% if total_sessions != 1 %}s{% endif %}
                                     </span>
                                     <span class="d-flex align-items-center">
                                         <span class="d-flex align-items-center"><i class="isax isax-profile-2user5 fs-16 text-secondary me-2"></i></span>
-                                        {{ total_students }} Students
+                                        {{ total_students }} Student{% if total_students != 1 %}s{% endif %}
                                     </span>
                                 </div>
+                                {% if social_links %}
                                 <div class="d-flex align-items-center social-links">
+                                    {% if social_links.facebook %}
                                     <span>
-                                        <a href="javascript:void(0);" class="rounded-circle d-inline-flex align-items-center justify-content-center me-2">
+                                        <a href="{{ social_links.facebook }}" target="_blank" class="rounded-circle d-inline-flex align-items-center justify-content-center me-2">
                                             <i class="fa-brands fa-facebook-f"></i>
                                         </a>
                                     </span>
+                                    {% endif %}
+                                    {% if social_links.instagram %}
                                     <span>
-                                        <a href="javascript:void(0);" class="rounded-circle d-inline-flex align-items-center justify-content-center me-2">
+                                        <a href="{{ social_links.instagram }}" target="_blank" class="rounded-circle d-inline-flex align-items-center justify-content-center me-2">
                                             <i class="fa-brands fa-instagram"></i>
                                         </a>
                                     </span>
+                                    {% endif %}
+                                    {% if social_links.twitter %}
                                     <span>
-                                        <a href="javascript:void(0);" class="rounded-circle d-inline-flex align-items-center justify-content-center me-2">
+                                        <a href="{{ social_links.twitter }}" target="_blank" class="rounded-circle d-inline-flex align-items-center justify-content-center me-2">
                                             <i class="fa-brands fa-x-twitter"></i>
                                         </a>
                                     </span>
+                                    {% endif %}
+                                    {% if social_links.youtube %}
                                     <span>
-                                        <a href="javascript:void(0);" class="rounded-circle d-inline-flex align-items-center justify-content-center me-2">
+                                        <a href="{{ social_links.youtube }}" target="_blank" class="rounded-circle d-inline-flex align-items-center justify-content-center me-2">
                                             <i class="fa-brands fa-youtube"></i>
                                         </a>
                                     </span>
+                                    {% endif %}
+                                    {% if social_links.linkedin %}
                                     <span>
-                                        <a href="javascript:void(0);" class="rounded-circle d-inline-flex align-items-center justify-content-center">
+                                        <a href="{{ social_links.linkedin }}" target="_blank" class="rounded-circle d-inline-flex align-items-center justify-content-center">
                                             <i class="fa-brands fa-linkedin-in"></i>
                                         </a>
                                     </span>
+                                    {% endif %}
                                 </div>
+                                {% endif %}
                             </div>
                         </div>
                     </div>
                 </div>
 
-                <div class="card">
+                <div class="card mb-4">
                     <div class="card-body">
                         <h5 class="mb-3">About Me</h5>
-                        <p class="mb-3" id="bioText">{{ instructor.bio|default:"This instructor hasn't added a bio yet." }}</p>
-                        {% if instructor.bio|length > 200 %}
-                        <a href="javascript:void(0);" class="read-more-btn" onclick="toggleBio()">Read More</a>
-                        {% endif %}
+                        <div id="bioText">
+                            {{ instructor.bio|default:"This instructor hasn't added a bio yet." }}
+                        </div>
                     </div>
                 </div>
 
                 {% if education_list %}
-                <div class="card">
+                <div class="card mb-4">
                     <div class="card-body">
                         <h5 class="mb-3">Education</h5>
                         <div class="education-flow">
                             {% for edu in education_list %}
                             <div class="ps-4 {% if not forloop.last %}pb-4{% endif %} timeline-flow">
                                 <div>
-                                    <h6 class="mb-1">{{ edu.degree }}</h6>
-                                    <p class="fs-14">{{ edu.university }} - {{ edu.get_duration_display }}</p>
+                                    <h6 class="mb-1">{{ edu.degree }} in {{ edu.field_of_study }}</h6>
+                                    <p class="fs-14 text-muted mb-1">{{ edu.institution }}</p>
+                                    <p class="fs-14 text-muted mb-0">
+                                        {{ edu.from_date|date:"Y" }} - {% if edu.to_date %}{{ edu.to_date|date:"Y" }}{% else %}Present{% endif %}
+                                    </p>
                                 </div>
                             </div>
                             {% endfor %}
@@ -316,15 +301,23 @@
                 {% endif %}
 
                 {% if experience_list %}
-                <div class="card">
+                <div class="card mb-4">
                     <div class="card-body">
                         <h5 class="mb-3">Experience</h5>
                         {% for exp in experience_list %}
-                        <div class="d-flex align-items-center {% if not forloop.last %}mb-4{% endif %}">
-                            <span class="bg-light border avatar avatar-lg text-gray-9 flex-shrink-0 me-3"><i class="isax isax-briefcase"></i></span>
+                        <div class="d-flex align-items-start {% if not forloop.last %}mb-4{% endif %}">
+                            <span class="bg-light border avatar avatar-lg text-gray-9 flex-shrink-0 me-3">
+                                <i class="isax isax-briefcase"></i>
+                            </span>
                             <div>
-                                <h6 class="mb-1">{{ exp.position }}</h6>
-                                <p>{{ exp.company }} - {{ exp.get_duration_display }}</p>
+                                <h6 class="mb-1">{{ exp.job_title }}</h6>
+                                <p class="text-muted mb-1">{{ exp.company }}</p>
+                                <p class="text-muted small mb-2">
+                                    {{ exp.from_date|date:"M Y" }} - {% if exp.to_date %}{{ exp.to_date|date:"M Y" }}{% else %}Present{% endif %}
+                                </p>
+                                {% if exp.description %}
+                                <p class="mb-0">{{ exp.description }}</p>
+                                {% endif %}
                             </div>
                         </div>
                         {% endfor %}
@@ -342,30 +335,44 @@
                                 <div class="course-item course-item-three mb-0">
                                     <div class="course-carousal-img position-relative overflow-hidden rounded-3 mb-3">
                                         <a href="{% url 'main:session_detail' session.id %}">
-                                            <img class="img-fluid rounded-3" src="{% if session.get_cover_image %}{{ session.get_cover_image }}{% else %}{% static 'img/course/course-26.jpg' %}{% endif %}" alt="{{ session.subject }}">
+                                            <img class="img-fluid rounded-3" src="{% if session.get_cover_image %}{{ session.get_cover_image }}{% else %}{% static 'img/course/course-26.jpg' %}{% endif %}" alt="{{ session.title }}">
                                         </a>
-                                        <div class="position-absolute start-0 top-0 d-flex align-items-start w-100 z-index-2 p-2">
-                                            <a class="like" href="javascript:void(0);"><i class="isax isax-heart color-active"></i></a>
+                                        {% if session.subject and session.subject.group_discount_per_student > 0 %}
+                                        <div class="position-absolute start-0 top-0 p-2">
+                                            <span class="badge bg-success">Group Discount</span>
                                         </div>
+                                        {% endif %}
                                     </div>
                                     <div class="d-flex flex-wrap align-items-center justify-content-between mb-2">
                                         <div class="d-flex align-items-center">
                                             <div class="avatar avatar-sm rounded-circle">
                                                 <img class="img-fluid rounded-circle object-fit-cover" src="{{ instructor.user.get_avatar }}" alt="{{ instructor.user.get_full_name }}">
                                             </div>
-                                            <p class="ms-2 mb-0"><a href="javascript:void(0);">{{ instructor.user.get_full_name }}</a></p>
+                                            <p class="ms-2 mb-0 small">{{ instructor.user.get_full_name }}</p>
                                         </div>
-                                        <span class="badge bg-light text-dark">{{ session.duration }} min</span>
+                                        <div class="d-flex gap-1">
+                                            {% for type in session.session_types_list %}
+                                            <span class="badge badge-soft-{% if type == 'online' %}primary{% else %}success{% endif %} session-type-badge">
+                                                {% if type == 'online' %}Online{% else %}In-Person{% endif %}
+                                            </span>
+                                            {% endfor %}
+                                        </div>
                                     </div>
-                                    <h5 class="mt-2 mb-2"><a href="{% url 'main:session_detail' session.id %}" class="text-truncate d-block">{{ session.subject }}</a></h5>
+                                    <h6 class="mt-2 mb-2">
+                                        <a href="{% url 'main:session_detail' session.id %}" class="text-truncate d-block">{{ session.title }}</a>
+                                    </h6>
+                                    {% if session.subject %}
+                                    <p class="text-muted small mb-2">
+                                        <i class="isax isax-book me-1"></i>{{ session.subject.name }}
+                                    </p>
+                                    {% endif %}
                                     <div class="d-flex align-items-center mb-3">
                                         <i class="ti ti-star-filled text-warning"></i>
-                                        <p class="ms-2 mb-0">{{ instructor.rating|floatformat:1 }} ({{ instructor.total_reviews }} Reviews)</p>
+                                        <p class="ms-2 mb-0 small">{{ instructor.rating|floatformat:1 }} ({{ instructor.total_reviews }})</p>
                                     </div>
-                                    <div class="d-flex justify-content-between align-items-center">
-                                        <h6 class="fs-16 text-secondary mb-0">${{ session.base_price }}</h6>
-                                        <a href="{% url 'main:session_detail' session.id %}" class="btn view-course-btn">
-                                            View Session<i class="fs-8 fas fa-angle-right ms-2"></i>
+                                    <div class="d-flex justify-content-end align-items-center">
+                                        <a href="{% url 'main:session_detail' session.id %}" class="btn view-course-btn btn-sm">
+                                            View Details
                                         </a>
                                     </div>
                                 </div>
@@ -376,25 +383,60 @@
                 </div>
                 {% endif %}
 
-            </div>
-
-            <div class="col-lg-4">
-                {% if certifications %}
+                {% if reviews %}
                 <div class="card">
                     <div class="card-body">
-                        <h5 class="mb-3">Certifications</h5>
-                        <div class="d-flex align-items-center flex-wrap">
-                            {% for cert in certifications|slice:":4" %}
-                            <div class="certificate-img rounded-circle me-2 mb-2">
-                                <img src="{% static 'img/certificates/certificate-01.svg' %}" alt="Certificate" class="img-fluid">
+                        <h5 class="mb-4">Student Reviews ({{ total_reviews }})</h5>
+                        {% for review in reviews %}
+                        <div class="review-item {% if not forloop.last %}mb-4 pb-4 border-bottom{% endif %}">
+                            <div class="d-flex align-items-center mb-2">
+                                <div class="avatar avatar-sm">
+                                    <img class="rounded-circle" src="{{ review.student.get_avatar }}" alt="{{ review.student.get_full_name }}">
+                                </div>
+                                <div class="ms-2">
+                                    <h6 class="mb-0">{{ review.student.get_full_name }}</h6>
+                                    <p class="fs-12 text-muted mb-0">{{ review.created_at|date:"M d, Y" }}</p>
+                                </div>
+                                <div class="ms-auto d-flex align-items-center">
+                                    {% for i in "12345" %}
+                                        {% if forloop.counter <= review.rating %}
+                                        <i class="fa-solid fa-star text-warning me-1"></i>
+                                        {% else %}
+                                        <i class="fa-solid fa-star text-gray-1 me-1"></i>
+                                        {% endif %}
+                                    {% endfor %}
+                                </div>
                             </div>
-                            {% endfor %}
+                            <p class="mb-0">{{ review.comment }}</p>
                         </div>
+                        {% endfor %}
+                        
+                        {% if reviews|length >= 5 %}
+                        <div class="text-center mt-3">
+                            <a href="?show_all_reviews=1" class="btn btn-outline-primary btn-sm">View All Reviews</a>
+                        </div>
+                        {% endif %}
                     </div>
                 </div>
                 {% endif %}
 
-                <div class="card">
+            </div>
+
+            <div class="col-lg-4">
+                {% if certifications %}
+                <div class="card mb-4">
+                    <div class="card-body">
+                        <h5 class="mb-3">Certifications</h5>
+                        {% for cert in certifications %}
+                        <div class="certificate-badge">
+                            <h6 class="mb-1 fs-14">{{ cert }}</h6>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
+                <div class="card mb-4">
                     <div class="card-body">
                         <h5 class="mb-3">Contact Details</h5>
                         <div class="d-flex align-items-center mb-4">
@@ -402,29 +444,18 @@
                                 <i class="fa-regular fa-envelope"></i>
                             </span>
                             <div>
-                                <h6 class="mb-0">Email</h6>
-                                <p class="mb-0"><a href="mailto:{{ instructor.user.email }}">{{ instructor.user.email }}</a></p>
+                                <h6 class="mb-0 fs-14">Email</h6>
+                                <p class="mb-0 small"><a href="mailto:{{ instructor.user.email }}">{{ instructor.user.email }}</a></p>
                             </div>
                         </div>
-                        {% if instructor.user.location %}
-                        <div class="d-flex align-items-center mb-4">
-                            <span class="contact-icon rounded-circle d-flex align-items-center justify-content-center me-3">
-                                <i class="isax isax-location"></i>
-                            </span>
-                            <div>
-                                <h6 class="fs-16 fw-medium text-gray-9 mb-0">Address</h6>
-                                <p class="mb-0 text-truncate">{{ instructor.user.location }}</p>
-                            </div>
-                        </div>
-                        {% endif %}
                         {% if instructor.user.phone %}
                         <div class="d-flex align-items-center">
                             <span class="contact-icon rounded-circle d-flex align-items-center justify-content-center me-3">
                                 <i class="isax isax-call"></i>
                             </span>
                             <div>
-                                <h6 class="fs-16 fw-medium text-gray-9 mb-0">Phone</h6>
-                                <p class="mb-0">{{ instructor.user.phone }}</p>
+                                <h6 class="mb-0 fs-14">Phone</h6>
+                                <p class="mb-0 small">{{ instructor.user.phone }}</p>
                             </div>
                         </div>
                         {% endif %}
@@ -432,7 +463,7 @@
                 </div>
 
                 {% if languages %}
-                <div class="card">
+                <div class="card mb-4">
                     <div class="card-body">
                         <h5 class="mb-3">Languages</h5>
                         <div class="d-flex flex-wrap gap-2">
@@ -498,42 +529,5 @@ $(document).ready(function() {
         });
     }
 });
-
-function toggleBio() {
-    const bioText = document.getElementById('bioText');
-    const btn = event.target;
-    
-    if (bioText.style.maxHeight) {
-        bioText.style.maxHeight = null;
-        btn.textContent = 'Read More';
-    } else {
-        bioText.style.maxHeight = bioText.scrollHeight + 'px';
-        btn.textContent = 'Read Less';
-    }
-}
-
-function toggleFavorite(instructorId) {
-    {% if user.is_authenticated %}
-    fetch(`/toggle-favorite/${instructorId}/`, {
-        method: 'POST',
-        headers: {
-            'X-CSRFToken': '{{ csrf_token }}',
-            'Content-Type': 'application/json'
-        }
-    })
-    .then(response => response.json())
-    .then(data => {
-        const icon = document.getElementById('favoriteIcon');
-        if (data.is_favorite) {
-            icon.classList.add('text-danger');
-        } else {
-            icon.classList.remove('text-danger');
-        }
-    })
-    .catch(error => console.error('Error:', error));
-    {% else %}
-    window.location.href = '{% url "users:login" %}?next={{ request.path }}';
-    {% endif %}
-}
 </script>
 {% endblock %}
