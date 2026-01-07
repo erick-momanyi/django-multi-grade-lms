@@ -77,7 +77,6 @@ def custom_signup(request):
             
             InstructorProfile.objects.create(
                 user=user,
-                subjects='',
                 is_approved=not settings_obj.instructor_approval_required
             )
         

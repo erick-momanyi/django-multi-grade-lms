@@ -7,12 +7,7 @@ from django.core.validators import MinValueValidator, MaxValueValidator
 from django.utils import timezone
 from apps.users.models import Account
 from decimal import Decimal
-
-
-from django.db import models
-from django.core.validators import MinValueValidator, MaxValueValidator
-from decimal import Decimal
-from apps.users.models import Account
+from datetime import timedelta
 
 
 class Subject(models.Model):
@@ -260,6 +255,59 @@ class PlatformSettings(models.Model):
     def get_settings(cls):
         settings, created = cls.objects.get_or_create(pk=1)
         return settings
+
+class Announcement(models.Model):
+    TARGET_CHOICES = [
+        ('all', 'All (Public)'),
+        ('students', 'Students Only'),
+        ('instructors', 'Instructors Only'),
+    ]
+    
+    PRIORITY_CHOICES = [
+        ('low', 'Low'),
+        ('medium', 'Medium'),
+        ('high', 'High'),
+    ]
+    
+    title = models.CharField(max_length=255)
+    content = models.TextField()
+    target_audience = models.CharField(max_length=20, choices=TARGET_CHOICES, default='all')
+    priority = models.CharField(max_length=20, choices=PRIORITY_CHOICES, default='medium')
+    send_email = models.BooleanField(default=False, help_text="Send email notification to target audience")
+    email_sent = models.BooleanField(default=False)
+    email_sent_at = models.DateTimeField(null=True, blank=True)
+    is_active = models.BooleanField(default=True)
+    created_by = models.ForeignKey(Account, on_delete=models.SET_NULL, null=True, related_name='created_announcements')
+    created_at = models.DateTimeField(auto_now_add=True)
+    expires_at = models.DateTimeField()
+    
+    class Meta:
+        db_table = 'announcements'
+        ordering = ['-created_at']
+    
+    def save(self, *args, **kwargs):
+        if not self.expires_at:
+            self.expires_at = timezone.now() + timedelta(days=30)
+        super().save(*args, **kwargs)
+    
+    def is_expired(self):
+        return timezone.now() > self.expires_at
+    
+    def __str__(self):
+        return f"{self.title} - {self.get_target_audience_display()}"
+
+
+class AnnouncementRead(models.Model):
+    announcement = models.ForeignKey(Announcement, on_delete=models.CASCADE, related_name='reads')
+    user = models.ForeignKey(Account, on_delete=models.CASCADE, related_name='read_announcements')
+    read_at = models.DateTimeField(auto_now_add=True)
+    
+    class Meta:
+        db_table = 'announcement_reads'
+        unique_together = ['announcement', 'user']
+    
+    def __str__(self):
+        return f"{self.user.get_full_name()} read {self.announcement.title}"
 
 
 ================================================================================
