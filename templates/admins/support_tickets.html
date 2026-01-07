@@ -406,16 +406,6 @@
         color: white;
     }
 
-    .btn-assign {
-        background: rgba(16, 185, 129, 0.1);
-        color: var(--success);
-    }
-
-    .btn-assign:hover {
-        background: var(--success);
-        color: white;
-    }
-
     .btn-status {
         background: rgba(245, 158, 11, 0.1);
         color: var(--warning);
@@ -694,10 +684,6 @@
                 <i class="isax isax-message-text"></i>Reply
             </button>
 
-            <button type="button" class="action-btn btn-assign" data-bs-toggle="modal" data-bs-target="#assignModal{{ ticket.id }}">
-                <i class="isax isax-user-tick"></i>Assign
-            </button>
-
             <button type="button" class="action-btn btn-status" data-bs-toggle="modal" data-bs-target="#statusModal{{ ticket.id }}">
                 <i class="isax isax-refresh-circle"></i>Update Status
             </button>
@@ -711,7 +697,6 @@
         </div>
     </div>
 
-    <!-- Reply Modal -->
     <div class="modal fade" id="replyModal{{ ticket.id }}" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
@@ -742,41 +727,6 @@
         </div>
     </div>
 
-    <!-- Assign Modal -->
-    <div class="modal fade" id="assignModal{{ ticket.id }}" tabindex="-1">
-        <div class="modal-dialog modal-dialog-centered">
-            <div class="modal-content">
-                <div class="modal-header">
-                    <h5 class="modal-title">Assign Ticket #{{ ticket.ticket_id }}</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
-                </div>
-                <form method="post" action="{% url 'admins:ticket_assign' ticket.id %}">
-                    {% csrf_token %}
-                    <div class="modal-body">
-                        <div class="mb-3">
-                            <label class="form-label">Assign To <span class="text-danger">*</span></label>
-                            <select name="admin_id" class="form-select" required>
-                                <option value="">Select admin...</option>
-                                {% for admin in admin_users %}
-                                <option value="{{ admin.id }}" {% if ticket.responded_by and ticket.responded_by.id == admin.id %}selected{% endif %}>
-                                    {{ admin.get_full_name }} ({{ admin.email }})
-                                </option>
-                                {% endfor %}
-                            </select>
-                        </div>
-                    </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-primary">
-                            <i class="isax isax-tick-circle me-1"></i>Assign Ticket
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-
-    <!-- Status Modal -->
     <div class="modal fade" id="statusModal{{ ticket.id }}" tabindex="-1">
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
