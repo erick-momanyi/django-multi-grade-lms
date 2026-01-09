@@ -188,7 +188,7 @@
 <div class="instructor-detail-content">
     <div class="container">
         <div class="row">
-            <div class="col-lg-8">
+            <div class="col-12">
                 <div class="card bg-light mb-4">
                     <div class="card-body instructor-details">
                         <div class="instructor-img position-relative">
@@ -300,6 +300,19 @@
                 </div>
                 {% endif %}
 
+                {% if certifications %}
+                <div class="card">
+                    <div class="card-body">
+                        <h5 class="mb-3">Certifications</h5>
+                        {% for cert in certifications %}
+                        <div class="certificate-badge">
+                            <h6 class="mb-1 fs-14">{{ cert }}</h6>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+                {% endif %}
+
                 {% if experience_list %}
                 <div class="card mb-4">
                     <div class="card-body">
@@ -386,7 +399,7 @@
                 {% if reviews %}
                 <div class="card">
                     <div class="card-body">
-                        <h5 class="mb-4">Student Reviews ({{ total_reviews }})</h5>
+                        <h5 class="mb-4">Student Reviews ({{ instructor.total_reviews }})</h5>
                         {% for review in reviews %}
                         <div class="review-item {% if not forloop.last %}mb-4 pb-4 border-bottom{% endif %}">
                             <div class="d-flex align-items-center mb-2">
@@ -422,7 +435,7 @@
 
             </div>
 
-            <div class="col-lg-4">
+            <div class="col-lg-4" style="display: none;">
                 {% if certifications %}
                 <div class="card mb-4">
                     <div class="card-body">
@@ -436,7 +449,7 @@
                 </div>
                 {% endif %}
 
-                <div class="card mb-4">
+                <div class="card mb-4" style="display: none;">
                     <div class="card-body">
                         <h5 class="mb-3">Contact Details</h5>
                         <div class="d-flex align-items-center mb-4">

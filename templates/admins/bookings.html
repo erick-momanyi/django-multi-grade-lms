@@ -464,6 +464,7 @@
                     <td>
                         <a href="{% url 'admins:booking_detail' booking.id %}" class="booking-id-link">
                             {{ booking.booking_id }}
+                            {% comment %} <div class="session-meta">{{ booking.get_total_students_at_datetime }} student{{ booking.get_total_students_at_datetime|pluralize }}</div> {% endcomment %}
                         </a>
                     </td>
                     <td>

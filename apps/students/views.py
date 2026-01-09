@@ -443,7 +443,6 @@ def debug_availability(request, session_id):
 
 @student_required
 def get_booked_sessions(request):
-    """Get booked sessions for a specific date and instructor"""
     try:
         selected_date = request.GET.get('date')
         session_id = request.GET.get('session_id')
@@ -454,25 +453,27 @@ def get_booked_sessions(request):
         session = get_object_or_404(Session, id=session_id)
         date_obj = datetime.strptime(selected_date, '%Y-%m-%d').date()
         
-        # Get all confirmed/pending bookings for this instructor on this date
         bookings = Booking.objects.filter(
-            session__instructor=session.instructor,
+            session=session,
             scheduled_date=date_obj,
             status__in=['confirmed', 'pending']
         ).select_related('session', 'student').order_by('scheduled_time')
         
         booked_sessions = []
         for booking in bookings:
+            is_own_booking = booking.student.id == request.user.id
+            can_join = not is_own_booking
+            
             booked_sessions.append({
                 'id': booking.id,
                 'session_title': booking.session.title,
                 'start_time': booking.scheduled_time.strftime('%H:%M'),
                 'end_time': booking.end_time.strftime('%H:%M'),
-                'duration_hours': booking.duration_hours,
+                'duration_hours': float(booking.duration_hours),
                 'num_students': booking.num_students,
-                'student_name': booking.student.get_full_name(),
-                'is_current_user': booking.student.id == request.user.id,
-                'can_join': booking.student.id != request.user.id  # Can join if not their own booking
+                'student_name': booking.student.get_full_name,
+                'is_current_user': is_own_booking,
+                'can_join': can_join
             })
         
         return JsonResponse({

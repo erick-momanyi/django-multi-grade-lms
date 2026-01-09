@@ -381,8 +381,8 @@
             <div class="card-body">
                 <div class="payment-summary">
                     <div class="payment-row">
-                        <span>Base Price</span>
-                        <span>${{ booking.base_amount|floatformat:2 }}</span>
+                        <span>{{ booking.num_students }} student{{ booking.num_students|pluralize }} for {{ booking.duration_hours }}hrs</span>
+                        <span class="amount">${{ booking.base_total|floatformat:2 }}</span>
                     </div>
                     {% if booking.discount_amount > 0 %}
                     <div class="payment-row text-success">

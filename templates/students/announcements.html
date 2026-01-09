@@ -54,8 +54,14 @@
                             {% endif %}
                         </div>
                         <h5 class="mb-2">{{ announcement.title }}</h5>
-                        <p class="text-muted mb-2">{{ announcement.content|linebreaks }}</p>
-                        <div class="d-flex align-items-center gap-3">
+                        <div class="text-muted mb-2">
+                            {% if announcement.content|length > 300 %}
+                                {{ announcement.content|slice:":300"|linebreaks }}...
+                            {% else %}
+                                {{ announcement.content|linebreaks }}
+                            {% endif %}
+                        </div>
+                        <div class="d-flex align-items-center gap-3 flex-wrap">
                             <small class="text-muted">
                                 <i class="isax isax-calendar me-1"></i>
                                 {{ announcement.created_at|date:"M d, Y" }}
@@ -64,19 +70,74 @@
                                 <i class="isax isax-clock me-1"></i>
                                 Expires: {{ announcement.expires_at|date:"M d, Y" }}
                             </small>
+                            {% if announcement.id not in read_announcement_ids %}
+                            <button class="btn btn-sm btn-primary text-nowrap" onclick="markAsRead({{ announcement.id }})">
+                                <i class="isax isax-tick-circle me-1"></i>Mark as Read
+                            </button>
+                            {% else %}
+                            <span class="text-success text-nowrap">
+                                <i class="isax isax-tick-circle"></i> Read
+                            </span>
+                            {% endif %}
                         </div>
                     </div>
-                    <div>
-                        {% if announcement.id not in read_announcement_ids %}
-                        <button class="btn btn-sm btn-primary" onclick="markAsRead({{ announcement.id }})">
-                            <i class="isax isax-tick-circle me-1"></i>Mark as Read
+                    <div class="ms-3">
+                        <button class="btn btn-sm btn-outline-primary" data-bs-toggle="modal" data-bs-target="#announcementModal{{ announcement.id }}">
+                            <i class="isax isax-eye me-1"></i>View
                         </button>
-                        {% else %}
-                        <span class="text-success">
-                            <i class="isax isax-tick-circle"></i> Read
-                        </span>
-                        {% endif %}
                     </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal fade" id="announcementModal{{ announcement.id }}" tabindex="-1" aria-labelledby="announcementModalLabel{{ announcement.id }}" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <div>
+                        <h5 class="modal-title" id="announcementModalLabel{{ announcement.id }}">{{ announcement.title }}</h5>
+                        <div class="d-flex align-items-center gap-2 mt-2">
+                            {% if announcement.id not in read_announcement_ids %}
+                            <span class="badge bg-primary">New</span>
+                            {% endif %}
+                            {% if announcement.priority == 'high' %}
+                            <span class="badge bg-danger">High Priority</span>
+                            {% elif announcement.priority == 'medium' %}
+                            <span class="badge bg-warning">Medium Priority</span>
+                            {% else %}
+                            <span class="badge bg-info">Low Priority</span>
+                            {% endif %}
+                        </div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="mb-3">
+                        {{ announcement.content|linebreaks }}
+                    </div>
+                    <div class="d-flex align-items-center gap-3 text-muted">
+                        <small>
+                            <i class="isax isax-calendar me-1"></i>
+                            Posted: {{ announcement.created_at|date:"M d, Y, h:i A" }}
+                        </small>
+                        <small>
+                            <i class="isax isax-clock me-1"></i>
+                            Expires: {{ announcement.expires_at|date:"M d, Y" }}
+                        </small>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    {% if announcement.id not in read_announcement_ids %}
+                    <button type="button" class="btn btn-primary" onclick="markAsRead({{ announcement.id }})">
+                        <i class="isax isax-tick-circle me-1"></i>Mark as Read
+                    </button>
+                    {% else %}
+                    <span class="text-success">
+                        <i class="isax isax-tick-circle"></i> Already Read
+                    </span>
+                    {% endif %}
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
                 </div>
             </div>
         </div>

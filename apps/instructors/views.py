@@ -939,7 +939,7 @@ def bookings(request):
         session__instructor=user
     ).select_related('session', 'session__subject', 'student')
     
-    bookings = all_bookings.order_by('scheduled_date', 'scheduled_time')
+    bookings = all_bookings.order_by('-scheduled_date', '-scheduled_time')
     
     if status_filter == 'upcoming':
         today = timezone.now().date()

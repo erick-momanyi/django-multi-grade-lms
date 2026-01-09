@@ -328,7 +328,7 @@ class Booking(models.Model):
     
     class Meta:
         db_table = 'bookings'
-        ordering = ['-created_at']
+        ordering = ['-scheduled_date', '-scheduled_time']
         indexes = [
             models.Index(fields=['student', 'status']),
             models.Index(fields=['session', 'status']),
@@ -483,7 +483,19 @@ class Booking(models.Model):
             return f"{hours}h"
         else:
             return f"{minutes}m"
-
+        
+    def get_total_students_at_datetime(self):
+        """Get total number of students booked for this session at the same date, time, and duration"""
+        overlapping_bookings = Booking.objects.filter(
+            session=self.session,
+            scheduled_date=self.scheduled_date,
+            scheduled_time=self.scheduled_time,
+            end_time=self.end_time,
+            status__in=['pending', 'confirmed', 'completed']
+        ).exclude(id=self.id)
+        
+        total_students = overlapping_bookings.aggregate(total=Sum('num_students'))['total'] or 0
+        return total_students + self.num_students
 
 class Review(models.Model):
     booking = models.OneToOneField(Booking, on_delete=models.CASCADE, related_name='review')

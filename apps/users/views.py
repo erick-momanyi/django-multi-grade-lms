@@ -128,6 +128,9 @@ def signup_success(request):
     if not request.user.is_authenticated:
         return redirect('users:login')
     
+    if request.user.is_verified:
+        return redirect('users:dashboard')
+    
     context = {
         'user': request.user,
     }
