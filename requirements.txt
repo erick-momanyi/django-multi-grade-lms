@@ -1,7 +1,7 @@
 asgiref==3.11.0
 certifi==2025.11.12
 charset-normalizer==3.4.4
-Django==6.0
+Django<6.0
 gunicorn==23.0.0
 idna==3.11
 packaging==25.0
@@ -13,3 +13,4 @@ typing_extensions==4.15.0
 tzdata==2025.3
 urllib3==2.6.2
 whitenoise==6.11.0
+mysqlclient
