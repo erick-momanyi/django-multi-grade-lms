@@ -42,6 +42,9 @@ INSTALLED_APPS = [
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',
+    # Serves static files with DEBUG=False. Without it nothing answers
+    # /static/ under runserver, and every stylesheet and script 404s.
+    'whitenoise.middleware.WhiteNoiseMiddleware',
     'django.contrib.sessions.middleware.SessionMiddleware',
     'django.middleware.common.CommonMiddleware',
     'django.middleware.csrf.CsrfViewMiddleware',
@@ -137,6 +140,17 @@ STATICFILES_DIRS = [
     BASE_DIR / 'assets',
 ]
 STATIC_ROOT = BASE_DIR / 'static'
+
+# Hashed filenames so a deploy cannot serve a stale cached asset, gzip/brotli
+# copies alongside them. collectstatic must run before DEBUG=False is useful.
+STORAGES = {
+    'default': {
+        'BACKEND': 'django.core.files.storage.FileSystemStorage',
+    },
+    'staticfiles': {
+        'BACKEND': 'core.storage.ForgivingManifestStaticFilesStorage',
+    },
+}
 
 MEDIA_URL = 'media/'
 MEDIA_ROOT = BASE_DIR / 'media'

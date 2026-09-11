@@ -7,7 +7,7 @@ from django.db.models import Sum, Count, Q, Avg
 from django.db.models.functions import TruncMonth, TruncDay
 from django.utils import timezone
 from django.http import JsonResponse
-from datetime import timedelta, datetime
+from datetime import date, timedelta, datetime
 from decimal import Decimal
 import json
 
@@ -105,21 +105,29 @@ def dashboard(request):
         is_approved=True
     ).select_related('user').order_by('-rating', '-total_sessions')[:10]
     
+    # Revenue is money taken, so this counts every paid booking rather than
+    # only those whose session has also been delivered. Requiring both left a
+    # new platform staring at an empty chart while payments were coming in.
+    paid_bookings = Booking.objects.filter(payment_status='completed')
+
     monthly_revenue_data = []
     for i in range(6, -1, -1):
-        month_date = (today.replace(day=1) - timedelta(days=i*30)).replace(day=1)
-        next_month = (month_date.replace(day=28) + timedelta(days=4)).replace(day=1)
-        month_end = next_month - timedelta(days=1)
-        
-        month_bookings = completed_bookings.filter(
+        # Step whole months. Subtracting i*30 days drifts: from a 1 March it
+        # lands in January, repeating one month and skipping February.
+        index = (today.year * 12 + today.month - 1) - i
+        month_date = date(index // 12, index % 12 + 1, 1)
+        next_index = index + 1
+        next_month = date(next_index // 12, next_index % 12 + 1, 1)
+
+        month_bookings = paid_bookings.filter(
             scheduled_date__gte=month_date,
-            scheduled_date__lte=month_end
+            scheduled_date__lt=next_month,
         )
-        
+
         month_revenue = month_bookings.aggregate(
             total=Sum('final_amount')
         )['total'] or Decimal('0.00')
-        
+
         monthly_revenue_data.append({
             'month': month_date.strftime('%b'),
             'revenue': float(month_revenue),
