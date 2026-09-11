@@ -3,7 +3,10 @@ from django.urls import reverse
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.core.paginator import Paginator
-from django.db.models import Sum, Count, Q, Avg
+from django.db.models import (
+    Sum, Count, Q, Avg, OuterRef, Subquery, Value, IntegerField, DecimalField,
+)
+from django.db.models.functions import Coalesce
 from django.db.models.functions import TruncMonth, TruncDay
 from django.utils import timezone
 from django.http import JsonResponse
@@ -201,25 +204,31 @@ def instructors(request):
     status_filter = request.GET.get('status', 'all')
     search_query = request.GET.get('search', '')
     
-    instructors_list = InstructorProfile.objects.select_related('user').annotate(
-        total_bookings=Count(
-            'user__instructor_sessions__bookings',
-            filter=Q(
-                user__instructor_sessions__bookings__payment_status='completed',
-                user__instructor_sessions__bookings__status='completed'
-            )
-        ),
-        total_earnings=Sum(
-            'user__instructor_sessions__bookings__instructor_earnings',
-            filter=Q(
-                user__instructor_sessions__bookings__payment_status='completed',
-                user__instructor_sessions__bookings__status='completed'
-            )
-        ),
-        active_sessions=Count(
-            'user__instructor_sessions',
-            filter=Q(user__instructor_sessions__status='active')
+    # Counted with subqueries: annotating over instructor_sessions and over
+    # instructor_sessions__bookings in one query makes the sessions join
+    # repeat once per booking, which reported one active listing as six.
+    _delivered = Booking.objects.filter(
+        session__instructor=OuterRef('user_id'),
+        payment_status='completed',
+        status='completed',
+    )
+    _active = Session.objects.filter(instructor=OuterRef('user_id'), status='active')
+
+    def _sub(qs, group, expr):
+        return Coalesce(
+            Subquery(qs.values(group).annotate(v=expr).values('v')[:1]),
+            Value(0),
+            output_field=DecimalField(max_digits=12, decimal_places=2),
         )
+
+    instructors_list = InstructorProfile.objects.select_related('user').annotate(
+        total_bookings=Coalesce(Subquery(
+            _delivered.values('session__instructor').annotate(v=Count('id')).values('v')[:1],
+            output_field=IntegerField()), 0),
+        total_earnings=_sub(_delivered, 'session__instructor', Sum('instructor_earnings')),
+        active_sessions=Coalesce(Subquery(
+            _active.values('instructor').annotate(v=Count('id')).values('v')[:1],
+            output_field=IntegerField()), 0)
     )
     
     if status_filter == 'approved':
@@ -456,21 +465,24 @@ def students(request):
     search_query = request.GET.get('search', '')
     grade_filter = request.GET.get('grade', 'all')
     
+    # Three different questions, so three different filters. Counting only
+    # bookings that were both paid and delivered reported nothing for a
+    # student with paid sessions still ahead of them, and understated
+    # lifetime spend to whatever had already been taught.
     students_list = Account.objects.filter(role='student').select_related('student_profile').annotate(
-        total_bookings=Count(
+        # everything they have booked, whatever became of it
+        total_bookings=Count('student_bookings', distinct=True),
+        # of those, the ones actually delivered
+        completed_bookings=Count(
             'student_bookings',
-            filter=Q(
-                student_bookings__payment_status='completed',
-                student_bookings__status='completed'
-            )
+            filter=Q(student_bookings__status='completed'),
+            distinct=True,
         ),
+        # money received, which is what "lifetime spend" means
         total_spent=Sum(
             'student_bookings__final_amount',
-            filter=Q(
-                student_bookings__payment_status='completed',
-                student_bookings__status='completed'
-            )
-        )
+            filter=Q(student_bookings__payment_status='completed'),
+        ),
     )
     
     if status_filter == 'active':

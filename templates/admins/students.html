@@ -118,7 +118,7 @@
                 </td>
                 <td class="ad-hide-xs ad-hide-sm">
                     <div class="ad-cell-primary">{{ student.total_bookings }}</div>
-                    <div class="ad-cell-secondary">completed</div>
+                    <div class="ad-cell-secondary">{{ student.completed_bookings }} completed</div>
                 </td>
                 <td class="ad-hide-xs is-right">
                     <div class="ad-money">${{ student.total_spent|default:0|floatformat:0|intcomma }}</div>
@@ -216,8 +216,11 @@
                                 <div class="ad-fact__value">{% if student.is_verified %}Yes{% else %}No{% endif %}</div>
                             </div>
                             <div class="ad-fact">
-                                <div class="ad-fact__label">Completed bookings</div>
-                                <div class="ad-fact__value">{{ student.total_bookings }} &middot; ${{ student.total_spent|default:0|floatformat:2|intcomma }}</div>
+                                <div class="ad-fact__label">Bookings</div>
+                                <div class="ad-fact__value">
+                                    {{ student.total_bookings }} total &middot; {{ student.completed_bookings }} completed
+                                    &middot; ${{ student.total_spent|default:0|floatformat:2|intcomma }} paid
+                                </div>
                             </div>
                         </div>
                         <div class="ad-rowdetail__actions">
