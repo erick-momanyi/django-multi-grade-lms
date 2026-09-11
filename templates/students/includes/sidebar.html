@@ -1,169 +1,101 @@
-{% load static %}
+{% with url_name=request.resolver_match.url_name %}
 
-<div class="settings-sidebar">
-    <div>
-        <h6 class="mb-3">Main Menu</h6>
-        <ul class="mb-3 pb-1">
-            <li>
-                <a href="{% url 'students:dashboard' %}" class="d-inline-flex align-items-center {% if request.resolver_match.url_name == 'dashboard' %}active{% endif %}">
-                    <i class="isax isax-grid-35 me-2"></i>Dashboard
-                </a>
-            </li>
-            <li>
-                <a href="{% url 'students:sessions' %}" class="d-inline-flex align-items-center {% if 'sessions' in request.path and 'booking' not in request.path %}active{% endif %}">
-                    <i class="isax isax-teacher5 me-2"></i>My Sessions
-                </a>
-            </li>
-            <li>
-                <a href="{% url 'students:reviews' %}" class="d-inline-flex align-items-center {% if 'reviews' in request.path %}active{% endif %}">
-                    <i class="isax isax-star5 me-2"></i>My Reviews
-                </a>
-            </li>
-            <li>
-                <a href="{% url 'students:announcements' %}" class="d-inline-flex align-items-center {% if 'announcements' in request.path %}active{% endif %}">
-                    <i class="isax isax-message-text5 me-2"></i>Announcements
-                </a>
-            </li>
-            <li>
-                <a href="{% url 'students:profile' %}" class="d-inline-flex align-items-center {% if 'profile' in request.path %}active{% endif %}">
-                    <i class="fa-solid fa-user me-2"></i>My Profile
-                </a>
-            </li>
-        </ul>
-        <hr>
-        <h6 class="mb-3">Payments & Support</h6>
-        <ul class="mb-3 pb-1">
-            <li>
-                <a href="{% url 'students:payment_history' %}" class="d-inline-flex align-items-center {% if 'payment' in request.path %}active{% endif %}">
-                    <i class="isax isax-wallet-25 me-2"></i>Payment History
-                </a>
-            </li>
-            <li>
-                <a href="{% url 'students:tickets' %}" class="d-inline-flex align-items-center {% if 'tickets' in request.path %}active{% endif %}">
-                    <i class="isax isax-ticket5 me-2"></i>Support Tickets
-                    {% if open_tickets_count %}
-                    <span class="badge bg-warning rounded-pill ms-auto">{{ open_tickets_count }}</span>
-                    {% endif %}
-                </a>
-            </li>
-        </ul>
-        <hr>
-        <h6 class="mb-3">Account Settings</h6>
-        <ul>
-            <li>
-                <a href="{% url 'students:settings' %}" class="d-inline-flex align-items-center {% if 'settings' in request.path and 'security' not in request.path and 'notifications' not in request.path %}active{% endif %}">
-                    <i class="isax isax-setting-25 me-2"></i>General Settings
-                </a>
-            </li>
-            <li>
-                <a href="{% url 'students:settings_security' %}" class="d-inline-flex align-items-center {% if 'security' in request.path %}active{% endif %}">
-                    <i class="isax isax-lock-15 me-2"></i>Security
-                </a>
-            </li>
-            <li style="display: none;">
-                <a href="{% url 'students:settings_notifications' %}" class="d-inline-flex align-items-center {% if 'notifications' in request.path %}active{% endif %}">
-                    <i class="isax isax-notification5 me-2"></i>Notifications
-                </a>
-            </li>
-            <li>
-                <a href="{% url 'users:logout' %}" class="d-inline-flex align-items-center text-danger">
-                    <i class="isax isax-logout5 me-2"></i>Logout
-                </a>
-            </li>
-        </ul>
-    </div>
+<div class="ad-navgroup">
+    <p class="ad-navgroup__label">Overview</p>
+    <ul class="ad-nav">
+        <li>
+            <a href="{% url 'students:dashboard' %}" data-label="Dashboard"
+               class="ad-nav__link {% if url_name == 'dashboard' %}is-active{% endif %}">
+                <i class="isax isax-element-3"></i><span class="ad-nav__text">Dashboard</span>
+            </a>
+        </li>
+    </ul>
 </div>
 
-<style>
-.settings-sidebar {
-    background: #fff;
-    border-radius: 8px;
-    padding: 20px;
-    box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-}
+<div class="ad-navgroup">
+    <p class="ad-navgroup__label">Learning</p>
+    <ul class="ad-nav">
+        <li>
+            <a href="{% url 'students:sessions' %}" data-label="My sessions"
+               class="ad-nav__link {% if url_name == 'sessions' or 'booking' in url_name %}is-active{% endif %}">
+                <i class="isax isax-calendar-2"></i><span class="ad-nav__text">My sessions</span>
+                {% if upcoming_sessions_count %}<span class="ad-nav__count">{{ upcoming_sessions_count }}</span>{% endif %}
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'students:browse' %}" data-label="Find a session"
+               class="ad-nav__link {% if url_name == 'browse' or url_name == 'session_detail' %}is-active{% endif %}">
+                <i class="isax isax-search-normal-1"></i><span class="ad-nav__text">Find a session</span>
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'students:instructors' %}" data-label="Instructors"
+               class="ad-nav__link {% if 'instructor' in url_name %}is-active{% endif %}">
+                <i class="isax isax-teacher"></i><span class="ad-nav__text">Instructors</span>
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'students:reviews' %}" data-label="My reviews"
+               class="ad-nav__link {% if url_name == 'reviews' %}is-active{% endif %}">
+                <i class="isax isax-star"></i><span class="ad-nav__text">My reviews</span>
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'students:announcements' %}" data-label="Announcements"
+               class="ad-nav__link {% if 'announcement' in url_name %}is-active{% endif %}">
+                <i class="isax isax-volume-high"></i><span class="ad-nav__text">Announcements</span>
+                {% if unread_announcements_count %}<span class="ad-nav__count ad-nav__count--attention">{{ unread_announcements_count }}</span>{% endif %}
+            </a>
+        </li>
+    </ul>
+</div>
 
-.settings-sidebar h6 {
-    font-size: 12px;
-    text-transform: uppercase;
-    color: #6c757d;
-    font-weight: 600;
-    letter-spacing: 0.5px;
-}
+<div class="ad-navgroup">
+    <p class="ad-navgroup__label">Money &amp; support</p>
+    <ul class="ad-nav">
+        <li>
+            <a href="{% url 'students:payment_history' %}" data-label="Payments"
+               class="ad-nav__link {% if 'payment' in url_name %}is-active{% endif %}">
+                <i class="isax isax-wallet-money"></i><span class="ad-nav__text">Payments</span>
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'students:tickets' %}" data-label="Support"
+               class="ad-nav__link {% if 'ticket' in url_name %}is-active{% endif %}">
+                <i class="isax isax-message-question"></i><span class="ad-nav__text">Support</span>
+                {% if open_tickets_count %}<span class="ad-nav__count ad-nav__count--attention">{{ open_tickets_count }}</span>{% endif %}
+            </a>
+        </li>
+    </ul>
+</div>
 
-.settings-sidebar ul {
-    list-style: none;
-    padding: 0;
-    margin: 0;
-}
+<div class="ad-navgroup">
+    <p class="ad-navgroup__label">Account</p>
+    <ul class="ad-nav">
+        <li>
+            <a href="{% url 'students:profile' %}" data-label="My profile"
+               class="ad-nav__link {% if url_name == 'profile' %}is-active{% endif %}">
+                <i class="isax isax-user"></i><span class="ad-nav__text">My profile</span>
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'students:settings' %}" data-label="Settings"
+               class="ad-nav__link {% if url_name == 'settings' %}is-active{% endif %}">
+                <i class="isax isax-setting-2"></i><span class="ad-nav__text">Settings</span>
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'students:settings_security' %}" data-label="Security"
+               class="ad-nav__link {% if url_name == 'settings_security' %}is-active{% endif %}">
+                <i class="isax isax-lock-1"></i><span class="ad-nav__text">Security</span>
+            </a>
+        </li>
+        <li>
+            <a href="{% url 'users:logout' %}" data-label="Sign out" class="ad-nav__link ad-nav__link--danger">
+                <i class="isax isax-logout"></i><span class="ad-nav__text">Sign out</span>
+            </a>
+        </li>
+    </ul>
+</div>
 
-.settings-sidebar ul li {
-    margin-bottom: 4px;
-}
-
-.settings-sidebar ul li a {
-    padding: 10px 12px;
-    border-radius: 6px;
-    color: #495057;
-    text-decoration: none;
-    transition: all 0.3s ease;
-    font-size: 14px;
-    width: 100%;
-    position: relative;
-}
-
-.settings-sidebar ul li a:hover {
-    background: #f8f9fa;
-    color: #667eea;
-    padding-left: 16px;
-}
-
-.settings-sidebar ul li a.active {
-    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    color: #fff;
-    font-weight: 500;
-}
-
-.settings-sidebar ul li a.active i {
-    color: #fff;
-}
-
-.settings-sidebar ul li a i {
-    font-size: 18px;
-    width: 24px;
-    color: #6c757d;
-}
-
-.settings-sidebar ul li a.active i {
-    color: #fff;
-}
-
-.settings-sidebar ul li a:hover i {
-    color: #667eea;
-}
-
-.settings-sidebar ul li a.text-danger:hover {
-    background: #fff5f5;
-    color: #dc3545;
-}
-
-.settings-sidebar ul li a.text-danger:hover i {
-    color: #dc3545;
-}
-
-.settings-sidebar hr {
-    margin: 16px 0;
-    opacity: 0.1;
-}
-
-.settings-sidebar .badge {
-    font-size: 10px;
-    padding: 3px 6px;
-    font-weight: 600;
-}
-
-@media (max-width: 991px) {
-    .settings-sidebar {
-        margin-bottom: 20px;
-    }
-}
-</style>
+{% endwith %}

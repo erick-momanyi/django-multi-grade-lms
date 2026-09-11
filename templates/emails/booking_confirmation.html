@@ -1,381 +1,84 @@
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            line-height: 1.6;
-            color: #333;
-            margin: 0;
-            padding: 0;
-            background-color: #f4f4f4;
-        }
-        .container {
-            max-width: 600px;
-            margin: 20px auto;
-            background: #ffffff;
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
-        }
-        .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: white;
-            padding: 30px;
-            text-align: center;
-        }
-        .header h1 {
-            margin: 0;
-            font-size: 28px;
-            font-weight: 600;
-            color: #fff;
-        }
-        .header p {
-            margin: 10px 0 0 0;
-            opacity: 0.9;
-            color: #fff;
-        }
-        .content {
-            padding: 30px;
-        }
-        .success-badge {
-            background: #d1fae5;
-            color: #065f46;
-            padding: 12px 20px;
-            border-radius: 6px;
-            text-align: center;
-            margin-bottom: 25px;
-            font-weight: 600;
-        }
-        .booking-id {
-            background: #f3f4f6;
-            padding: 15px;
-            border-radius: 6px;
-            text-align: center;
-            margin-bottom: 25px;
-            font-family: 'Courier New', monospace;
-            font-size: 18px;
-            font-weight: 600;
-            color: #2563eb;
-        }
-        .section {
-            margin-bottom: 25px;
-        }
-        .section-title {
-            font-size: 18px;
-            font-weight: 600;
-            color: #111827;
-            margin-bottom: 12px;
-            padding-bottom: 8px;
-            border-bottom: 2px solid #e5e7eb;
-        }
-        .info-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 10px 0;
-            border-bottom: 1px solid #f3f4f6;
-        }
-        .info-label {
-            color: #6b7280;
-            font-weight: 500;
-        }
-        .info-value {
-            color: #111827;
-            font-weight: 600;
-            text-align: right;
-        }
-        .instructor-card {
-            background: #f9fafb;
-            padding: 20px;
-            border-radius: 8px;
-            margin-bottom: 25px;
-            display: flex;
-            align-items: center;
-            gap: 15px;
-        }
-        .instructor-avatar {
-            width: 60px;
-            height: 60px;
-            border-radius: 8px;
-            object-fit: cover;
-        }
-        .instructor-info h3 {
-            margin: 0 0 5px 0;
-            font-size: 16px;
-            color: #111827;
-        }
-        .instructor-info p {
-            margin: 0;
-            color: #6b7280;
-            font-size: 14px;
-        }
-        .pricing-table {
-            background: #f9fafb;
-            padding: 20px;
-            border-radius: 8px;
-            margin-bottom: 25px;
-        }
-        .pricing-row {
-            display: flex;
-            justify-content: space-between;
-            padding: 8px 0;
-            font-size: 14px;
-            color: #374151;
-        }
-        .pricing-row.discount {
-            color: #059669;
-            font-weight: 500;
-        }
-        .pricing-row.subtotal {
-            font-weight: 500;
-            padding-top: 10px;
-        }
-        .pricing-row.total {
-            border-top: 2px solid #d1d5db;
-            padding-top: 12px;
-            margin-top: 8px;
-            font-size: 18px;
-            font-weight: 700;
-            color: #111827;
-        }
-        .pricing-row.total .amount {
-            color: #059669;
-            font-size: 24px;
-        }
-        .pricing-row.savings {
-            color: #059669;
-            font-weight: 600;
-            margin-top: 8px;
-        }
-        .cta-button {
-            display: inline-block;
-            background: #2563eb;
-            color: white;
-            padding: 14px 30px;
-            text-decoration: none;
-            border-radius: 6px;
-            font-weight: 600;
-            text-align: center;
-            margin: 20px 0;
-        }
-        .meeting-info {
-            background: #dbeafe;
-            border-left: 4px solid #2563eb;
-            padding: 15px;
-            border-radius: 4px;
-            margin-bottom: 25px;
-        }
-        .meeting-info h4 {
-            margin: 0 0 10px 0;
-            color: #1e40af;
-        }
-        .meeting-link {
-            word-break: break-all;
-            color: #2563eb;
-            font-weight: 600;
-        }
-        .students-list {
-            background: #f9fafb;
-            padding: 15px;
-            border-radius: 6px;
-            margin-bottom: 20px;
-        }
-        .student-item {
-            padding: 8px 0;
-            border-bottom: 1px solid #e5e7eb;
-        }
-        .student-item:last-child {
-            border-bottom: none;
-        }
-        .footer {
-            background: #f9fafb;
-            padding: 25px 30px;
-            text-align: center;
-            color: #6b7280;
-            font-size: 14px;
-        }
-        .footer a {
-            color: #2563eb;
-            text-decoration: none;
-        }
-        .next-steps {
-            background: #fef3c7;
-            border-left: 4px solid #f59e0b;
-            padding: 15px;
-            border-radius: 4px;
-            margin-bottom: 25px;
-        }
-        .next-steps h4 {
-            margin: 0 0 10px 0;
-            color: #92400e;
-        }
-        .next-steps ul {
-            margin: 0;
-            padding-left: 20px;
-            color: #78350f;
-        }
-        .next-steps li {
-            margin-bottom: 5px;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>🎉 Booking Confirmed!</h1>
-            <p>Your session has been successfully booked</p>
-        </div>
-        
-        <div class="content">
-            <div class="success-badge">
-                ✓ Payment Successful - Booking Confirmed
-            </div>
-            
-            <div class="booking-id">
-                Booking ID: {{ booking.booking_id }}
-            </div>
-            
-            <div class="section">
-                <div class="section-title">Session Details</div>
-                <div class="instructor-card">
-                    <div class="instructor-info">
-                        <h3>{{ booking.session.subject }}</h3>
-                        <p>with {{ booking.session.instructor.get_full_name }}</p>
-                    </div>
-                </div>
-                
-                <div class="info-row">
-                    <span class="info-label">📅 Date</span>
-                    <span class="info-value">{{ booking.scheduled_date|date:"l, F j, Y" }}</span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">🕐 Time</span>
-                    <span class="info-value">{{ booking.scheduled_time|time:"g:i A" }} - {{ booking.end_time|time:"g:i A" }}</span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">⏱️ Duration</span>
-                    <span class="info-value">{{ booking.session.duration }} minutes</span>
-                </div>
-                <div class="info-row">
-                    <span class="info-label">👥 Students</span>
-                    <span class="info-value">{{ pricing.num_students }}</span>
-                </div>
-            </div>
-            
-            {% if pricing.is_group %}
-            <div class="section">
-                <div class="section-title">Students</div>
-                <div class="students-list">
-                    <div class="student-item">
-                        <strong>1. {{ booking.student_first_name }} {{ booking.student_last_name }}</strong><br>
-                        {{ booking.student_email }}
-                    </div>
-                    {% if booking.additional_students_info.students %}
-                        {% for student in booking.additional_students_info.students %}
-                        <div class="student-item">
-                            <strong>{{ forloop.counter|add:1 }}. {{ student.first_name }} {{ student.last_name }}</strong><br>
-                            {{ student.email|default:"No email provided" }}
-                        </div>
-                        {% endfor %}
-                    {% endif %}
-                </div>
-            </div>
-            {% endif %}
-            
-            {% if booking.meeting_link %}
-            <div class="meeting-info">
-                <h4>🎥 Join Your Session</h4>
-                <p><strong>Meeting Link:</strong><br>
-                <a href="{{ booking.meeting_link }}" class="meeting-link">{{ booking.meeting_link }}</a></p>
-                {% if booking.meeting_password %}
-                <p><strong>Password:</strong> {{ booking.meeting_password }}</p>
-                {% endif %}
-            </div>
-            {% endif %}
-            
-            <div class="section">
-                <div class="section-title">Payment Summary</div>
-                <div class="pricing-table">
-                    <div class="pricing-row">
-                        <span>Base Price ({{ pricing.num_students }} × ${{ pricing.base_price_per_student|floatformat:2 }})</span>
-                        <span>${{ pricing.base_total|floatformat:2 }}</span>
-                    </div>
-                    {% if pricing.group_discount_amount > 0 %}
-                    <div class="pricing-row discount">
-                        <span>Group Discount ({{ pricing.group_discount_percentage|floatformat:0 }}%)</span>
-                        <span>−${{ pricing.group_discount_amount|floatformat:2 }}</span>
-                    </div>
-                    {% endif %}
-                    {% if pricing.group_discount_amount > 0 %}
-                    <div class="pricing-row subtotal">
-                        <span>Subtotal after Group Discount</span>
-                        <span>${{ pricing.subtotal_after_group_discount|floatformat:2 }}</span>
-                    </div>
-                    {% endif %}
-                    {% if pricing.coupon_discount > 0 %}
-                    <div class="pricing-row discount">
-                        <span>Coupon Discount{% if booking.coupon %} ({{ booking.coupon.code }}){% endif %}</span>
-                        <span>−${{ pricing.coupon_discount|floatformat:2 }}</span>
-                    </div>
-                    {% endif %}
-                    <div class="pricing-row">
-                        <span>Platform Fee ({{ pricing.num_students }} student{{ pricing.num_students|pluralize }})</span>
-                        <span>${{ pricing.platform_fee|floatformat:2 }}</span>
-                    </div>
-                    {% if pricing.tax_amount > 0 %}
-                    <div class="pricing-row">
-                        <span>Tax</span>
-                        <span>${{ pricing.tax_amount|floatformat:2 }}</span>
-                    </div>
-                    {% endif %}
-                    <div class="pricing-row total">
-                        <span>Total Paid</span>
-                        <span class="amount">${{ pricing.final_amount|floatformat:2 }}</span>
-                    </div>
-                    {% if pricing.total_savings > 0 %}
-                    <div class="pricing-row savings">
-                        <span>💰 Total Savings</span>
-                        <span>${{ pricing.total_savings|floatformat:2 }}</span>
-                    </div>
-                    {% endif %}
-                </div>
-            </div>
-            
-            <div class="next-steps">
-                <h4>📋 What's Next?</h4>
-                <ul>
-                    <li>Save this email for your records</li>
-                    <li>The instructor will contact you before the session</li>
-                    <li>Join 5 minutes early to test your connection</li>
-                    <li>You can view booking details anytime in your dashboard</li>
-                </ul>
-            </div>
-            
-            <center>
-                <a href="{{ booking_url }}" class="cta-button">View Booking Details</a>
-            </center>
-            
-            {% if booking.notes %}
-            <div class="section">
-                <div class="section-title">Your Notes</div>
-                <p style="color: #6b7280;">{{ booking.notes }}</p>
-            </div>
-            {% endif %}
-        </div>
-        
-        <div class="footer">
-            <p><strong>Need Help?</strong></p>
-            <p>Contact us at <a href="mailto:support@levchary.com">support@levchary.com</a></p>
-            <p style="margin-top: 15px;">
-                <a href="{{ dashboard_url }}">Go to Dashboard</a> | 
-                <a href="{{ support_url }}">Contact Support</a>
-            </p>
-            <p style="margin-top: 20px; font-size: 12px;">
-                © {{ current_year }} Levchary. All rights reserved.
-            </p>
-        </div>
-    </div>
-</body>
-</html>
+{% extends 'emails/base_email.html' %}
+{% load humanize %}
+
+{% block heading %}Booking confirmed - {{ booking.booking_id }}{% endblock %}
+
+{% block preheader %}{{ booking.session.title }} on {{ booking.scheduled_date|date:"D, j M" }} at {{ booking.scheduled_time|time:"g:i A" }}.{% endblock %}
+
+{% block heading_text %}Your session is booked{% endblock %}
+
+{% block intro %}
+<p style="margin:0;">
+    Hi {{ booking.get_student_full_name }}, {{ booking.session.instructor.get_full_name }} is expecting you on
+    <strong style="color:#07090c;">{{ booking.scheduled_date|date:"l, j F Y" }}</strong> at
+    <strong style="color:#07090c;">{{ booking.scheduled_time|time:"g:i A" }}</strong>.
+</p>
+{% endblock %}
+
+{% block body %}
+
+{% include 'emails/_facts.html' with title="Session" %}
+    {% include 'emails/_row.html' with label="What" value=booking.session.title %}
+    {% if booking.session.subject %}
+        {% include 'emails/_row.html' with label="Subject" value=booking.session.subject.name %}
+    {% endif %}
+    {% include 'emails/_row.html' with label="Instructor" value=booking.session.instructor.get_full_name %}
+    {% include 'emails/_row.html' with label="When" value=when_label %}
+    {% include 'emails/_row.html' with label="Format" value=booking.get_session_type_display %}
+    {% if booking.num_students > 1 %}
+        {% include 'emails/_row.html' with label="Students" value=booking.num_students %}
+    {% endif %}
+    {% include 'emails/_row.html' with label="Reference" value=booking.booking_id %}
+{% include 'emails/_facts_end.html' %}
+
+{% if booking.meeting_link %}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%; margin-top:22px;">
+    <tr>
+        <td style="background-color:#f8f9fa; border-radius:6px; padding:14px 16px; font-family:Arial,Helvetica,sans-serif; font-size:14px; line-height:1.6; color:#3a4046;">
+            <strong style="color:#07090c;">Joining link</strong><br>
+            <a href="{{ booking.meeting_link }}" style="color:#e82f52; word-break:break-all;">{{ booking.meeting_link }}</a>
+            {% if booking.meeting_password %}<br>Passcode: <strong style="color:#07090c;">{{ booking.meeting_password }}</strong>{% endif %}
+        </td>
+    </tr>
+</table>
+{% elif booking.session_type == 'virtual' %}
+<p style="margin:22px 0 0; font-family:Arial,Helvetica,sans-serif; font-size:14px; line-height:1.6; color:#5b6167;">
+    Your instructor will send the joining link before the session starts.
+</p>
+{% endif %}
+
+{% include 'emails/_facts.html' with title="Payment" %}
+    {% include 'emails/_row.html' with label="Session fee" value=amount_base %}
+    {% if pricing.group_discount_amount %}
+        {% include 'emails/_row.html' with label="Group discount" value=amount_group_discount %}
+    {% endif %}
+    {% if booking.coupon %}
+        {% include 'emails/_row.html' with label=coupon_label value=amount_coupon %}
+    {% endif %}
+    {% include 'emails/_row.html' with label="Total paid" value=amount_total strong=1 %}
+    {% include 'emails/_row.html' with label="Status" value=booking.get_payment_status_display %}
+{% include 'emails/_facts_end.html' %}
+
+{% if calendar_links %}
+<p style="margin:26px 0 0; font-family:Arial,Helvetica,sans-serif; font-size:14px; line-height:1.6; color:#3a4046;">
+    <strong style="color:#07090c;">Add it to your calendar</strong><br>
+    An invite is attached to this email, or use
+    <a href="{{ calendar_links.google }}" style="color:#e82f52;">Google</a>,
+    <a href="{{ calendar_links.outlook }}" style="color:#e82f52;">Outlook</a>{% if calendar_links.ics %},
+    <a href="{{ calendar_links.ics }}" style="color:#e82f52;">Apple</a>{% endif %}.
+</p>
+{% endif %}
+
+{% endblock %}
+
+{% block cta %}
+{% if booking_url %}
+    {% include 'emails/_button.html' with url=booking_url label="View your booking" %}
+{% endif %}
+{% endblock %}
+
+{% block outro %}
+<p style="margin:22px 0 0; font-family:Arial,Helvetica,sans-serif; font-size:13px; line-height:1.6; color:#8b9199;">
+    Need to change or cancel? Open the booking above{% if support_url %}, or <a href="{{ support_url }}" style="color:#e82f52;">contact support</a>{% endif %}.
+</p>
+{% endblock %}

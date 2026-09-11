@@ -1,60 +1,34 @@
-NEW BOOKING RECEIVED!
-=====================
+{% autoescape off %}YOU HAVE A NEW BOOKING
 
-You have a new student booking.
+Hi {{ instructor.get_full_name }}, {{ booking.get_student_full_name }} booked
+{{ booking.session.title }} for {{ booking.scheduled_date|date:"l, j F Y" }} at {{ booking.scheduled_time|time:"g:i A" }}.
 
-Booking ID: {{ booking.booking_id }}
+SESSION
+  What        {{ booking.session.title }}
+{% if booking.session.subject %}  Subject     {{ booking.session.subject.name }}
+{% endif %}  When        {{ when_label }}
+  Format      {{ booking.get_session_type_display }}
+  Students    {{ booking.num_students }}
+  Reference   {{ booking.booking_id }}
 
-YOUR EARNINGS: ${{ pricing.instructor_earnings|floatformat:2 }}
-
-SESSION DETAILS
----------------
-Subject: {{ booking.session.subject }}
-Date: {{ booking.scheduled_date|date:"l, F j, Y" }}
-Time: {{ booking.scheduled_time|time:"g:i A" }} - {{ booking.end_time|time:"g:i A" }}
-Duration: {{ booking.session.duration }} minutes
-Students: {{ pricing.num_students }}
-
-STUDENT INFORMATION
--------------------
-Name: {{ booking.student_first_name }} {{ booking.student_last_name }}
-Email: {{ booking.student_email }}
-{% if booking.student_phone %}Phone: {{ booking.student_phone }}{% endif %}
-
-{% if pricing.is_group %}
-ALL STUDENTS
-------------
-1. {{ booking.student_first_name }} {{ booking.student_last_name }} ({{ booking.student_email }})
-{% if booking.additional_students_info.students %}{% for student in booking.additional_students_info.students %}{{ forloop.counter|add:1 }}. {{ student.first_name }} {{ student.last_name }} ({{ student.email|default:"No email" }})
-{% endfor %}{% endif %}
-{% endif %}
-
+STUDENT
+  Name        {{ booking.get_student_full_name }}
+  Email       {{ booking.student_email }}
+{% if booking.student_phone %}  Phone       {{ booking.student_phone }}
+{% endif %}  You earn    {{ amount_earnings }}
 {% if booking.notes %}
-STUDENT NOTES
--------------
-{{ booking.notes }}
-
+NOTE FROM THE STUDENT
+  {{ booking.notes }}
+{% endif %}{% if not booking.meeting_link and booking.session_type == 'virtual' %}
+This is an online session and no joining link is set yet. Add one from the
+booking so the student receives it.
+{% endif %}{% if booking_url %}
+OPEN THE BOOKING
+  {{ booking_url }}
 {% endif %}
-PAYMENT BREAKDOWN
------------------
-Student Paid (Total): ${{ pricing.final_amount|floatformat:2 }}
-Base Amount ({{ pricing.num_students }} × ${{ pricing.base_price_per_student|floatformat:2 }}): ${{ pricing.base_total|floatformat:2 }}
-{% if pricing.group_discount_amount > 0 %}Group Discount ({{ pricing.group_discount_percentage|floatformat:0 }}%): -${{ pricing.group_discount_amount|floatformat:2 }}
-{% endif %}{% if pricing.coupon_discount > 0 %}Coupon Discount: -${{ pricing.coupon_discount|floatformat:2 }}
-{% endif %}Platform Fee: -${{ pricing.platform_fee|floatformat:2 }}
-----------------------------------------
-YOUR EARNINGS: ${{ pricing.instructor_earnings|floatformat:2 }}
+A calendar invite for this session is attached.
 
-ACTION REQUIRED
----------------
-- Review the booking details and student information
-- Add the meeting link in your instructor dashboard
-- Contact the student if you have any questions
-- Prepare your session materials in advance
-- Join the session 5 minutes early
-
-Go to your dashboard: {{ dashboard_url }}
-
-Need help? Contact us at support@levchary.com
-
-© {{ current_year }} Levchary. All rights reserved.
+--
+This is an automated message, so replies are not monitored.
+(c) {% now "Y" %} Levchary. All rights reserved.
+{% endautoescape %}

@@ -2,256 +2,237 @@
 {% load static humanize %}
 
 {% block title %}Payouts | Levchary{% endblock %}
-
 {% block page_title %}Payouts{% endblock %}
+{% block page_subtitle %}Your balance and the history of your withdrawals{% endblock %}
 
 {% block breadcrumb_items %}
-<li class="breadcrumb-item"><a href="{% url 'main:home' %}">Home</a></li>
-<li class="breadcrumb-item active" aria-current="page">Payouts</li>
+<li class="is-current">Payouts</li>
+{% endblock %}
+
+{% block page_actions %}
+<div class="ad-pagehead__actions">
+    {% if has_stripe_account %}
+        {% if available_balance >= minimum_payout %}
+        <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#withdraw-req">
+            <i class="isax isax-wallet-money"></i>Withdraw
+        </button>
+        {% else %}
+        <button type="button" class="btn btn-primary btn-sm" disabled
+                title="The minimum withdrawal is ${{ minimum_payout }}">
+            <i class="isax isax-wallet-money"></i>Withdraw
+        </button>
+        {% endif %}
+    {% else %}
+    <a href="{% url 'instructors:settings' %}" class="btn btn-primary btn-sm">
+        <i class="isax isax-setting-2"></i>Set up payments
+    </a>
+    {% endif %}
+</div>
 {% endblock %}
 
 {% block dashboard_content %}
 
-<div class="payouts">
-    {% if not has_stripe_account %}
-    <div class="alert alert-warning alert-dismissible d-flex fade show mb-4">
-        <i class="isax isax-information4 flex-shrink-0 me-2"></i>
-        Please set up your payment method in <a href="{% url 'instructors:settings' %}" class="alert-link">Settings</a> to receive payouts.
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close">
-            <i class="isax isax-close-circle5"></i>
-        </button>
+{% if not has_stripe_account %}
+<div class="ad-notice ad-notice--attention">
+    <i class="isax isax-info-circle"></i>
+    <div class="ad-notice__body">
+        <div class="ad-notice__title">No payment method connected</div>
+        <div class="ad-notice__text">Connect a payout account before you can withdraw your earnings.</div>
     </div>
-    {% endif %}
-    
-    <h5 class="page-title mb-3">Balance & Payment Information</h5>
-    <div class="row mb-4">
-        <div class="col-xl-5 d-flex">
-            <div class="earning-this-month border w-100">
-                <img src="{% static 'img/shapes/withdraw-bg1.svg' %}" class="earning-bg1" alt="img">
-                <img src="{% static 'img/shapes/withdraw-bg2.svg' %}" class="earning-bg2" alt="img">
-                <div class="flex-shrink-0 earn-img">
-                    <i class="isax isax-wallet-add" style="font-size: 40px;"></i>
-                </div>
-                <div class="ps-3">
-                    <h6 class="mb-2">Available Balance</h6>
-                    <h5>${{ available_balance|floatformat:2|intcomma }}</h5>
-                </div>
-                {% if has_stripe_account %}
-                    {% if available_balance >= minimum_payout %}
-                        <a href="#" class="btn btn-dark" data-bs-toggle="modal" data-bs-target="#withdraw-req">Withdraw</a>
-                    {% else %}
-                        <button class="btn btn-dark" disabled title="Minimum withdrawal amount is ${{ minimum_payout }}">Withdraw</button>
-                    {% endif %}
-                {% else %}
-                    <a href="{% url 'instructors:settings' %}" class="btn btn-dark">Setup Payment</a>
-                {% endif %}
-            </div>
-        </div>
-        <div class="col-xl-7 d-flex">
-            <div class="w-100">
-                <div class="card h-100">
-                    <div class="card-body d-flex flex-column">
-                        <div class="row flex-grow-1">
-                            <div class="col-md-4">
-                                <p class="mb-2 text-muted">Total Earnings</p>
-                                <h6 class="fs-16">${{ total_earnings|floatformat:2|intcomma }}</h6>
-                            </div>
-                            <div class="col-md-4">
-                                <p class="mb-2 text-muted">Paid Out</p>
-                                <h6 class="fs-16">${{ paid_out|floatformat:2|intcomma }}</h6>
-                            </div>
-                            <div class="col-md-4">
-                                <p class="mb-2 text-muted">Available</p>
-                                <h6 class="fs-16 text-success">${{ available_balance|floatformat:2|intcomma }}</h6>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </div>
+    <a href="{% url 'instructors:settings' %}" class="btn btn-secondary btn-sm">Open settings</a>
+</div>
+{% endif %}
 
-    <h5 class="page-title mb-3">Payout History</h5>
-    
-    <div class="table-top">
-        <div class="row align-items-center">
-            <div class="col-md-8">
-                <div class="d-flex align-items-center">
-                    <div class="mb-3 me-3">
-                        <form method="get" class="d-inline">
-                            <select name="status" class="form-select" onchange="this.form.submit()">
-                                <option value="">All Status</option>
-                                <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
-                                <option value="processing" {% if status_filter == 'processing' %}selected{% endif %}>Processing</option>
-                                <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
-                                <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>Rejected</option>
-                            </select>
-                        </form>
-                    </div>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <form method="get">
-                    <div class="input-icon mb-3">
-                        <span class="input-icon-addon">
-                            <i class="isax isax-search-normal-14"></i>
-                        </span>
-                        <input type="text" name="search" class="form-control form-control-md" placeholder="Search" value="{{ search_query }}">
-                    </div>
-                </form>
-            </div>
+<div class="ad-metrics ad-metrics--3">
+    <div class="ad-metric ad-metric--tone ad-tone-mint">
+        <span class="ad-metric__icon"><i class="isax isax-wallet-add"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">${{ available_balance|floatformat:2|intcomma }}</div>
+            <div class="ad-metric__label">Available balance</div>
+            <div class="ad-metric__meta">{% if available_balance >= minimum_payout %}ready to withdraw
+            {% else %}minimum is ${{ minimum_payout }}{% endif %}</div>
         </div>
     </div>
-    
-    {% if payouts %}
-    <div class="table-responsive custom-table">
-        <table class="table">
-            <thead class="thead-light">
-                <tr>
-                    <th>ID</th>
-                    <th>Date Requested</th>
-                    <th>Amount</th>
-                    <th>Status</th>
-                    <th>Processed Date</th>
-                    <th>Notes</th>
-                </tr>
-            </thead>
-            <tbody>
-                {% for payout in payouts %}
-                <tr>
-                    <td><span class="text-primary fw-medium">#{{ payout.id }}</span></td>
-                    <td>{{ payout.created_at|date:"d M Y, g:i A" }}</td>
-                    <td><strong>${{ payout.amount|floatformat:2 }}</strong></td>
-                    <td>
-                        <span class="badge badge-sm bg-{% if payout.status == 'completed' %}success{% elif payout.status == 'processing' %}info{% elif payout.status == 'rejected' %}danger{% else %}warning{% endif %} d-inline-flex align-items-center">
-                            <i class="fa-solid fa-circle fs-5 me-1"></i>{{ payout.get_status_display }}
-                        </span>
-                    </td>
-                    <td>
-                        {% if payout.processed_at %}
-                            {{ payout.processed_at|date:"d M Y, g:i A" }}
-                        {% else %}
-                            <span class="text-muted">-</span>
-                        {% endif %}
-                    </td>
-                    <td>
-                        {% if payout.notes %}
-                            <span class="text-truncate d-inline-block" style="max-width: 200px;" title="{{ payout.notes }}">
-                                {{ payout.notes }}
-                            </span>
-                        {% else %}
-                            <span class="text-muted">-</span>
-                        {% endif %}
-                    </td>
-                </tr>
-                {% endfor %}
-            </tbody>
-        </table>
-    </div>
-    
-    {% if payouts.has_other_pages %}
-    <div class="row align-items-center mt-3">
-        <div class="col-md-2">
-            <p class="pagination-text">Page {{ payouts.number }} of {{ payouts.paginator.num_pages }}</p>
-        </div>
-        <div class="col-md-10">
-            <ul class="pagination lms-page justify-content-center justify-content-md-end mt-2 mt-md-0">
-                {% if payouts.has_previous %}
-                <li class="page-item prev">
-                    <a class="page-link" href="?page={{ payouts.previous_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}">
-                        <i class="fas fa-angle-left"></i>
-                    </a>
-                </li>
-                {% else %}
-                <li class="page-item prev disabled">
-                    <a class="page-link" href="javascript:void(0)" tabindex="-1">
-                        <i class="fas fa-angle-left"></i>
-                    </a>
-                </li>
-                {% endif %}
-
-                {% for num in payouts.paginator.page_range %}
-                    {% if payouts.number == num %}
-                    <li class="page-item active">
-                        <a class="page-link" href="javascript:void(0)">{{ num }}</a>
-                    </li>
-                    {% elif num > payouts.number|add:'-3' and num < payouts.number|add:'3' %}
-                    <li class="page-item">
-                        <a class="page-link" href="?page={{ num }}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}">{{ num }}</a>
-                    </li>
-                    {% endif %}
-                {% endfor %}
-
-                {% if payouts.has_next %}
-                <li class="page-item next">
-                    <a class="page-link" href="?page={{ payouts.next_page_number }}{% if status_filter %}&status={{ status_filter }}{% endif %}{% if search_query %}&search={{ search_query }}{% endif %}">
-                        <i class="fas fa-angle-right"></i>
-                    </a>
-                </li>
-                {% else %}
-                <li class="page-item next disabled">
-                    <a class="page-link" href="javascript:void(0)">
-                        <i class="fas fa-angle-right"></i>
-                    </a>
-                </li>
-                {% endif %}
-            </ul>
+    <div class="ad-metric ad-metric--tone ad-tone-violet">
+        <span class="ad-metric__icon"><i class="isax isax-dollar-circle"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">${{ total_earnings|floatformat:2|intcomma }}</div>
+            <div class="ad-metric__label">Total earnings</div>
+            <div class="ad-metric__meta">all time</div>
         </div>
     </div>
-    {% endif %}
-    {% else %}
-    <div class="card">
-        <div class="card-body text-center py-5">
-            <i class="isax isax-coin-1 fs-1 text-muted mb-3 d-block"></i>
-            <h6 class="fw-bold">No Payout History</h6>
-            <p class="text-muted">Your payout requests will appear here.</p>
+    <div class="ad-metric ad-metric--tone ad-tone-sky">
+        <span class="ad-metric__icon"><i class="isax isax-tick-circle"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">${{ paid_out|floatformat:2|intcomma }}</div>
+            <div class="ad-metric__label">Paid out</div>
+            <div class="ad-metric__meta">already transferred</div>
         </div>
     </div>
-    {% endif %}
 </div>
 
-<!-- Withdraw Request Modal -->
-<div class="modal fade" id="withdraw-req">
-    <div class="modal-dialog modal-dialog-centered modal-md">
+<form method="get" class="ad-filters">
+    <div class="ad-filters__grid">
+        <div class="ad-filters__field ad-filters__field--wide">
+            <label class="form-label" for="f-search">Search</label>
+            <div class="ad-search">
+                <i class="isax isax-search-normal-1"></i>
+                <input type="text" id="f-search" name="search" class="form-control"
+                       placeholder="Amount or note" value="{{ search_query }}">
+            </div>
+        </div>
+        <div class="ad-filters__field">
+            <label class="form-label" for="f-status">Status</label>
+            <select name="status" id="f-status" class="form-select">
+                <option value="">All statuses</option>
+                <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+                <option value="processing" {% if status_filter == 'processing' %}selected{% endif %}>Processing</option>
+                <option value="completed" {% if status_filter == 'completed' %}selected{% endif %}>Completed</option>
+                <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>Rejected</option>
+            </select>
+        </div>
+        <div class="ad-filters__actions">
+            <button type="submit" class="btn btn-primary"><i class="isax isax-filter-search"></i>Filter</button>
+            <a href="{% url 'instructors:payout' %}" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </div>
+</form>
+
+<section class="ad-card">
+    <div class="ad-card__head">
+        <div class="ad-card__title"><i class="isax isax-wallet-money"></i>Payout history</div>
+        {% if payouts %}
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-ad-expand-all="#payoutsTable">Expand all</button>
+        {% endif %}
+    </div>
+
+    {% if payouts %}
+    <table class="ad-table ad-table--expandable" id="payoutsTable">
+        <thead>
+            <tr>
+                <th class="ad-col-sm">Request</th>
+                <th class="ad-col-sm is-right">Amount</th>
+                <th class="ad-col-md">Requested</th>
+                <th class="ad-col-md">Status</th>
+                <th>Note</th>
+                <th class="ad-col-chevron"><span class="visually-hidden">Details</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for payout in payouts %}
+            <tr class="ad-row">
+                <td><span class="ad-cell-primary">#{{ payout.id }}</span></td>
+                <td class="is-right"><span class="ad-money">${{ payout.amount|floatformat:2|intcomma }}</span></td>
+                <td>
+                    <div class="ad-cell-primary">{{ payout.created_at|date:"M d, Y" }}</div>
+                    <div class="ad-cell-secondary">{{ payout.created_at|time:"g:i A" }}</div>
+                </td>
+                <td>
+                    <div class="ad-statuses">
+                        {% if payout.status == 'completed' %}<span class="ad-badge ad-badge--pos">Completed</span>
+                        {% elif payout.status == 'processing' %}<span class="ad-badge ad-badge--info">Processing</span>
+                        {% elif payout.status == 'rejected' %}<span class="ad-badge ad-badge--neg">Rejected</span>
+                        {% else %}<span class="ad-badge ad-badge--warn">Pending</span>{% endif %}
+                        {% if payout.processed_at %}
+                        <span class="ad-cell-secondary">{{ payout.processed_at|date:"M d, Y" }}</span>
+                        {% endif %}
+                    </div>
+                </td>
+                <td><div class="ad-cell-secondary ad-cell-secondary--wrap ad-clamp-2">{{ payout.notes|default:"&mdash;" }}</div></td>
+                <td class="is-center"><span class="ad-chevron"><i class="isax isax-arrow-down-1"></i></span></td>
+            </tr>
+            <tr class="ad-rowdetail" hidden>
+                <td colspan="6">
+                    <div class="ad-rowdetail__inner">
+                        <div class="ad-facts">
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Request</div>
+                                <div class="ad-fact__value">#{{ payout.id }}</div>
+                            </div>
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Amount</div>
+                                <div class="ad-fact__value">${{ payout.amount|floatformat:2|intcomma }}</div>
+                            </div>
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Requested</div>
+                                <div class="ad-fact__value">{{ payout.created_at|date:"M d, Y g:i A" }}</div>
+                            </div>
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Processed</div>
+                                <div class="ad-fact__value">
+                                    {% if payout.processed_at %}{{ payout.processed_at|date:"M d, Y g:i A" }}
+                                    {% else %}Not yet processed{% endif %}
+                                </div>
+                            </div>
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Transfer reference</div>
+                                <div class="ad-fact__value">{{ payout.stripe_transfer_id|default:"Not issued" }}</div>
+                            </div>
+                            {% if payout.notes %}
+                            <div class="ad-fact" style="grid-column:1/-1">
+                                <div class="ad-fact__label">Note from the team</div>
+                                <div class="ad-fact__value">{{ payout.notes|linebreaksbr }}</div>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% include 'dashboards/pager.html' with page=payouts noun="payout requests" %}
+
+    {% else %}
+    <div class="ad-empty">
+        <i class="isax isax-wallet-money"></i>
+        <div class="ad-empty__title">No payout requests</div>
+        <p class="ad-empty__text">
+            {% if status_filter or search_query %}Nothing matches these filters.
+            {% else %}When you withdraw earnings, each request will be tracked here.{% endif %}
+        </p>
+    </div>
+    {% endif %}
+</section>
+
+<div class="modal fade" id="withdraw-req" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="fw-bold">Withdrawal Request</h5>
-                <button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close">
-                    <i class="isax isax-close-circle5"></i>
-                </button>
+                <h5 class="modal-title">Withdraw earnings</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form action="{% url 'instructors:request_payout' %}" method="post">
                 {% csrf_token %}
-                <div class="modal-body pb-0">
-                    <div class="card mb-3">
-                        <div class="card-body">
-                            <div class="row">
-                                <div class="col-6">
-                                    <p class="mb-2">Available Balance</p>
-                                    <h6 class="fs-16">${{ available_balance|floatformat:2 }}</h6>
-                                </div>
-                                <div class="col-6">
-                                    <p class="mb-2">Payment Method</p>
-                                    <h6 class="fs-16">
-                                        {% if has_stripe_account %}
-                                            <span class="badge bg-success">Stripe Connected</span>
-                                        {% else %}
-                                            <span class="badge bg-warning">Not Setup</span>
-                                        {% endif %}
-                                    </h6>
-                                </div>
+                <div class="modal-body">
+                    <div class="ad-deflist mb-3">
+                        <div class="ad-deflist__row">
+                            <div class="ad-deflist__label">Available balance</div>
+                            <div class="ad-deflist__value">${{ available_balance|floatformat:2|intcomma }}</div>
+                        </div>
+                        <div class="ad-deflist__row">
+                            <div class="ad-deflist__label">Payment method</div>
+                            <div class="ad-deflist__value">
+                                {% if has_stripe_account %}<span class="ad-badge ad-badge--pos">Connected</span>
+                                {% else %}<span class="ad-badge ad-badge--warn">Not set up</span>{% endif %}
                             </div>
                         </div>
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label">Amount<span class="text-danger ms-1">*</span></label>
-                        <input type="number" name="amount" class="form-control" placeholder="Enter amount" step="0.01" min="{{ minimum_payout }}" max="{{ available_balance }}" required>
-                        <p class="form-info"><i class="isax isax-info-circle"></i>Minimum withdraw amount is ${{ minimum_payout }}</p>
+
+                    <label class="form-label" for="w-amount">Amount <span class="text-danger">*</span></label>
+                    <div class="input-group">
+                        <span class="input-group-text">$</span>
+                        <input type="number" id="w-amount" name="amount" class="form-control"
+                               step="0.01" min="{{ minimum_payout }}" max="{{ available_balance }}" required>
+                    </div>
+                    <div class="form-text">
+                        Minimum ${{ minimum_payout }}, maximum ${{ available_balance|floatformat:2 }}.
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn bg-gray-100 rounded-pill me-2" type="button" data-bs-dismiss="modal">Cancel</button>
-                    <button class="btn btn-secondary rounded-pill" type="submit">Submit Request</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="isax isax-send-2"></i>Submit request</button>
                 </div>
             </form>
         </div>

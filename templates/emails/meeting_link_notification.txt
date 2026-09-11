@@ -1,42 +1,24 @@
-{% if is_update %}MEETING LINK UPDATED{% else %}YOUR SESSION IS READY{% endif %}
+{% autoescape off %}{% if is_update %}YOUR JOINING LINK HAS CHANGED{% else %}HERE IS YOUR JOINING LINK{% endif %}
 
-Hi {{ student_name }},
+Hi {{ student_name }}, {{ instructor.get_full_name }} has {% if is_update %}updated the link for{% else %}sent the link for{% endif %}
+{{ session.title }} on {{ booking.scheduled_date|date:"l, j F Y" }} at {{ booking.scheduled_time|time:"g:i A" }}.
 
+JOINING LINK
+  {{ meeting_link }}
+{% if meeting_password %}  Passcode: {{ meeting_password }}
+{% endif %}
+SESSION
+  What        {{ session.title }}
+  Instructor  {{ instructor.get_full_name }}
+  When        {{ when_label }}
+  Reference   {{ booking.booking_id }}
 {% if is_update %}
-Your instructor has updated the meeting details for your upcoming session. Please use the new link below to join.
-{% else %}
-Great news! Your instructor {{ instructor.get_full_name }} has shared the meeting link for your upcoming session.
+Please use this link rather than any you were sent earlier.
+{% endif %}{% if booking_url %}
+BOOKING DETAILS
+  {{ booking_url }}
 {% endif %}
-
-SESSION DETAILS
---------------
-Booking ID: {{ booking.booking_id }}
-Subject: {{ session.subject }}
-Date & Time: {{ session.start_time|date:"F d, Y" }} at {{ session.start_time|time:"g:i A" }}
-Duration: {{ session.duration }} minutes
-Instructor: {{ instructor.get_full_name }}
-
-MEETING LINK
---------------
-{{ meeting_link }}
-
-{% if meeting_password %}
-MEETING PASSWORD
---------------
-{{ meeting_password }}
-{% endif %}
-
-PRO TIPS
---------------
-- Join 5 minutes early to test your audio and video
-- Ensure you have a stable internet connection
-- Have your study materials ready
-- Find a quiet place for the session
-
-View your booking details: {{ booking_url }}
-
-If you have any questions, contact your instructor at {{ instructor.email }}
-
----
-Levchary - Your Learning Platform
-© {{ current_year }} Levchary. All rights reserved.
+--
+This is an automated message, so replies are not monitored.
+(c) {% now "Y" %} Levchary. All rights reserved.
+{% endautoescape %}

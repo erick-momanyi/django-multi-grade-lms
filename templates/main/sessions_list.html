@@ -86,18 +86,6 @@
         object-fit: cover;
     }
     
-    .discount-badge {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        font-size: 0.75rem;
-        font-weight: 600;
-        padding: 0.25rem 0.5rem;
-    }
-
-    .session-type-badge {
-        font-size: 0.7rem;
-        padding: 0.25rem 0.5rem;
-    }
-
     .filter-section {
         max-height: 300px;
         overflow-y: auto;
@@ -108,7 +96,7 @@
     }
     
     .filter-section::-webkit-scrollbar-track {
-        background: #f1f1f1;
+        background: var(--site-surface-2);
         border-radius: 10px;
     }
     
@@ -390,9 +378,8 @@
                                         </a>
                                         {% if session.subject and session.subject.group_discount_per_student > 0 %}
                                         <div class="position-absolute start-0 top-0 p-3">
-                                            <span class="badge discount-badge">
-                                                <i class="isax isax-profile-2user me-1"></i>
-                                                Group Discount Available
+                                            <span class="session-flag session-flag--overlay">
+                                                <i class="isax isax-profile-2user"></i>Group discount
                                             </span>
                                         </div>
                                         {% endif %}
@@ -409,7 +396,7 @@
                                                     </a>
                                                     {% if session.instructor_profile %}
                                                     <div class="d-flex align-items-center">
-                                                        <i class="fa-solid fa-star text-warning" style="font-size: 0.7rem;"></i>
+                                                        <i class="fa-solid fa-star session-star" style="font-size: 0.7rem;"></i>
                                                         <span class="ms-1 text-muted" style="font-size: 0.75rem;">{{ session.instructor_profile.rating|floatformat:1 }}</span>
                                                     </div>
                                                     {% endif %}
@@ -417,8 +404,8 @@
                                             </div>
                                             <div class="d-flex flex-column gap-1 align-items-end">
                                                 {% for type in session.session_types_list %}
-                                                <span class="badge badge-soft-{% if type == 'virtual' %}primary{% else %}success{% endif %} session-type-badge">
-                                                    {% if type == 'virtual' %}Virtual{% else %}In-Person{% endif %}
+                                                <span class="session-chip">
+                                                    <i class="isax isax-{% if type == 'virtual' %}video{% else %}location{% endif %}"></i>{% if type == 'virtual' %}Virtual{% else %}In-person{% endif %}
                                                 </span>
                                                 {% endfor %}
                                             </div>
@@ -429,16 +416,15 @@
                                         <p class="text-muted mb-3 small" style="font-size: 0.85rem;">{{ session.description|truncatewords:15 }}</p>
                                         
                                         <div class="d-flex align-items-center justify-content-between mt-auto pt-2 border-top">
-                                            <div class="d-flex align-items-center text-muted" style="font-size: 0.85rem;">
-                                                <i class="isax isax-profile-2user me-1"></i>
-                                                <span>{{ session.total_students_enrolled }} enrolled</span>
-                                            </div>
+                                            <span class="session-meta">
+                                                <i class="isax isax-profile-2user"></i>{{ session.total_students_enrolled }} enrolled
+                                            </span>
                                             {% if session.can_book_status %}
-                                            <a href="{% url 'main:session_detail' session.id %}" class="btn btn-dark btn-sm">
-                                                View Details
+                                            <a href="{% url 'main:session_detail' session.id %}" class="btn btn-secondary btn-sm">
+                                                View details
                                             </a>
                                             {% else %}
-                                            <button class="btn btn-secondary btn-sm" disabled>
+                                            <button class="btn btn-unavailable btn-sm" disabled>
                                                 Unavailable
                                             </button>
                                             {% endif %}
@@ -448,9 +434,10 @@
                             </div>
                             {% empty %}
                             <div class="col-12">
-                                <div class="alert alert-info text-center">
+                                <div class="session-empty">
+                                    <i class="isax isax-search-normal-1"></i>
                                     <h5>No sessions available</h5>
-                                    <p>There are no sessions matching your criteria. Please try different filters.</p>
+                                    <p>Nothing matches your current filters. Try widening them or clearing the search.</p>
                                 </div>
                             </div>
                             {% endfor %}
@@ -478,7 +465,7 @@
                                                         <a href="{% url 'main:instructor_detail' session.instructor.id %}" class="fw-medium">{{ session.instructor.get_full_name }}</a>
                                                         {% if session.instructor_profile %}
                                                         <div class="d-flex align-items-center">
-                                                            <i class="fa-solid fa-star text-warning" style="font-size: 0.75rem;"></i>
+                                                            <i class="fa-solid fa-star session-star" style="font-size: 0.75rem;"></i>
                                                             <span class="ms-1 text-muted" style="font-size: 0.85rem;">{{ session.instructor_profile.rating|floatformat:1 }} ({{ session.instructor_profile.total_reviews }} reviews)</span>
                                                         </div>
                                                         {% endif %}
@@ -486,8 +473,8 @@
                                                 </div>
                                                 <div class="d-flex gap-2">
                                                     {% for type in session.session_types_list %}
-                                                    <span class="badge badge-soft-{% if type == 'virtual' %}primary{% else %}success{% endif %}">
-                                                        {% if type == 'virtual' %}Virtual{% else %}In-Person{% endif %}
+                                                    <span class="session-chip">
+                                                        <i class="isax isax-{% if type == 'virtual' %}video{% else %}location{% endif %}"></i>{% if type == 'virtual' %}Virtual{% else %}In-person{% endif %}
                                                     </span>
                                                     {% endfor %}
                                                 </div>
@@ -497,20 +484,22 @@
                                             </h4>
                                             <p class="mb-3">{{ session.description|truncatewords:25 }}</p>
                                             <div class="d-flex align-items-center justify-content-between">
-                                                <div class="d-flex align-items-center text-muted">
-                                                    <i class="isax isax-profile-2user me-2"></i>
-                                                    <span>{{ session.total_students_enrolled }} students enrolled</span>
+                                                <div class="d-flex align-items-center flex-wrap gap-3">
+                                                    <span class="session-meta">
+                                                        <i class="isax isax-profile-2user"></i>{{ session.total_students_enrolled }} students enrolled
+                                                    </span>
                                                     {% if session.subject and session.subject.group_discount_per_student > 0 %}
-                                                    <span class="mx-2">•</span>
-                                                    <span class="text-success">Group discount available</span>
+                                                    <span class="session-meta session-meta--accent">
+                                                        <i class="isax isax-discount-shape"></i>Group discount available
+                                                    </span>
                                                     {% endif %}
                                                 </div>
                                                 {% if session.can_book_status %}
-                                                <a href="{% url 'main:session_detail' session.id %}" class="btn btn-dark btn-sm">
-                                                    View Details
+                                                <a href="{% url 'main:session_detail' session.id %}" class="btn btn-secondary btn-sm">
+                                                    View details
                                                 </a>
                                                 {% else %}
-                                                <button class="btn btn-secondary btn-sm" disabled>
+                                                <button class="btn btn-unavailable btn-sm" disabled>
                                                     Unavailable
                                                 </button>
                                                 {% endif %}
@@ -521,9 +510,10 @@
                             </div>
                             {% empty %}
                             <div class="col-12">
-                                <div class="alert alert-info text-center">
+                                <div class="session-empty">
+                                    <i class="isax isax-search-normal-1"></i>
                                     <h5>No sessions available</h5>
-                                    <p>There are no sessions matching your criteria. Please try different filters.</p>
+                                    <p>Nothing matches your current filters. Try widening them or clearing the search.</p>
                                 </div>
                             </div>
                             {% endfor %}

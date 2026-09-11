@@ -1,4 +1,5 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.core.paginator import Paginator
@@ -22,6 +23,7 @@ from apps.students.models import StudentProfile
 from django.core.mail import send_mail
 from django.template.loader import render_to_string
 from django.conf import settings
+from apps.dashboard_calendar import build_month, month_bounds, requested_month
 
 @admin_required
 def dashboard(request):
@@ -134,6 +136,30 @@ def dashboard(request):
         is_approved=True
     ).select_related('student', 'instructor').order_by('-created_at')[:5]
     
+    # Calendar: booking volume across the platform this month
+    cal_year, cal_month = requested_month(request)
+    _m_start, _m_end = month_bounds(cal_year, cal_month)
+    _counts = {}
+    for _b in Booking.objects.filter(
+        scheduled_date__gte=_m_start, scheduled_date__lt=_m_end
+    ).exclude(status='cancelled').only('scheduled_date'):
+        _counts[_b.scheduled_date] = _counts.get(_b.scheduled_date, 0) + 1
+
+    dashboard_calendar = build_month(cal_year, cal_month, _counts)
+    _upcoming = Booking.objects.filter(
+        status__in=['pending', 'confirmed'],
+        scheduled_date__gte=today,
+    ).select_related('session', 'session__instructor', 'student').order_by(
+        'scheduled_date', 'scheduled_time')[:5]
+    agenda = [{
+        'date': _b.scheduled_date,
+        'title': _b.session.title,
+        'tag': _b.session.instructor.get_full_name,
+        'tone': ['violet', 'rose', 'amber', 'mint', 'sky'][_i % 5],
+        'meta': _b.scheduled_time.strftime('%I:%M %p').lstrip('0'),
+        'url': reverse('admins:booking_detail', args=[_b.id]),
+    } for _i, _b in enumerate(_upcoming)]
+
     context = {
         'total_instructors': total_instructors,
         'pending_instructors': pending_instructors,
@@ -155,6 +181,8 @@ def dashboard(request):
         'monthly_revenue_data': monthly_revenue_data,
         'booking_status_data': booking_status_data,
         'recent_reviews': recent_reviews,
+        'dashboard_calendar': dashboard_calendar,
+        'agenda': agenda,
     }
     
     return render(request, 'admins/dashboard.html', context)
@@ -583,6 +611,11 @@ def bookings(request):
     search_query = request.GET.get('search', '')
     date_from = request.GET.get('date_from', '')
     date_to = request.GET.get('date_to', '')
+
+    # A single day picked from the dashboard calendar
+    single_date = request.GET.get('date', '')
+    if single_date:
+        date_from = date_to = single_date
     
     bookings_list = Booking.objects.select_related(
         'student',
@@ -1598,17 +1631,32 @@ def delete_profile_photo(request):
 
 @admin_required
 def announcements_list(request):
+    status_filter = request.GET.get('status', 'all')
+    search_query = request.GET.get('search', '')
+    now = timezone.now()
+
     announcements = Announcement.objects.annotate(
         read_count=Count('reads')
-    ).order_by('-created_at')
-    
+    )
+
+    if status_filter == 'active':
+        announcements = announcements.filter(is_active=True, expires_at__gt=now)
+    elif status_filter == 'expired':
+        announcements = announcements.filter(expires_at__lte=now)
+
+    if search_query:
+        announcements = announcements.filter(
+            Q(title__icontains=search_query) | Q(content__icontains=search_query)
+        )
+
+    announcements = announcements.order_by('-created_at')
+
     # Pagination
-    paginator = Paginator(announcements, 10)
+    paginator = Paginator(announcements, 15)
     page = request.GET.get('page')
     announcements = paginator.get_page(page)
-    
+
     # Stats
-    now = timezone.now()
     expiring_soon = now + timedelta(days=7)
     
     stats = {
@@ -1629,6 +1677,8 @@ def announcements_list(request):
         'announcements': announcements,
         'stats': stats,
         'default_expiry': default_expiry,
+        'current_status': status_filter,
+        'search_query': search_query,
     }
     
     return render(request, 'admins/announcements.html', context)

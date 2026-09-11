@@ -1,411 +1,284 @@
 {% extends 'admins/base.html' %}
 {% load static humanize %}
 
-{% block title %}Instructor Documents | Levchary{% endblock %}
-
-{% block page_title %}Instructor Documents{% endblock %}
+{% block title %}Documents | Levchary Admin{% endblock %}
+{% block page_title %}Instructor documents{% endblock %}
+{% block page_subtitle %}Verification files submitted for review{% endblock %}
 
 {% block breadcrumb_items %}
-<li class="breadcrumb-item"><a href="{% url 'admins:dashboard' %}">Dashboard</a></li>
-<li class="breadcrumb-item active" aria-current="page">Instructor Documents</li>
-{% endblock %}
-
-{% block extra_css %}
-<style>
-    .stats-card {
-        background: #fff;
-        border-radius: 8px;
-        padding: 1.25rem;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-        border-left: 3px solid #e9ecef;
-        height: 100%;
-        transition: all 0.3s ease;
-    }
-
-    .stats-card:hover {
-        box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-        transform: translateY(-2px);
-    }
-
-    .stats-card.primary { border-left-color: #FF6B35; }
-    .stats-card.warning { border-left-color: #ffc107; }
-    .stats-card.success { border-left-color: #28a745; }
-    .stats-card.danger { border-left-color: #dc3545; }
-
-    .stats-value {
-        font-size: 1.75rem;
-        font-weight: 700;
-        color: #212529;
-        margin: 0.25rem 0;
-    }
-
-    .stats-label {
-        font-size: 0.875rem;
-        color: #6c757d;
-        font-weight: 500;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-
-    .filter-card {
-        background: #fff;
-        border-radius: 8px;
-        padding: 1.5rem;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-        margin-bottom: 1.5rem;
-    }
-
-    .document-card {
-        background: #fff;
-        border-radius: 8px;
-        padding: 1.25rem;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-        margin-bottom: 1rem;
-        transition: all 0.3s ease;
-        border: 1px solid #f1f1f1;
-    }
-
-    .document-card:hover {
-        box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-        transform: translateY(-2px);
-        border-color: #FF6B35;
-    }
-
-    .document-card.pending {
-        border-left: 3px solid #ffc107;
-    }
-
-    .document-card.approved {
-        border-left: 3px solid #28a745;
-    }
-
-    .document-card.rejected {
-        border-left: 3px solid #dc3545;
-    }
-
-    .instructor-avatar {
-        width: 48px;
-        height: 48px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 2px solid #f1f1f1;
-    }
-
-    .document-icon {
-        width: 48px;
-        height: 48px;
-        border-radius: 8px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 24px;
-        background: #f8f9fa;
-        color: #6c757d;
-    }
-
-    .document-icon.pdf {
-        background: #fff5f5;
-        color: #dc3545;
-    }
-
-    .document-icon.image {
-        background: #f0f8fa;
-        color: #17a2b8;
-    }
-
-    .document-icon.doc {
-        background: #f0f4ff;
-        color: #0d6efd;
-    }
-
-    .status-badge {
-        padding: 0.35rem 0.75rem;
-        border-radius: 20px;
-        font-size: 0.75rem;
-        font-weight: 600;
-    }
-
-    .search-box {
-        position: relative;
-    }
-
-    .search-box input {
-        padding-left: 2.5rem;
-    }
-
-    .search-box i {
-        position: absolute;
-        left: 1rem;
-        top: 50%;
-        transform: translateY(-50%);
-        color: #6c757d;
-    }
-
-    .document-meta {
-        display: flex;
-        gap: 1rem;
-        flex-wrap: wrap;
-        font-size: 0.875rem;
-        color: #6c757d;
-    }
-
-    .document-meta-item {
-        display: flex;
-        align-items: center;
-        gap: 0.25rem;
-    }
-
-    .document-meta-item i {
-        font-size: 1rem;
-    }
-
-    .pagination {
-        margin-top: 1.5rem;
-    }
-
-    .reject-modal .form-label {
-        font-weight: 600;
-        color: #495057;
-        margin-bottom: 0.5rem;
-    }
-
-    .reject-modal textarea {
-        min-height: 120px;
-    }
-
-    @media (max-width: 991px) {
-        .document-card .text-end {
-            text-align: left !important;
-            margin-top: 1rem;
-        }
-    }
-</style>
+<li><a href="{% url 'admins:instructors' %}">Instructors</a></li>
+<li class="is-current">Documents</li>
 {% endblock %}
 
 {% block dashboard_content %}
 
-<div class="row g-3 mb-4">
-    <div class="col-xl-3 col-lg-3 col-md-6">
-        <div class="stats-card primary">
-            <div class="stats-label">Total Documents</div>
-            <div class="stats-value">{{ stats.total }}</div>
+<div class="ad-metrics ad-metrics--4">
+    <div class="ad-metric ad-metric--tone ad-tone-violet">
+        <span class="ad-metric__icon"><i class="isax isax-document-text"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ stats.total|intcomma }}</div>
+            <div class="ad-metric__label">All documents</div>
+            <div class="ad-metric__meta">uploaded to date</div>
         </div>
     </div>
-    <div class="col-xl-3 col-lg-3 col-md-6">
-        <div class="stats-card warning">
-            <div class="stats-label">Pending Review</div>
-            <div class="stats-value">{{ stats.pending }}</div>
+    <div class="ad-metric ad-metric--tone ad-tone-amber">
+        <span class="ad-metric__icon"><i class="isax isax-clock"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ stats.pending|intcomma }}</div>
+            <div class="ad-metric__label">Pending review</div>
+            <div class="ad-metric__meta">need a decision</div>
         </div>
     </div>
-    <div class="col-xl-3 col-lg-3 col-md-6">
-        <div class="stats-card success">
-            <div class="stats-label">Approved</div>
-            <div class="stats-value">{{ stats.approved }}</div>
+    <div class="ad-metric ad-metric--tone ad-tone-mint">
+        <span class="ad-metric__icon"><i class="isax isax-tick-circle"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ stats.approved|intcomma }}</div>
+            <div class="ad-metric__label">Approved</div>
+            <div class="ad-metric__meta">verified</div>
         </div>
     </div>
-    <div class="col-xl-3 col-lg-3 col-md-6">
-        <div class="stats-card danger">
-            <div class="stats-label">Rejected</div>
-            <div class="stats-value">{{ stats.rejected }}</div>
+    <div class="ad-metric ad-metric--tone ad-tone-rose">
+        <span class="ad-metric__icon"><i class="isax isax-close-circle"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ stats.rejected|intcomma }}</div>
+            <div class="ad-metric__label">Rejected</div>
+            <div class="ad-metric__meta">sent back</div>
         </div>
     </div>
 </div>
 
-<div class="filter-card">
-    <form method="get" action="{% url 'admins:instructor_documents' %}">
-        <div class="row g-3 align-items-end">
-            <div class="col-lg-6">
-                <label class="form-label">Search</label>
-                <div class="search-box">
-                    <i class="isax isax-search-normal-1"></i>
-                    <input type="text" name="search" class="form-control" placeholder="Search by instructor name, email, or document name..." value="{{ search_query }}">
-                </div>
-            </div>
-            <div class="col-lg-3">
-                <label class="form-label">Status</label>
-                <select name="status" class="form-select">
-                    <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Status</option>
-                    <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
-                    <option value="approved" {% if status_filter == 'approved' %}selected{% endif %}>Approved</option>
-                    <option value="rejected" {% if status_filter == 'rejected' %}selected{% endif %}>Rejected</option>
-                </select>
-            </div>
-            <div class="col-lg-3">
-                <button type="submit" class="btn btn-primary w-100">
-                    <i class="isax isax-filter-search me-1"></i>Apply Filters
-                </button>
+<nav class="ad-subnav">
+    <a href="{% querystring status='pending' page=None %}" class="ad-subnav__link {% if status_filter == 'pending' %}is-active{% endif %}">Pending ({{ stats.pending }})</a>
+    <a href="{% querystring status='approved' page=None %}" class="ad-subnav__link {% if status_filter == 'approved' %}is-active{% endif %}">Approved ({{ stats.approved }})</a>
+    <a href="{% querystring status='rejected' page=None %}" class="ad-subnav__link {% if status_filter == 'rejected' %}is-active{% endif %}">Rejected ({{ stats.rejected }})</a>
+    <a href="{% querystring status='all' page=None %}" class="ad-subnav__link {% if status_filter == 'all' %}is-active{% endif %}">All ({{ stats.total }})</a>
+</nav>
+
+<form method="get" action="{% url 'admins:instructor_documents' %}" class="ad-filters">
+    <input type="hidden" name="status" value="{{ status_filter }}">
+    <div class="ad-filters__grid">
+        <div class="ad-filters__field ad-filters__field--wide">
+            <label class="form-label" for="f-search">Search</label>
+            <div class="ad-search">
+                <i class="isax isax-search-normal-1"></i>
+                <input type="text" id="f-search" name="search" class="form-control"
+                       placeholder="Instructor name, email or document name" value="{{ search_query }}">
             </div>
         </div>
-    </form>
-</div>
+        <div class="ad-filters__actions">
+            <button type="submit" class="btn btn-primary"><i class="isax isax-filter-search"></i>Search</button>
+            <a href="{% url 'admins:instructor_documents' %}" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </div>
+</form>
 
-{% if documents %}
-    {% for document in documents %}
-    <div class="document-card {{ document.status }}">
-        <div class="row align-items-center">
-            <div class="col-lg-6">
-                <div class="d-flex align-items-start">
-                    <div class="document-icon {% if '.pdf' in document.document_file.name %}pdf{% elif '.jpg' in document.document_file.name or '.png' in document.document_file.name or '.jpeg' in document.document_file.name %}image{% else %}doc{% endif %} me-3">
-                        {% if '.pdf' in document.document_file.name %}
-                            <i class="isax isax-document-text"></i>
-                        {% elif '.jpg' in document.document_file.name or '.png' in document.document_file.name or '.jpeg' in document.document_file.name %}
-                            <i class="isax isax-gallery"></i>
-                        {% else %}
-                            <i class="isax isax-document"></i>
+<section class="ad-card">
+    <div class="ad-card__head">
+        <div class="ad-card__title"><i class="isax isax-document-text"></i>Document queue</div>
+        {% if documents %}
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-ad-expand-all="#documentsTable">Expand all</button>
+        {% endif %}
+    </div>
+
+    {% if documents %}
+    <table class="ad-table ad-table--expandable" id="documentsTable">
+        <thead>
+            <tr>
+                <th>Document</th>
+                <th class="ad-col-lg">Instructor</th>
+                <th class="ad-col-md ad-hide-sm">Uploaded</th>
+                <th class="ad-col-md">Status</th>
+                <th class="ad-col-actions ad-hide-xs"><span class="visually-hidden">Actions</span></th>
+                <th class="ad-col-chevron"><span class="visually-hidden">Details</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for document in documents %}
+            <tr class="ad-row">
+                <td>
+                    <div class="ad-cellstack">
+                        <div class="ad-cell-primary">{{ document.document_name }}</div>
+                        <div class="ad-cell-secondary">{{ document.get_document_type_display }}</div>
+                    </div>
+                </td>
+                <td>
+                    <div class="ad-person">
+                        <img src="{{ document.instructor.get_avatar }}" class="ad-avatar" alt="">
+                        <div class="ad-cellstack">
+                            <div class="ad-person__name">{{ document.instructor.get_full_name }}</div>
+                            <div class="ad-person__meta">{{ document.instructor.email }}</div>
+                        </div>
+                    </div>
+                </td>
+                <td class="ad-hide-sm">
+                    <div class="ad-cell-primary">{{ document.uploaded_at|date:"M d, Y" }}</div>
+                    <div class="ad-cell-secondary">{{ document.uploaded_at|timesince }} ago</div>
+                </td>
+                <td>
+                    <div class="ad-statuses">
+                        {% if document.status == 'approved' %}<span class="ad-badge ad-badge--pos">Approved</span>
+                        {% elif document.status == 'rejected' %}<span class="ad-badge ad-badge--neg">Rejected</span>
+                        {% else %}<span class="ad-badge ad-badge--warn">Pending</span>{% endif %}
+                        {% if document.reviewed_by %}
+                        <span class="ad-cell-secondary">by {{ document.reviewed_by.get_short_name }}</span>
                         {% endif %}
                     </div>
-                    <div class="flex-grow-1">
-                        <h6 class="mb-1">{{ document.document_name }}</h6>
-                        <div class="d-flex align-items-center mb-2">
-                            <img src="{{ document.instructor.get_avatar }}" alt="{{ document.instructor.get_full_name }}" class="instructor-avatar me-2" style="width: 32px; height: 32px;">
-                            <div>
-                                <a href="{% url 'admins:instructor_detail' document.instructor.instructor_profile.id %}" class="text-dark text-decoration-none">
-                                    <strong>{{ document.instructor.get_full_name }}</strong>
+                </td>
+                <td class="ad-hide-xs is-center">
+                    <div class="dropdown">
+                        <button class="ad-iconbtn" type="button" data-bs-toggle="dropdown" aria-label="Document actions">
+                            <i class="fas fa-ellipsis-vertical"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <a class="dropdown-item" href="{{ document.document_file.url }}" target="_blank" rel="noopener">
+                                    <i class="isax isax-eye"></i>Open file
                                 </a>
-                                <br>
-                                <small class="text-muted">{{ document.instructor.email }}</small>
+                            </li>
+                            {% if document.status == 'pending' %}
+                            <li>
+                                <form method="post" action="{% url 'admins:document_approve' document.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item text-success">
+                                        <i class="isax isax-tick-circle"></i>Approve
+                                    </button>
+                                </form>
+                            </li>
+                            <li>
+                                <button type="button" class="dropdown-item text-danger" data-bs-toggle="modal" data-bs-target="#rejectDocument{{ document.id }}">
+                                    <i class="isax isax-close-circle"></i>Reject
+                                </button>
+                            </li>
+                            {% endif %}
+                        </ul>
+                    </div>
+                </td>
+                <td class="is-center"><span class="ad-chevron"><i class="isax isax-arrow-down-1"></i></span></td>
+            </tr>
+            <tr class="ad-rowdetail" hidden>
+                <td colspan="6">
+                    <div class="ad-rowdetail__inner">
+                        <div class="ad-facts">
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Type</div>
+                                <div class="ad-fact__value">{{ document.get_document_type_display }}</div>
                             </div>
-                        </div>
-                        <div class="document-meta">
-                            <div class="document-meta-item">
-                                <i class="isax isax-category"></i>
-                                <span>{{ document.get_document_type_display }}</span>
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">File</div>
+                                <div class="ad-fact__value"><a href="{{ document.document_file.url }}" target="_blank" rel="noopener">{{ document.document_file.name|cut:"instructor_documents/" }}</a></div>
                             </div>
-                            <div class="document-meta-item">
-                                <i class="isax isax-calendar"></i>
-                                <span>{{ document.uploaded_at|date:"M d, Y" }}</span>
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Uploaded</div>
+                                <div class="ad-fact__value">{{ document.uploaded_at|date:"M d, Y g:i A" }}</div>
                             </div>
-                            {% if document.reviewed_at %}
-                            <div class="document-meta-item">
-                                <i class="isax isax-user-tick"></i>
-                                <span>Reviewed by {{ document.reviewed_by.get_full_name }}</span>
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Reviewed</div>
+                                <div class="ad-fact__value">
+                                    {% if document.reviewed_at %}
+                                        {{ document.reviewed_at|date:"M d, Y g:i A" }}{% if document.reviewed_by %} by {{ document.reviewed_by.get_full_name }}{% endif %}
+                                    {% else %}Not reviewed yet{% endif %}
+                                </div>
+                            </div>
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Instructor approved</div>
+                                <div class="ad-fact__value">
+                                    {% if document.instructor.instructor_profile.is_approved %}Yes{% else %}No{% endif %}
+                                </div>
+                            </div>
+                            {% if document.notes %}
+                            <div class="ad-fact" style="grid-column:1/-1">
+                                <div class="ad-fact__label">Review notes</div>
+                                <div class="ad-fact__value">{{ document.notes|linebreaksbr }}</div>
                             </div>
                             {% endif %}
                         </div>
-                        {% if document.notes %}
-                        <div class="mt-2">
-                            <small class="text-muted"><strong>Notes:</strong> {{ document.notes }}</small>
-                        </div>
-                        {% endif %}
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-3">
-                <div class="d-flex align-items-center gap-2">
-                    {% if document.status == 'pending' %}
-                        <span class="status-badge bg-warning text-dark">Pending Review</span>
-                    {% elif document.status == 'approved' %}
-                        <span class="status-badge bg-success text-white">Approved</span>
-                    {% else %}
-                        <span class="status-badge bg-danger text-white">Rejected</span>
-                    {% endif %}
-                </div>
-            </div>
-            <div class="col-lg-3 text-end">
-                <div class="d-flex gap-2 justify-content-end flex-wrap">
-                    <a href="{{ document.document_file.url }}" target="_blank" class="btn btn-sm btn-outline-primary rounded-pill">
-                        <i class="isax isax-eye me-1"></i>View
-                    </a>
-                    {% if document.status == 'pending' %}
-                    <form method="post" action="{% url 'admins:document_approve' document.id %}" class="d-inline">
-                        {% csrf_token %}
-                        <button type="submit" class="btn btn-sm btn-success rounded-pill">
-                            <i class="isax isax-tick-circle me-1"></i>Approve
-                        </button>
-                    </form>
-                    <button type="button" class="btn btn-sm btn-danger rounded-pill" data-bs-toggle="modal" data-bs-target="#rejectModal{{ document.id }}">
-                        <i class="isax isax-close-circle me-1"></i>Reject
-                    </button>
-                    {% endif %}
-                </div>
-            </div>
-        </div>
-    </div>
-
-    <!-- Reject Modal -->
-    <div class="modal fade" id="rejectModal{{ document.id }}" tabindex="-1" aria-labelledby="rejectModalLabel{{ document.id }}" aria-hidden="true">
-        <div class="modal-dialog">
-            <div class="modal-content reject-modal">
-                <div class="modal-header">
-                    <h5 class="modal-title" id="rejectModalLabel{{ document.id }}">Reject Document</h5>
-                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <form method="post" action="{% url 'admins:document_reject' document.id %}">
-                    {% csrf_token %}
-                    <div class="modal-body">
-                        <p class="text-muted mb-3">You are about to reject <strong>{{ document.document_name }}</strong> from <strong>{{ document.instructor.get_full_name }}</strong>.</p>
-                        <div class="mb-3">
-                            <label for="notes{{ document.id }}" class="form-label">Reason for Rejection <span class="text-danger">*</span></label>
-                            <textarea class="form-control" id="notes{{ document.id }}" name="notes" required placeholder="Please provide a reason for rejecting this document..."></textarea>
-                            <small class="text-muted">This will be visible to the instructor.</small>
+                        <div class="ad-rowdetail__actions">
+                            <a href="{{ document.document_file.url }}" class="btn btn-primary btn-sm" target="_blank" rel="noopener">
+                                <i class="isax isax-eye"></i>Open file
+                            </a>
+                            {% if document.instructor.instructor_profile %}
+                            <a href="{% url 'admins:instructor_detail' document.instructor.instructor_profile.id %}" class="btn btn-outline-secondary btn-sm">
+                                <i class="isax isax-teacher"></i>Instructor profile
+                            </a>
+                            {% endif %}
+                            {% if document.status == 'pending' %}
+                            <form method="post" action="{% url 'admins:document_approve' document.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-success btn-sm"><i class="isax isax-tick-circle"></i>Approve</button>
+                            </form>
+                            <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#rejectDocument{{ document.id }}">
+                                <i class="isax isax-close-circle"></i>Reject
+                            </button>
+                            {% endif %}
                         </div>
                     </div>
-                    <div class="modal-footer">
-                        <button type="button" class="btn btn-secondary rounded-pill" data-bs-dismiss="modal">Cancel</button>
-                        <button type="submit" class="btn btn-danger rounded-pill">
-                            <i class="isax isax-close-circle me-1"></i>Reject Document
-                        </button>
-                    </div>
-                </form>
-            </div>
-        </div>
-    </div>
-    {% endfor %}
-
-    {% if documents.has_other_pages %}
-    <nav aria-label="Page navigation">
-        <ul class="pagination justify-content-center">
-            {% if documents.has_previous %}
-            <li class="page-item">
-                <a class="page-link" href="?page={{ documents.previous_page_number }}&status={{ status_filter }}&search={{ search_query }}">
-                    <i class="isax isax-arrow-left-2 me-1"></i>Previous
-                </a>
-            </li>
-            {% endif %}
-
-            {% for num in documents.paginator.page_range %}
-                {% if documents.number == num %}
-                <li class="page-item active"><a class="page-link" href="#">{{ num }}</a></li>
-                {% elif num > documents.number|add:'-3' and num < documents.number|add:'3' %}
-                <li class="page-item"><a class="page-link" href="?page={{ num }}&status={{ status_filter }}&search={{ search_query }}">{{ num }}</a></li>
-                {% endif %}
+                </td>
+            </tr>
             {% endfor %}
+        </tbody>
+    </table>
 
-            {% if documents.has_next %}
-            <li class="page-item">
-                <a class="page-link" href="?page={{ documents.next_page_number }}&status={{ status_filter }}&search={{ search_query }}">
-                    Next<i class="isax isax-arrow-right-3 ms-1"></i>
-                </a>
-            </li>
+    {% include 'dashboards/pager.html' with page=documents noun="documents" %}
+
+    {% else %}
+    <div class="ad-empty">
+        <i class="isax isax-document-upload"></i>
+        <div class="ad-empty__title">No documents found</div>
+        <p class="ad-empty__text">
+            {% if search_query %}
+                Nothing matches that search.
+            {% elif status_filter == 'pending' %}
+                Nothing is waiting for review right now.
+            {% else %}
+                No documents have been uploaded yet.
             {% endif %}
-        </ul>
-    </nav>
+        </p>
+        {% if search_query or status_filter != 'pending' %}
+        <div class="ad-empty__actions">
+            <a href="{% url 'admins:instructor_documents' %}" class="btn btn-outline-secondary btn-sm">Back to pending</a>
+        </div>
+        {% endif %}
+    </div>
     {% endif %}
+</section>
 
-{% else %}
-    <div class="card">
-        <div class="card-body text-center py-5">
-            <i class="isax isax-document-upload fs-1 text-muted mb-3 d-block"></i>
-            <h5 class="text-muted">No documents found</h5>
-            <p class="text-muted mb-0">
-                {% if search_query or status_filter != 'pending' %}
-                    Try adjusting your filters or search query.
-                {% else %}
-                    No documents have been uploaded yet.
-                {% endif %}
-            </p>
+{% for document in documents %}
+{% if document.status == 'pending' %}
+<div class="modal fade" id="rejectDocument{{ document.id }}" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">Reject document</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{% url 'admins:document_reject' document.id %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <p class="ad-muted">Rejecting <span class="ad-strong">{{ document.document_name }}</span> from {{ document.instructor.get_full_name }}.</p>
+                    <label class="form-label" for="notes{{ document.id }}">Reason <span class="text-danger">*</span></label>
+                    <textarea class="form-control" id="notes{{ document.id }}" name="notes" rows="4" required
+                              placeholder="Explain what needs to change before resubmission"></textarea>
+                    <div class="form-text">The instructor can see this.</div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-danger"><i class="isax isax-close-circle"></i>Reject document</button>
+                </div>
+            </form>
         </div>
     </div>
+</div>
 {% endif %}
+{% endfor %}
 
 {% endblock %}
 
 {% block extra_js %}
 <script>
-$(document).ready(function() {
-    // Auto-focus on textarea when reject modal opens
-    $('.modal').on('shown.bs.modal', function () {
-        $(this).find('textarea').focus();
+document.querySelectorAll('.modal').forEach(function (m) {
+    m.addEventListener('shown.bs.modal', function () {
+        var field = m.querySelector('textarea');
+        if (field) field.focus();
     });
 });
 </script>

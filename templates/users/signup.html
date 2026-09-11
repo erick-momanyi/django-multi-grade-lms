@@ -25,6 +25,7 @@
     <link rel="stylesheet" href="{% static 'plugins/tabler-icons/tabler-icons.css' %}">
     <link rel="stylesheet" href="{% static 'css/iconsax.css' %}">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
 
     <style>
         .messages-container {
@@ -114,25 +115,7 @@
                                 </div>
                                 <h1 class="fs-32 fw-bold topic">Sign up</h1>
 
-                                {% if messages %}
-                                    <div class="messages-container">
-                                        {% for message in messages %}
-                                            <div class="alert alert-{% if message.tags == 'error' %}danger{% elif message.tags == 'success' %}success{% elif message.tags == 'warning' %}warning{% elif message.tags == 'info' %}info{% else %}{{ message.tags }}{% endif %} alert-dismissible fade show" role="alert">
-                                                {% if message.tags == 'error' %}
-                                                    <i class="fas fa-exclamation-circle me-2"></i>
-                                                {% elif message.tags == 'success' %}
-                                                    <i class="fas fa-check-circle me-2"></i>
-                                                {% elif message.tags == 'warning' %}
-                                                    <i class="fas fa-exclamation-triangle me-2"></i>
-                                                {% elif message.tags == 'info' %}
-                                                    <i class="fas fa-info-circle me-2"></i>
-                                                {% endif %}
-                                                {{ message }}
-                                                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
-                                            </div>
-                                        {% endfor %}
-                                    </div>
-                                {% endif %}
+                                {% include 'includes/notifications.html' %}
 
                                 <form method="post" class="mb-3 pb-3">
                                     {% csrf_token %}
@@ -175,12 +158,6 @@
                                         <div class="position-relative" id="passwordInput">
                                             <input type="password" name="password1" id="password1" class="pass-inputs form-control form-control-lg {% if form.password1.errors %}is-invalid{% endif %}" required>
                                             <span class="isax toggle-passwords isax-eye-slash text-gray-7 fs-14"></span>
-                                        </div>
-                                        <div class="password-strength" id="passwordStrength">
-                                            <span id="poor"></span>
-                                            <span id="weak"></span>
-                                            <span id="strong"></span>
-                                            <span id="heavy"></span>
                                         </div>
                                         <div class="mt-2" id="passwordInfo"></div>
                                         {% if form.password1.errors %}
@@ -251,6 +228,8 @@
     <script src="{% static 'plugins/select2/js/select2.min.js' %}"></script>
     <script src="{% static 'plugins/slick/slick.js' %}"></script>
     <script src="{% static 'js/script.js' %}"></script>
+    <script src="{% static 'js/form-loading.js' %}"></script>
+    <script src="{% static 'js/notifications.js' %}"></script>
 
     <script>
         // Auto-dismiss alerts
@@ -266,18 +245,15 @@
         document.addEventListener('DOMContentLoaded', function() {
             const passwordInput = document.getElementById('password1');
             const passwordInfo = document.getElementById('passwordInfo');
-            const passwordStrength = document.getElementById('passwordStrength');
 
             if (passwordInput) {
                 passwordInput.addEventListener('input', function() {
                     const password = this.value;
-                    let strength = 0;
                     let feedback = [];
 
                     // Check length
                     const hasLength = password.length >= 8;
                     if (hasLength) {
-                        strength++;
                         feedback.push('<div class="text-success"><i class="fas fa-check-circle"></i> At least 8 characters</div>');
                     } else {
                         feedback.push('<div class="text-danger"><i class="fas fa-times-circle"></i> At least 8 characters</div>');
@@ -286,7 +262,6 @@
                     // Check uppercase
                     const hasUpperCase = /[A-Z]/.test(password);
                     if (hasUpperCase) {
-                        strength++;
                         feedback.push('<div class="text-success"><i class="fas fa-check-circle"></i> One uppercase letter</div>');
                     } else {
                         feedback.push('<div class="text-danger"><i class="fas fa-times-circle"></i> One uppercase letter</div>');
@@ -295,7 +270,6 @@
                     // Check lowercase
                     const hasLowerCase = /[a-z]/.test(password);
                     if (hasLowerCase) {
-                        strength++;
                         feedback.push('<div class="text-success"><i class="fas fa-check-circle"></i> One lowercase letter</div>');
                     } else {
                         feedback.push('<div class="text-danger"><i class="fas fa-times-circle"></i> One lowercase letter</div>');
@@ -304,7 +278,6 @@
                     // Check number
                     const hasNumber = /[0-9]/.test(password);
                     if (hasNumber) {
-                        strength++;
                         feedback.push('<div class="text-success"><i class="fas fa-check-circle"></i> One number</div>');
                     } else {
                         feedback.push('<div class="text-danger"><i class="fas fa-times-circle"></i> One number</div>');
@@ -313,21 +286,10 @@
                     // Check special character - fixed regex
                     const hasSpecial = /[!@#$%^&*()_+\-=\[\]{};':"\\|,.<>\/?]/.test(password);
                     if (hasSpecial) {
-                        strength++;
                         feedback.push('<div class="text-success"><i class="fas fa-check-circle"></i> One special character</div>');
                     } else {
                         feedback.push('<div class="text-danger"><i class="fas fa-times-circle"></i> One special character (!@#$%^&*...)</div>');
                     }
-
-                    // Update strength bar
-                    const spans = passwordStrength.querySelectorAll('span');
-                    spans.forEach((span, index) => {
-                        if (index < strength) {
-                            span.classList.add('active');
-                        } else {
-                            span.classList.remove('active');
-                        }
-                    });
 
                     // Update feedback
                     passwordInfo.innerHTML = feedback.join('');

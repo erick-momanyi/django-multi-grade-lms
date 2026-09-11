@@ -2,461 +2,218 @@
 {% load static %}
 
 {% block title %}{{ page_title }} | Levchary{% endblock %}
-
 {% block page_title %}{{ page_title }}{% endblock %}
+{% block page_subtitle %}Describe what you teach so students can find and book you{% endblock %}
 
 {% block breadcrumb_items %}
-<li class="breadcrumb-item"><a href="{% url 'instructors:dashboard' %}">Dashboard</a></li>
-<li class="breadcrumb-item"><a href="{% url 'instructors:sessions' %}">Sessions</a></li>
-<li class="breadcrumb-item active" aria-current="page">{{ page_title }}</li>
-{% endblock %}
-
-{% block extra_css %}
-<style>
-    .image-upload-wrapper {
-        position: relative;
-        border: 2px dashed #d1d5db;
-        border-radius: 12px;
-        padding: 40px;
-        text-align: center;
-        background: #f9fafb;
-        transition: all 0.3s ease;
-        cursor: pointer;
-    }
-
-    .image-upload-wrapper:hover {
-        border-color: #667eea;
-        background: rgba(102, 126, 234, 0.05);
-    }
-
-    .image-upload-wrapper.has-image {
-        border-style: solid;
-        border-color: #10b981;
-        background: rgba(16, 185, 129, 0.05);
-        padding: 0;
-    }
-
-    .image-preview-container {
-        position: relative;
-        width: 100%;
-        height: 300px;
-        border-radius: 8px;
-        overflow: hidden;
-    }
-
-    .image-preview {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-
-    .image-preview-overlay {
-        position: absolute;
-        top: 0;
-        left: 0;
-        right: 0;
-        bottom: 0;
-        background: rgba(0, 0, 0, 0.5);
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        opacity: 0;
-        transition: opacity 0.3s ease;
-    }
-
-    .image-preview-container:hover .image-preview-overlay {
-        opacity: 1;
-    }
-
-    .image-preview-overlay button {
-        margin: 0 8px;
-    }
-
-    .upload-icon {
-        font-size: 48px;
-        color: #667eea;
-        margin-bottom: 16px;
-    }
-
-    .upload-text {
-        color: #6b7280;
-        font-size: 14px;
-        margin-bottom: 8px;
-    }
-
-    .upload-hint {
-        color: #9ca3af;
-        font-size: 12px;
-    }
-
-    #coverImageInput {
-        display: none;
-    }
-
-    .section-header {
-        display: flex;
-        align-items: center;
-        margin-bottom: 1rem;
-        padding-bottom: 0.5rem;
-        border-bottom: 2px solid #e5e7eb;
-    }
-
-    .section-header i {
-        font-size: 24px;
-        color: #667eea;
-        margin-right: 12px;
-    }
-
-    .section-header h6 {
-        margin: 0;
-        font-weight: 600;
-        color: #212529;
-    }
-
-    .form-section {
-        margin-bottom: 2rem;
-        padding-bottom: 2rem;
-        border-bottom: 1px solid #e5e7eb;
-    }
-
-    .form-section:last-of-type {
-        border-bottom: none;
-    }
-
-    .info-box {
-        background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
-        border-left: 4px solid #667eea;
-        padding: 16px;
-        border-radius: 8px;
-        margin-top: 16px;
-    }
-
-    .info-box i {
-        color: #667eea;
-    }
-
-    .info-box strong {
-        color: #212529;
-        display: block;
-        margin-bottom: 8px;
-    }
-
-    .info-box p {
-        color: #6b7280;
-        font-size: 14px;
-        margin-bottom: 0;
-    }
-
-    .session-type-checkbox {
-        display: flex;
-        align-items: center;
-        padding: 16px;
-        border: 2px solid #e5e7eb;
-        border-radius: 8px;
-        margin-bottom: 12px;
-        cursor: pointer;
-        transition: all 0.2s ease;
-        background: white;
-    }
-
-    .session-type-checkbox:hover {
-        border-color: #667eea;
-        background: rgba(102, 126, 234, 0.05);
-    }
-
-    .session-type-checkbox.checked {
-        border-color: #667eea;
-        background: rgba(102, 126, 234, 0.1);
-    }
-
-    .session-type-checkbox input[type="checkbox"] {
-        width: 20px;
-        height: 20px;
-        margin-right: 12px;
-        cursor: pointer;
-    }
-
-    .session-type-checkbox label {
-        margin: 0;
-        cursor: pointer;
-        flex: 1;
-        font-weight: 500;
-        color: #374151;
-    }
-
-    .session-type-checkbox.checked label {
-        color: #667eea;
-        font-weight: 600;
-    }
-
-    .session-type-icon {
-        font-size: 24px;
-        margin-right: 12px;
-        color: #9ca3af;
-        transition: color 0.2s ease;
-    }
-
-    .session-type-checkbox.checked .session-type-icon {
-        color: #667eea;
-    }
-</style>
+<li><a href="{% url 'instructors:sessions' %}">Sessions</a></li>
+<li class="is-current">{{ page_title }}</li>
 {% endblock %}
 
 {% block dashboard_content %}
 
-<div class="row">
-    <div class="col-lg-12 mx-auto">
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0">{{ page_title }}</h5>
-            </div>
-            <div class="card-body">
-                <form method="post" enctype="multipart/form-data" id="sessionForm">
-                    {% csrf_token %}
-                    
-                    <div class="form-section">
-                        <div class="section-header">
-                            <i class="isax isax-gallery"></i>
-                            <h6>Session Cover Image</h6>
-                        </div>
-                        
-                        <div class="image-upload-wrapper" id="imageUploadWrapper" onclick="document.getElementById('coverImageInput').click()">
-                            {% if session.cover_image %}
-                            <div class="image-preview-container">
-                                <img src="{{ session.cover_image.url }}" alt="Session cover" class="image-preview" id="imagePreview">
-                                <div class="image-preview-overlay">
-                                    <button type="button" class="btn btn-light btn-sm" onclick="event.stopPropagation(); document.getElementById('coverImageInput').click()">
-                                        <i class="isax isax-edit-2 me-1"></i>Change
-                                    </button>
-                                    <button type="button" class="btn btn-danger btn-sm" onclick="event.stopPropagation(); removeImage()">
-                                        <i class="isax isax-trash me-1"></i>Remove
-                                    </button>
-                                </div>
-                            </div>
-                            {% else %}
-                            <div id="uploadPlaceholder">
-                                <i class="isax isax-gallery upload-icon"></i>
-                                <p class="upload-text mb-2"><strong>Click to upload</strong> or drag and drop</p>
-                                <p class="upload-hint">PNG, JPG or WEBP (recommended: 800x400px, max 5MB)</p>
-                            </div>
-                            <div id="imagePreviewContainer" style="display: none;">
-                                <div class="image-preview-container">
-                                    <img src="" alt="Preview" class="image-preview" id="imagePreview">
-                                    <div class="image-preview-overlay">
-                                        <button type="button" class="btn btn-light btn-sm" onclick="event.stopPropagation(); document.getElementById('coverImageInput').click()">
-                                            <i class="isax isax-edit-2 me-1"></i>Change
-                                        </button>
-                                        <button type="button" class="btn btn-danger btn-sm" onclick="event.stopPropagation(); removeImage()">
-                                            <i class="isax isax-trash me-1"></i>Remove
-                                        </button>
-                                    </div>
-                                </div>
-                            </div>
-                            {% endif %}
-                        </div>
-                        <input type="file" id="coverImageInput" name="cover_image" accept="image/*" onchange="previewImage(event)">
-                        <input type="hidden" id="removeImageFlag" name="remove_image" value="false">
-                        <small class="text-muted d-block mt-2">
-                            <i class="isax isax-info-circle me-1"></i>
-                            A compelling cover image helps attract more students. Use high-quality images related to your session topic.
-                        </small>
-                    </div>
-                    
-                    <div class="form-section">
-                        <div class="section-header">
-                            <i class="isax isax-document-text"></i>
-                            <h6>Basic Information</h6>
-                        </div>
-                        
-                        <div class="row">
-                            <div class="col-md-12 mb-3">
-                                <label class="form-label">Session Title<span class="text-danger ms-1">*</span></label>
-                                <input type="text" name="title" class="form-control" placeholder="e.g., Introduction to Python Programming" value="{{ session.title|default:'' }}" required>
-                                <small class="text-muted">Choose a clear, descriptive title that tells students what they'll learn</small>
-                            </div>
-                            
-                            <div class="col-md-12 mb-3">
-                                <label class="form-label">Session Description<span class="text-danger ms-1">*</span></label>
-                                <textarea name="description" class="form-control" rows="5" placeholder="Describe what students will learn in this session..." required>{{ session.description|default:'' }}</textarea>
-                                <small class="text-muted">Provide a detailed description including learning objectives, prerequisites, and what students can expect</small>
-                            </div>
-                            
-                            <div class="col-md-12 mb-3">
-                                <label class="form-label">Session Types<span class="text-danger ms-1">*</span></label>
-                                <div class="session-type-checkbox {% if not session or 'virtual' in session.get_session_types %}checked{% endif %}" data-type="virtual">
-                                    <input type="checkbox" name="session_types" value="virtual" id="type_virtual" 
-                                           {% if not session or 'virtual' in session.get_session_types %}checked{% endif %}>
-                                    <i class="isax isax-video session-type-icon"></i>
-                                    <label for="type_virtual">Virtual Session (Online)</label>
-                                </div>
-                                <div class="session-type-checkbox {% if session and 'physical' in session.get_session_types %}checked{% endif %}" data-type="physical">
-                                    <input type="checkbox" name="session_types" value="physical" id="type_physical"
-                                           {% if session and 'physical' in session.get_session_types %}checked{% endif %}>
-                                    <i class="isax isax-location session-type-icon"></i>
-                                    <label for="type_physical">Physical Session (In-Person)</label>
-                                </div>
-                                <small class="text-muted">Select at least one session type. You can offer both virtual and physical sessions.</small>
-                            </div>
-                        </div>
-                        
-                        <div class="info-box">
-                            <i class="isax isax-info-circle me-2 fs-20"></i>
-                            <strong>Note:</strong>
-                            <p>Session duration and pricing will be determined during the booking process based on your hourly rate and the student's selected duration.</p>
-                        </div>
-                    </div>
-                    
-                    <div class="d-flex justify-content-between">
-                        <a href="{% url 'instructors:sessions' %}" class="btn btn-light">
-                            <i class="isax isax-arrow-left-2 me-1"></i>Cancel
-                        </a>
-                        <button type="submit" class="btn btn-secondary">
-                            <i class="isax isax-tick-circle me-1"></i>{% if session %}Update Session{% else %}Create Session{% endif %}
+<form method="post" enctype="multipart/form-data" id="sessionForm" class="ad-stack" style="max-width:56rem">
+    {% csrf_token %}
+
+    <section class="ad-card">
+        <div class="ad-card__head">
+            <div class="ad-card__title"><i class="isax isax-gallery"></i>Cover image</div>
+        </div>
+        <div class="ad-card__body">
+            <div class="ad-dropzone {% if session.cover_image %}has-image{% endif %}" id="imageUploadWrapper"
+                 onclick="document.getElementById('coverImageInput').click()">
+                {% if session.cover_image %}
+                <div class="ad-dropzone__preview">
+                    <img src="{{ session.cover_image.url }}" alt="Session cover" id="imagePreview">
+                    <div class="ad-dropzone__actions">
+                        <button type="button" class="btn btn-secondary btn-sm"
+                                onclick="event.stopPropagation();document.getElementById('coverImageInput').click()">
+                            <i class="isax isax-edit-2"></i>Change
+                        </button>
+                        <button type="button" class="btn btn-danger btn-sm" onclick="event.stopPropagation();removeImage()">
+                            <i class="isax isax-trash"></i>Remove
                         </button>
                     </div>
-                </form>
+                </div>
+                {% else %}
+                <div id="uploadPlaceholder">
+                    <i class="isax isax-gallery ad-dropzone__icon"></i>
+                    <p class="ad-dropzone__text"><span class="ad-strong">Click to upload</span> or drag a file here</p>
+                    <p class="ad-dropzone__hint">PNG, JPG or WEBP &mdash; 800&times;400px works best, up to 5&nbsp;MB</p>
+                </div>
+                <div id="imagePreviewContainer" style="display:none">
+                    <div class="ad-dropzone__preview">
+                        <img src="" alt="Preview" id="imagePreview">
+                        <div class="ad-dropzone__actions">
+                            <button type="button" class="btn btn-secondary btn-sm"
+                                    onclick="event.stopPropagation();document.getElementById('coverImageInput').click()">
+                                <i class="isax isax-edit-2"></i>Change
+                            </button>
+                            <button type="button" class="btn btn-danger btn-sm" onclick="event.stopPropagation();removeImage()">
+                                <i class="isax isax-trash"></i>Remove
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+            <input type="file" id="coverImageInput" name="cover_image" accept="image/*" class="d-none" onchange="previewImage(event)">
+            <input type="hidden" id="removeImageFlag" name="remove_image" value="false">
+            <div class="form-text">A clear, relevant image gets more students to click through.</div>
+        </div>
+    </section>
+
+    <section class="ad-card">
+        <div class="ad-card__head">
+            <div class="ad-card__title"><i class="isax isax-document-text"></i>Basic information</div>
+        </div>
+        <div class="ad-card__body">
+            <div class="mb-3">
+                <label class="form-label" for="s-title">Session title <span class="text-danger">*</span></label>
+                <input type="text" id="s-title" name="title" class="form-control"
+                       placeholder="Introduction to Python programming" value="{{ session.title|default:'' }}" required>
+                <div class="form-text">A clear title that says what a student will learn.</div>
+            </div>
+
+            <div class="mb-3">
+                <label class="form-label" for="s-desc">Description <span class="text-danger">*</span></label>
+                <textarea id="s-desc" name="description" class="form-control" rows="6"
+                          placeholder="Learning objectives, prerequisites, and what to expect" required>{{ session.description|default:'' }}</textarea>
+                <div class="form-text">Include the objectives, any prerequisites, and how the session runs.</div>
+            </div>
+
+            <div>
+                <label class="form-label">How you will deliver it <span class="text-danger">*</span></label>
+
+                <div class="ad-choice session-type-checkbox {% if not session or 'virtual' in session.get_session_types %}is-checked{% endif %}" data-type="virtual">
+                    <input type="checkbox" name="session_types" value="virtual" id="type_virtual" class="form-check-input" style="margin:0"
+                           {% if not session or 'virtual' in session.get_session_types %}checked{% endif %}>
+                    <i class="isax isax-video"></i>
+                    <label for="type_virtual">Virtual &mdash; online, over a meeting link</label>
+                </div>
+
+                <div class="ad-choice session-type-checkbox {% if session and 'physical' in session.get_session_types %}is-checked{% endif %}" data-type="physical">
+                    <input type="checkbox" name="session_types" value="physical" id="type_physical" class="form-check-input" style="margin:0"
+                           {% if session and 'physical' in session.get_session_types %}checked{% endif %}>
+                    <i class="isax isax-location"></i>
+                    <label for="type_physical">In person &mdash; face to face</label>
+                </div>
+
+                <div class="form-text">Pick at least one. You can offer both.</div>
+            </div>
+        </div>
+    </section>
+
+    <div class="ad-notice">
+        <i class="isax isax-info-circle"></i>
+        <div class="ad-notice__body">
+            <div class="ad-notice__title">Duration and price are set at booking time</div>
+            <div class="ad-notice__text">
+                The final amount comes from the subject's hourly rate and the duration the student chooses.
             </div>
         </div>
     </div>
-</div>
+
+    <div class="ad-inline" style="justify-content:space-between">
+        <a href="{% url 'instructors:sessions' %}" class="btn btn-outline-secondary">
+            <i class="isax isax-arrow-left-2"></i>Cancel
+        </a>
+        <button type="submit" class="btn btn-primary">
+            <i class="isax isax-tick-circle"></i>{% if session %}Update session{% else %}Create session{% endif %}
+        </button>
+    </div>
+</form>
 
 {% endblock %}
 
 {% block extra_js %}
 <script>
 function previewImage(event) {
-    const file = event.target.files[0];
-    if (file) {
-        if (file.size > 5 * 1024 * 1024) {
-            alert('File size must be less than 5MB');
-            event.target.value = '';
-            return;
-        }
-        
-        if (!file.type.match('image.*')) {
-            alert('Please select an image file');
-            event.target.value = '';
-            return;
-        }
-        
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            const wrapper = document.getElementById('imageUploadWrapper');
-            const placeholder = document.getElementById('uploadPlaceholder');
-            const previewContainer = document.getElementById('imagePreviewContainer');
-            const preview = document.getElementById('imagePreview');
-            
-            preview.src = e.target.result;
-            
-            if (placeholder) {
-                placeholder.style.display = 'none';
-            }
-            if (previewContainer) {
-                previewContainer.style.display = 'block';
-            }
-            
-            wrapper.classList.add('has-image');
-            document.getElementById('removeImageFlag').value = 'false';
-        };
-        reader.readAsDataURL(file);
+    var file = event.target.files[0];
+    if (!file) return;
+
+    if (file.size > 5 * 1024 * 1024) {
+        window.alert('Images must be smaller than 5 MB.');
+        event.target.value = '';
+        return;
     }
+    if (!file.type.match('image.*')) {
+        window.alert('Please choose an image file.');
+        event.target.value = '';
+        return;
+    }
+
+    var reader = new FileReader();
+    reader.onload = function (e) {
+        var wrapper = document.getElementById('imageUploadWrapper');
+        var placeholder = document.getElementById('uploadPlaceholder');
+        var previewContainer = document.getElementById('imagePreviewContainer');
+        var preview = document.getElementById('imagePreview');
+
+        preview.src = e.target.result;
+        if (placeholder) placeholder.style.display = 'none';
+        if (previewContainer) previewContainer.style.display = 'block';
+
+        wrapper.classList.add('has-image');
+        document.getElementById('removeImageFlag').value = 'false';
+    };
+    reader.readAsDataURL(file);
 }
 
 function removeImage() {
-    const wrapper = document.getElementById('imageUploadWrapper');
-    const placeholder = document.getElementById('uploadPlaceholder');
-    const previewContainer = document.getElementById('imagePreviewContainer');
-    const input = document.getElementById('coverImageInput');
-    const preview = document.getElementById('imagePreview');
-    
+    var wrapper = document.getElementById('imageUploadWrapper');
+    var placeholder = document.getElementById('uploadPlaceholder');
+    var previewContainer = document.getElementById('imagePreviewContainer');
+    var input = document.getElementById('coverImageInput');
+    var preview = document.getElementById('imagePreview');
+
     input.value = '';
     preview.src = '';
-    
-    if (placeholder) {
-        placeholder.style.display = 'block';
-    }
-    if (previewContainer) {
-        previewContainer.style.display = 'none';
-    }
-    
+    if (placeholder) placeholder.style.display = 'block';
+    if (previewContainer) previewContainer.style.display = 'none';
+
     wrapper.classList.remove('has-image');
     document.getElementById('removeImageFlag').value = 'true';
 }
 
-document.addEventListener('DOMContentLoaded', function() {
-    const wrapper = document.getElementById('imageUploadWrapper');
-    const input = document.getElementById('coverImageInput');
-    
-    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(eventName => {
-        wrapper.addEventListener(eventName, preventDefaults, false);
+document.addEventListener('DOMContentLoaded', function () {
+    var wrapper = document.getElementById('imageUploadWrapper');
+    var input = document.getElementById('coverImageInput');
+
+    ['dragenter', 'dragover', 'dragleave', 'drop'].forEach(function (name) {
+        wrapper.addEventListener(name, function (e) { e.preventDefault(); e.stopPropagation(); }, false);
     });
-    
-    function preventDefaults(e) {
-        e.preventDefault();
-        e.stopPropagation();
-    }
-    
-    ['dragenter', 'dragover'].forEach(eventName => {
-        wrapper.addEventListener(eventName, highlight, false);
+    ['dragenter', 'dragover'].forEach(function (name) {
+        wrapper.addEventListener(name, function () { wrapper.classList.add('is-dragover'); }, false);
     });
-    
-    ['dragleave', 'drop'].forEach(eventName => {
-        wrapper.addEventListener(eventName, unhighlight, false);
+    ['dragleave', 'drop'].forEach(function (name) {
+        wrapper.addEventListener(name, function () { wrapper.classList.remove('is-dragover'); }, false);
     });
-    
-    function highlight(e) {
-        wrapper.style.borderColor = '#667eea';
-        wrapper.style.background = 'rgba(102, 126, 234, 0.1)';
-    }
-    
-    function unhighlight(e) {
-        wrapper.style.borderColor = '#d1d5db';
-        wrapper.style.background = '#f9fafb';
-    }
-    
-    wrapper.addEventListener('drop', handleDrop, false);
-    
-    function handleDrop(e) {
-        const dt = e.dataTransfer;
-        const files = dt.files;
-        
-        if (files.length > 0) {
+
+    wrapper.addEventListener('drop', function (e) {
+        var files = e.dataTransfer.files;
+        if (files.length) {
             input.files = files;
             previewImage({ target: input });
         }
-    }
-    
-    document.querySelectorAll('.session-type-checkbox').forEach(checkbox => {
-        const input = checkbox.querySelector('input[type="checkbox"]');
-        
-        checkbox.addEventListener('click', function(e) {
-            if (e.target !== input) {
-                input.checked = !input.checked;
-                updateCheckboxState(checkbox, input.checked);
-            } else {
-                updateCheckboxState(checkbox, input.checked);
-            }
+    }, false);
+
+    document.querySelectorAll('.session-type-checkbox').forEach(function (tile) {
+        var box = tile.querySelector('input[type="checkbox"]');
+
+        tile.addEventListener('click', function (e) {
+            if (e.target !== box && e.target.tagName !== 'LABEL') box.checked = !box.checked;
+            tile.classList.toggle('is-checked', box.checked);
         });
-        
-        input.addEventListener('change', function() {
-            updateCheckboxState(checkbox, this.checked);
+        box.addEventListener('change', function () {
+            tile.classList.toggle('is-checked', this.checked);
         });
     });
-    
-    function updateCheckboxState(checkbox, isChecked) {
-        if (isChecked) {
-            checkbox.classList.add('checked');
-        } else {
-            checkbox.classList.remove('checked');
-        }
-    }
-    
-    document.getElementById('sessionForm').addEventListener('submit', function(e) {
-        const checkedTypes = document.querySelectorAll('input[name="session_types"]:checked');
-        if (checkedTypes.length === 0) {
+
+    document.getElementById('sessionForm').addEventListener('submit', function (e) {
+        if (document.querySelectorAll('input[name="session_types"]:checked').length === 0) {
             e.preventDefault();
-            alert('Please select at least one session type (Virtual or Physical)');
-            return false;
+            window.alert('Choose at least one delivery type: virtual or in person.');
         }
     });
 });

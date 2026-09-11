@@ -1,249 +1,303 @@
 {% extends 'instructors/base.html' %}
-{% load static %}
+{% load static humanize %}
 
-{% block title %}Booking {{ booking.booking_id }} | Levchary{% endblock %}
-
-{% block page_title %}Booking Details{% endblock %}
+{% block title %}{{ booking.booking_id }} | Levchary{% endblock %}
+{% block page_title %}{{ booking.session.title }}{% endblock %}
+{% block page_subtitle %}Booking {{ booking.booking_id }} &middot; booked {{ booking.created_at|date:"M d, Y" }}{% endblock %}
 
 {% block breadcrumb_items %}
-<li class="breadcrumb-item"><a href="{% url 'main:home' %}">Home</a></li>
-<li class="breadcrumb-item"><a href="{% url 'instructors:bookings' %}">Bookings</a></li>
-<li class="breadcrumb-item active" aria-current="page">{{ booking.booking_id }}</li>
+<li><a href="{% url 'instructors:bookings' %}">Bookings</a></li>
+<li class="is-current">{{ booking.booking_id }}</li>
+{% endblock %}
+
+{% block page_actions %}
+<div class="ad-pagehead__actions">
+    {% if booking.status == 'completed' %}<span class="ad-badge ad-badge--pos">Completed</span>
+    {% elif booking.status == 'confirmed' %}<span class="ad-badge ad-badge--info">Confirmed</span>
+    {% elif booking.status == 'pending' %}<span class="ad-badge ad-badge--warn">Pending</span>
+    {% else %}<span class="ad-badge ad-badge--neg">Cancelled</span>{% endif %}
+
+    {% if booking.status == 'confirmed' %}
+    <form method="post" action="{% url 'instructors:mark_booking_completed' booking.booking_id %}"
+          data-ad-confirm="Mark {{ booking.booking_id }} as completed?">
+        {% csrf_token %}
+        <button type="submit" class="btn btn-primary btn-sm"><i class="isax isax-tick-circle"></i>Mark completed</button>
+    </form>
+    {% endif %}
+    {% if booking.status == 'pending' or booking.status == 'confirmed' %}
+    <button type="button" class="btn btn-outline-danger btn-sm" data-bs-toggle="modal" data-bs-target="#cancelModal">
+        <i class="isax isax-close-circle"></i>Cancel
+    </button>
+    {% endif %}
+    <a href="{% url 'instructors:bookings' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="isax isax-arrow-left-2"></i>All bookings
+    </a>
+</div>
 {% endblock %}
 
 {% block dashboard_content %}
 
-<div class="row">
-    <div class="col-lg-8">
-        <div class="card mb-4">
-            <div class="card-header d-flex justify-content-between align-items-center">
-                <h5 class="mb-0">Booking Information</h5>
-                <span class="badge bg-{% if booking.status == 'confirmed' %}info{% elif booking.status == 'completed' %}success{% elif booking.status == 'pending' %}warning{% elif booking.status == 'cancelled' %}danger{% else %}secondary{% endif %} fs-14">
-                    {{ booking.get_status_display }}
-                </span>
-            </div>
-            <div class="card-body">
-                <div class="row mb-3">
-                    <div class="col-md-6">
-                        <p class="text-muted mb-1">Booking ID</p>
-                        <p class="fw-medium">{{ booking.booking_id }}</p>
-                    </div>
-                    <div class="col-md-6">
-                        <p class="text-muted mb-1">Booked On</p>
-                        <p class="fw-medium">{{ booking.created_at|date:"d M Y, h:i A" }}</p>
-                    </div>
-                </div>
-                
-                <hr>
-                
-                <h6 class="mb-3">Session Details</h6>
-                <div class="row mb-3">
-                    <div class="col-md-12 mb-3">
-                        <p class="text-muted mb-1">Session</p>
-                        <p class="fw-medium">{{ booking.session.title }}</p>
-                        {% if booking.session.subject %}
-                        <small class="text-muted">{{ booking.session.subject.name }}</small>
-                        {% endif %}
-                    </div>
-                    <div class="col-md-6">
-                        <p class="text-muted mb-1">Date</p>
-                        <p class="fw-medium">{{ booking.scheduled_date|date:"l, d F Y" }}</p>
-                    </div>
-                    <div class="col-md-6">
-                        <p class="text-muted mb-1">Time</p>
-                        <p class="fw-medium">{{ booking.scheduled_time|time:"h:i A" }} - {{ booking.end_time|time:"h:i A" }}</p>
-                    </div>
-                    <div class="col-md-6">
-                        <p class="text-muted mb-1">Duration</p>
-                        <p class="fw-medium">{{ booking.get_duration_display }}</p>
-                    </div>
-                    <div class="col-md-6">
-                        <p class="text-muted mb-1">Session Type</p>
-                        <p class="fw-medium">
-                            <span class="badge bg-{% if booking.session_type == 'virtual' %}info{% else %}warning{% endif %}">
-                                {{ booking.get_session_type_display }}
-                            </span>
-                        </p>
-                    </div>
-                    <div class="col-md-6">
-                        <p class="text-muted mb-1">Number of Students</p>
-                        <p class="fw-medium">{{ booking.num_students }}</p>
-                    </div>
-                </div>
-                
-                <hr>
-                
-                <h6 class="mb-3">Student Information</h6>
-                <div class="d-flex align-items-center mb-3">
-                    <img src="{{ booking.student.get_avatar }}" class="avatar avatar-lg rounded-circle me-3" alt="">
-                    <div>
-                        <p class="fw-medium mb-0">{{ booking.student.get_full_name }}</p>
-                        <p class="text-muted mb-0">{{ booking.student.email }}</p>
-                        {% if booking.student.phone %}
-                        <p class="text-muted mb-0">{{ booking.student.phone }}</p>
-                        {% endif %}
-                    </div>
-                </div>
-                
-                {% if booking.additional_students_info and booking.additional_students_info.students %}
-                <div class="mt-3">
-                    <h6 class="mb-2">Additional Students</h6>
-                    <ul class="list-unstyled">
-                        {% for student in booking.additional_students_info.students %}
-                        <li class="mb-2">
-                            <i class="isax isax-user me-1"></i>
-                            {{ student.first_name }} {{ student.last_name }}
-                            {% if student.email %}<small class="text-muted">({{ student.email }})</small>{% endif %}
-                        </li>
-                        {% endfor %}
-                    </ul>
-                </div>
-                {% endif %}
-                
-                {% if booking.notes %}
-                <div class="alert alert-info mt-3">
-                    <strong>Student Notes:</strong><br>
-                    {{ booking.notes }}
-                </div>
-                {% endif %}
-                
-                {% if booking.status == 'cancelled' %}
-                <hr>
-                <div class="alert alert-danger">
-                    <h6 class="alert-heading">Cancellation Information</h6>
-                    <p class="mb-1"><strong>Cancelled At:</strong> {{ booking.cancelled_at|date:"d M Y, h:i A" }}</p>
-                    {% if booking.cancelled_by %}
-                    <p class="mb-1"><strong>Cancelled By:</strong> {{ booking.cancelled_by.get_full_name }}</p>
-                    {% endif %}
-                    {% if booking.cancellation_reason %}
-                    <p class="mb-0"><strong>Reason:</strong> {{ booking.cancellation_reason }}</p>
-                    {% endif %}
-                </div>
-                {% endif %}
-            </div>
+{% if booking.status == 'cancelled' %}
+<div class="ad-notice ad-notice--attention">
+    <i class="isax isax-close-circle"></i>
+    <div class="ad-notice__body">
+        <div class="ad-notice__title">
+            Cancelled{% if booking.cancelled_at %} on {{ booking.cancelled_at|date:"M d, Y g:i A" }}{% endif %}{% if booking.cancelled_by %} by {{ booking.cancelled_by.get_full_name }}{% endif %}
         </div>
-        
-        {% if booking.session_type == 'virtual' %}
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0">Meeting Details</h5>
-            </div>
-            <div class="card-body">
-                {% if booking.meeting_link %}
-                <div class="mb-3">
-                    <p class="text-muted mb-1">Meeting Link</p>
-                    <a href="{{ booking.meeting_link }}" target="_blank" class="text-primary">{{ booking.meeting_link }}</a>
-                </div>
-                {% if booking.meeting_password %}
-                <div class="mb-3">
-                    <p class="text-muted mb-1">Meeting Password</p>
-                    <p class="fw-medium">{{ booking.meeting_password }}</p>
-                </div>
-                {% endif %}
-                {% else %}
-                <p class="text-muted mb-3">No meeting link has been added yet.</p>
-                {% endif %}
-                
-                {% if booking.status in 'confirmed,pending' %}
-                <button type="button" class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#meetingLinkModal">
-                    <i class="isax isax-link me-1"></i>{% if booking.meeting_link %}Update{% else %}Add{% endif %} Meeting Link
-                </button>
-                {% endif %}
-            </div>
-        </div>
+        {% if booking.cancellation_reason %}
+        <div class="ad-notice__text">{{ booking.cancellation_reason }}</div>
         {% endif %}
     </div>
-    
-    <div class="col-lg-4">
-        <div class="card mb-4">
-            <div class="card-header">
-                <h5 class="mb-0">Your Earnings</h5>
+</div>
+{% endif %}
+
+<div class="ad-split">
+
+    <div class="ad-stack">
+        <section class="ad-card">
+            <div class="ad-card__head">
+                <div class="ad-card__title"><i class="isax isax-calendar-2"></i>Session and schedule</div>
             </div>
-            <div class="card-body">
-                <div class="text-center mb-3">
-                    <h2 class="text-success mb-1">${{ booking.instructor_earnings|floatformat:2 }}</h2>
-                    <p class="text-muted mb-0">For {{ booking.num_students }} student{{ booking.num_students|pluralize }}</p>
-                    <small class="text-muted">{{ booking.duration_hours }} hour{{ booking.duration_hours|floatformat:1|pluralize }}</small>
+            <div class="ad-card__body">
+                <div class="ad-deflist">
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Session</div>
+                        <div class="ad-deflist__value">{{ booking.session.title }}</div>
+                    </div>
+                    {% if booking.session.subject %}
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Subject</div>
+                        <div class="ad-deflist__value">{{ booking.session.subject.name }}</div>
+                    </div>
+                    {% endif %}
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Date</div>
+                        <div class="ad-deflist__value">{{ booking.scheduled_date|date:"l, F d, Y" }}</div>
+                    </div>
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Time</div>
+                        <div class="ad-deflist__value">{{ booking.scheduled_time|time:"g:i A" }} &ndash; {{ booking.end_time|time:"g:i A" }}</div>
+                    </div>
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Duration</div>
+                        <div class="ad-deflist__value">{{ booking.get_duration_display }}</div>
+                    </div>
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Delivery</div>
+                        <div class="ad-deflist__value">{{ booking.get_session_type_display }}</div>
+                    </div>
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Students</div>
+                        <div class="ad-deflist__value">{{ booking.num_students }}{% if booking.is_group_booking %} (group booking){% endif %}</div>
+                    </div>
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Booked on</div>
+                        <div class="ad-deflist__value">{{ booking.created_at|date:"M d, Y g:i A" }}</div>
+                    </div>
                 </div>
-                
+
+                {% if booking.notes %}
                 <hr>
-                
-                <div class="mt-3">
-                    <span class="badge bg-{% if booking.payment_status == 'completed' %}success{% elif booking.payment_status == 'pending' %}warning{% elif booking.payment_status == 'failed' %}danger{% else %}secondary{% endif %} w-100 py-2">
-                        Payment: {{ booking.get_payment_status_display }}
-                    </span>
-                </div>
-                
-                {% if booking.paid_at %}
-                <div class="mt-2 text-center">
-                    <small class="text-muted">Paid on {{ booking.paid_at|date:"d M Y, h:i A" }}</small>
-                </div>
+                <div class="ad-fact__label">Student notes</div>
+                <p class="ad-sm">{{ booking.notes|linebreaksbr }}</p>
                 {% endif %}
             </div>
-        </div>
-        
-        <div class="card">
-            <div class="card-header">
-                <h5 class="mb-0">Actions</h5>
+        </section>
+
+        <section class="ad-card">
+            <div class="ad-card__head">
+                <div class="ad-card__title"><i class="isax isax-profile-2user"></i>Student</div>
             </div>
-            <div class="card-body">
-                {% if booking.status == 'confirmed' %}
-                <form method="post" action="{% url 'instructors:mark_booking_completed' booking.booking_id %}">
-                    {% csrf_token %}
-                    <button type="submit" class="btn btn-success w-100 mb-2" onclick="return confirm('Mark this booking as completed?')">
-                        <i class="isax isax-tick-circle me-1"></i>Mark as Completed
-                    </button>
-                </form>
+            <div class="ad-card__body">
+                <div class="ad-identity mb-3">
+                    <img src="{{ booking.student.get_avatar }}" class="ad-avatar ad-avatar--lg" alt="">
+                    <div>
+                        <div class="ad-sm ad-strong">
+                            <a href="{% url 'instructors:student_detail' booking.student.id %}">{{ booking.student.get_full_name }}</a>
+                        </div>
+                        <div class="ad-xs ad-muted">{{ booking.student.email }}</div>
+                    </div>
+                </div>
+                <div class="ad-deflist">
+                    {% if booking.student.phone %}
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Phone</div>
+                        <div class="ad-deflist__value">{{ booking.student.phone }}</div>
+                    </div>
+                    {% endif %}
+                    {% if booking.student.student_profile.grade_level %}
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Grade level</div>
+                        <div class="ad-deflist__value">{{ booking.student.student_profile.get_grade_level_display }}</div>
+                    </div>
+                    {% endif %}
+                    {% if booking.student_email %}
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Booking contact</div>
+                        <div class="ad-deflist__value">{{ booking.get_student_full_name }} &middot; {{ booking.student_email }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if booking.additional_students_info.students %}
+                <hr>
+                <div class="ad-fact__label">Additional students</div>
+                <ul class="ad-feed" style="margin-top:.5rem">
+                    {% for extra in booking.additional_students_info.students %}
+                    <li style="padding:.5rem 0">
+                        <div class="ad-feed__body">
+                            <div class="ad-sm ad-strong">{{ extra.first_name }} {{ extra.last_name }}</div>
+                            {% if extra.email %}<div class="ad-xs ad-muted">{{ extra.email }}</div>{% endif %}
+                        </div>
+                    </li>
+                    {% endfor %}
+                </ul>
                 {% endif %}
-                
-                {% if booking.status in 'pending,confirmed' %}
-                <button type="button" class="btn btn-danger w-100 mb-2" data-bs-toggle="modal" data-bs-target="#cancelModal">
-                    <i class="isax isax-close-circle me-1"></i>Cancel Booking
+            </div>
+        </section>
+
+        {% if booking.session_type == 'virtual' %}
+        <section class="ad-card">
+            <div class="ad-card__head">
+                <div class="ad-card__title"><i class="isax isax-video"></i>Meeting details</div>
+                {% if booking.status == 'pending' or booking.status == 'confirmed' %}
+                <button type="button" class="btn btn-outline-secondary btn-sm" data-bs-toggle="modal" data-bs-target="#meetingLinkModal">
+                    <i class="isax isax-link"></i>{% if booking.meeting_link %}Update link{% else %}Add link{% endif %}
                 </button>
                 {% endif %}
-                
-                {% if booking.payment_status == 'completed' %}
-                <a href="{% url 'instructors:view_invoice' booking.booking_id %}" class="btn btn-outline-primary w-100 mb-2" target="_blank">
-                    <i class="isax isax-document-text me-1"></i>View Invoice
-                </a>
+            </div>
+            <div class="ad-card__body">
+                {% if booking.meeting_link %}
+                <div class="ad-deflist">
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Link</div>
+                        <div class="ad-deflist__value"><a href="{{ booking.meeting_link }}" target="_blank" rel="noopener">{{ booking.meeting_link }}</a></div>
+                    </div>
+                    {% if booking.meeting_password %}
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Password</div>
+                        <div class="ad-deflist__value">{{ booking.meeting_password }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% else %}
+                <p class="ad-sm ad-muted">
+                    You have not added a meeting link yet. The student is emailed as soon as you do.
+                </p>
                 {% endif %}
-                
-                <a href="{% url 'instructors:bookings' %}" class="btn btn-light w-100">
-                    <i class="isax isax-arrow-left me-1"></i>Back to Bookings
+            </div>
+        </section>
+        {% endif %}
+    </div>
+
+    <div class="ad-stack">
+        <section class="ad-card">
+            <div class="ad-card__head">
+                <div class="ad-card__title"><i class="isax isax-wallet"></i>Your earnings</div>
+            </div>
+            <div class="ad-card__body">
+                <div class="ad-metric" style="border:0;box-shadow:none;padding:0;margin-bottom:1rem">
+                    <div class="ad-metric__label">For this booking</div>
+                    <div class="ad-metric__value" style="color:var(--ad-pos)">${{ booking.instructor_earnings|floatformat:2|intcomma }}</div>
+                    <div class="ad-metric__meta">
+                        {{ booking.num_students }} student{{ booking.num_students|pluralize }} &middot; {{ booking.get_duration_display }}
+                    </div>
+                </div>
+
+                <div class="ad-deflist">
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Student paid</div>
+                        <div class="ad-deflist__value" style="text-align:right">${{ booking.final_amount|floatformat:2|intcomma }}</div>
+                    </div>
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Payment status</div>
+                        <div class="ad-deflist__value">
+                            {% if booking.payment_status == 'completed' %}<span class="ad-badge ad-badge--pos">Paid</span>
+                            {% elif booking.payment_status == 'failed' %}<span class="ad-badge ad-badge--neg">Failed</span>
+                            {% elif booking.payment_status == 'refunded' %}<span class="ad-badge">Refunded</span>
+                            {% else %}<span class="ad-badge ad-badge--warn">Pending</span>{% endif %}
+                        </div>
+                    </div>
+                    {% if booking.paid_at %}
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Paid at</div>
+                        <div class="ad-deflist__value">{{ booking.paid_at|date:"M d, Y g:i A" }}</div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+            {% if booking.payment_status == 'completed' %}
+            <div class="ad-card__foot">
+                <a href="{% url 'instructors:view_invoice' booking.booking_id %}" class="btn btn-outline-secondary btn-sm" target="_blank" rel="noopener">
+                    <i class="isax isax-document-text"></i>View invoice
                 </a>
             </div>
-        </div>
+            {% endif %}
+        </section>
+
+        <section class="ad-card">
+            <div class="ad-card__head">
+                <div class="ad-card__title"><i class="isax isax-clock"></i>Timeline</div>
+            </div>
+            <div class="ad-card__body">
+                <ul class="ad-timeline">
+                    <li class="is-done">
+                        <div class="ad-timeline__label">Booked</div>
+                        <div class="ad-timeline__time">{{ booking.created_at|date:"M d, Y g:i A" }}</div>
+                    </li>
+                    {% if booking.paid_at %}
+                    <li class="is-done">
+                        <div class="ad-timeline__label">Payment received</div>
+                        <div class="ad-timeline__time">{{ booking.paid_at|date:"M d, Y g:i A" }}</div>
+                    </li>
+                    {% endif %}
+                    <li {% if booking.status == 'completed' %}class="is-done"{% endif %}>
+                        <div class="ad-timeline__label">Session</div>
+                        <div class="ad-timeline__time">{{ booking.scheduled_date|date:"M d, Y" }}, {{ booking.scheduled_time|time:"g:i A" }}</div>
+                    </li>
+                    {% if booking.cancelled_at %}
+                    <li>
+                        <div class="ad-timeline__label">Cancelled</div>
+                        <div class="ad-timeline__time">{{ booking.cancelled_at|date:"M d, Y g:i A" }}</div>
+                    </li>
+                    {% endif %}
+                    <li {% if booking.status == 'completed' %}class="is-done"{% endif %}>
+                        <div class="ad-timeline__label">Last updated</div>
+                        <div class="ad-timeline__time">{{ booking.updated_at|date:"M d, Y g:i A" }}</div>
+                    </li>
+                </ul>
+            </div>
+        </section>
     </div>
 </div>
 
-{% if booking.session_type == 'virtual' and booking.status in 'confirmed,pending' %}
-<div class="modal fade" id="meetingLinkModal" tabindex="-1">
-    <div class="modal-dialog">
+{% if booking.session_type == 'virtual' and booking.status == 'pending' or booking.session_type == 'virtual' and booking.status == 'confirmed' %}
+<div class="modal fade" id="meetingLinkModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">{% if booking.meeting_link %}Update{% else %}Add{% endif %} Meeting Link</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <h5 class="modal-title">{% if booking.meeting_link %}Update{% else %}Add{% endif %} meeting link</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form method="post" action="{% url 'instructors:update_meeting_link' booking.booking_id %}">
                 {% csrf_token %}
                 <div class="modal-body">
                     <div class="mb-3">
-                        <label class="form-label">Meeting Link <span class="text-danger">*</span></label>
-                        <input type="url" name="meeting_link" class="form-control" value="{{ booking.meeting_link }}" placeholder="https://zoom.us/j/..." required>
-                        <small class="text-muted">Enter your Zoom, Google Meet, or other meeting link</small>
+                        <label class="form-label" for="m-link">Meeting link <span class="text-danger">*</span></label>
+                        <input type="url" id="m-link" name="meeting_link" class="form-control"
+                               value="{{ booking.meeting_link }}" placeholder="https://zoom.us/j/..." required>
+                        <div class="form-text">Zoom, Google Meet or any other joining URL.</div>
                     </div>
                     <div class="mb-3">
-                        <label class="form-label">Meeting Password (Optional)</label>
-                        <input type="text" name="meeting_password" class="form-control" value="{{ booking.meeting_password }}" placeholder="Enter meeting password if any">
+                        <label class="form-label" for="m-pass">Meeting password</label>
+                        <input type="text" id="m-pass" name="meeting_password" class="form-control"
+                               value="{{ booking.meeting_password }}" placeholder="Optional">
                     </div>
-                    <div class="alert alert-info">
-                        <i class="isax isax-info-circle me-1"></i>
-                        The meeting link will be sent to the student(s) via email.
-                    </div>
+                    <div class="alert alert-info">The link is emailed to the student as soon as you save it.</div>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Cancel</button>
-                    <button type="submit" class="btn btn-primary">Save Meeting Details</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="isax isax-tick-circle"></i>Save</button>
                 </div>
             </form>
         </div>
@@ -251,29 +305,27 @@
 </div>
 {% endif %}
 
-{% if booking.status in 'pending,confirmed' %}
-<div class="modal fade" id="cancelModal" tabindex="-1">
-    <div class="modal-dialog">
+{% if booking.status == 'pending' or booking.status == 'confirmed' %}
+<div class="modal fade" id="cancelModal" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Cancel Booking</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                <h5 class="modal-title">Cancel booking</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form method="post" action="{% url 'instructors:cancel_booking' booking.booking_id %}">
                 {% csrf_token %}
                 <div class="modal-body">
                     <div class="alert alert-warning">
-                        <i class="isax isax-warning-2 me-2"></i>
-                        Are you sure you want to cancel this booking? This action cannot be undone.
+                        Cancelling {{ booking.booking_id }} cannot be undone, and the student is notified.
                     </div>
-                    <div class="mb-3">
-                        <label class="form-label">Cancellation Reason</label>
-                        <textarea name="cancellation_reason" class="form-control" rows="3" placeholder="Please provide a reason for cancellation..."></textarea>
-                    </div>
+                    <label class="form-label" for="c-reason">Reason</label>
+                    <textarea name="cancellation_reason" id="c-reason" class="form-control" rows="3"
+                              placeholder="Let the student know why"></textarea>
                 </div>
                 <div class="modal-footer">
-                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Close</button>
-                    <button type="submit" class="btn btn-danger">Cancel Booking</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+                    <button type="submit" class="btn btn-danger"><i class="isax isax-close-circle"></i>Cancel booking</button>
                 </div>
             </form>
         </div>

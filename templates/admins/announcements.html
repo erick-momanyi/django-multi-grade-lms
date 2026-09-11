@@ -1,415 +1,353 @@
 {% extends 'admins/base.html' %}
 {% load static %}
 
-{% block title %}Announcements | Levchary{% endblock %}
-
+{% block title %}Announcements | Levchary Admin{% endblock %}
 {% block page_title %}Announcements{% endblock %}
+{% block page_subtitle %}Broadcast messages to students and instructors{% endblock %}
 
 {% block breadcrumb_items %}
-<li class="breadcrumb-item"><a href="{% url 'admins:dashboard' %}">Dashboard</a></li>
-<li class="breadcrumb-item active" aria-current="page">Announcements</li>
+<li class="is-current">Announcements</li>
 {% endblock %}
 
-{% block extra_css %}
-<link rel="stylesheet" href="{% static 'plugins/select2/css/select2.min.css' %}">
-<style>
-    .priority-badge {
-        padding: 4px 12px;
-        border-radius: 6px;
-        font-size: 12px;
-        font-weight: 600;
-        text-transform: uppercase;
-    }
-    
-    .priority-high {
-        background: #fee2e2;
-        color: #dc2626;
-    }
-    
-    .priority-medium {
-        background: #fef3c7;
-        color: #d97706;
-    }
-    
-    .priority-low {
-        background: #dbeafe;
-        color: #2563eb;
-    }
-    
-    .target-badge {
-        padding: 4px 12px;
-        border-radius: 6px;
-        font-size: 12px;
-        font-weight: 600;
-    }
-    
-    .target-all {
-        background: #f3e8ff;
-        color: #7c3aed;
-    }
-    
-    .target-students {
-        background: #dbeafe;
-        color: #2563eb;
-    }
-    
-    .target-instructors {
-        background: #d1fae5;
-        color: #059669;
-    }
-</style>
+{% block page_actions %}
+<div class="ad-pagehead__actions">
+    <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#add_announcement">
+        <i class="isax isax-add-circle"></i>New announcement
+    </button>
+</div>
 {% endblock %}
 
 {% block dashboard_content %}
 
-<div class="page-title d-flex align-items-center justify-content-between mb-3">
-    <h5 class="fw-bold">Announcements</h5>
-    <div>
-        <a href="javascript:void(0);" class="btn btn-secondary d-flex align-items-center" data-bs-toggle="modal" data-bs-target="#add_announcement">
-            <i class="isax isax-add-circle me-1"></i>Create Announcement
-        </a>
-    </div>
-</div>
-
-<div class="row">
-    <div class="col-md-8">
-        <div class="mb-3">
-            <div class="btn-group" role="group">
-                <a href="?status=all" class="btn btn-outline-secondary {% if current_status == 'all' %}active{% endif %}">
-                    All ({{ stats.total }})
-                </a>
-                <a href="?status=active" class="btn btn-outline-secondary {% if current_status == 'active' %}active{% endif %}">
-                    Active ({{ stats.active }})
-                </a>
-                <a href="?status=expired" class="btn btn-outline-secondary {% if current_status == 'expired' %}active{% endif %}">
-                    Expired ({{ stats.expired }})
-                </a>
-            </div>
+<div class="ad-metrics ad-metrics--4">
+    <div class="ad-metric ad-metric--tone ad-tone-violet">
+        <span class="ad-metric__icon"><i class="isax isax-volume-high"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ stats.total }}</div>
+            <div class="ad-metric__label">All announcements</div>
+            <div class="ad-metric__meta">published to date</div>
         </div>
     </div>
-    <div class="col-md-4">
-        <form method="get" class="mb-3">
-            <div class="input-icon">
-                <span class="input-icon-addon">
-                    <i class="isax isax-search-normal-14"></i>
-                </span>
-                <input type="text" name="search" class="form-control form-control-md" placeholder="Search announcements" value="{{ search_query }}">
-            </div>
-        </form>
+    <div class="ad-metric ad-metric--tone ad-tone-mint">
+        <span class="ad-metric__icon"><i class="isax isax-tick-circle"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ stats.active }}</div>
+            <div class="ad-metric__label">Active</div>
+            <div class="ad-metric__meta">currently showing</div>
+        </div>
+    </div>
+    <div class="ad-metric ad-metric--tone ad-tone-amber">
+        <span class="ad-metric__icon"><i class="isax isax-timer-1"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ stats.expiring_soon }}</div>
+            <div class="ad-metric__label">Expiring soon</div>
+            <div class="ad-metric__meta">within seven days</div>
+        </div>
+    </div>
+    <div class="ad-metric ad-metric--tone ad-tone-rose">
+        <span class="ad-metric__icon"><i class="isax isax-close-circle"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ stats.expired }}</div>
+            <div class="ad-metric__label">Expired</div>
+            <div class="ad-metric__meta">no longer shown</div>
+        </div>
     </div>
 </div>
 
-<div class="table-responsive custom-table">
-    <table class="table">
-        <thead class="thead-light">
+<nav class="ad-subnav">
+    <a href="{% querystring status='all' page=None %}" class="ad-subnav__link {% if current_status == 'all' %}is-active{% endif %}">All ({{ stats.total }})</a>
+    <a href="{% querystring status='active' page=None %}" class="ad-subnav__link {% if current_status == 'active' %}is-active{% endif %}">Active ({{ stats.active }})</a>
+    <a href="{% querystring status='expired' page=None %}" class="ad-subnav__link {% if current_status == 'expired' %}is-active{% endif %}">Expired ({{ stats.expired }})</a>
+</nav>
+
+<form method="get" action="{% url 'admins:announcements' %}" class="ad-filters">
+    <input type="hidden" name="status" value="{{ current_status }}">
+    <div class="ad-filters__grid">
+        <div class="ad-filters__field ad-filters__field--wide">
+            <label class="form-label" for="f-search">Search</label>
+            <div class="ad-search">
+                <i class="isax isax-search-normal-1"></i>
+                <input type="text" id="f-search" name="search" class="form-control"
+                       placeholder="Title or content" value="{{ search_query }}">
+            </div>
+        </div>
+        <div class="ad-filters__actions">
+            <button type="submit" class="btn btn-primary"><i class="isax isax-filter-search"></i>Search</button>
+            <a href="{% url 'admins:announcements' %}" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </div>
+</form>
+
+<section class="ad-card">
+    <div class="ad-card__head">
+        <div class="ad-card__title"><i class="isax isax-volume-high"></i>Published announcements</div>
+        {% if announcements %}
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-ad-expand-all="#announcementsTable">Expand all</button>
+        {% endif %}
+    </div>
+
+    {% if announcements %}
+    <table class="ad-table ad-table--expandable" id="announcementsTable">
+        <thead>
             <tr>
-                <th>Date</th>
                 <th>Announcement</th>
-                <th>Target</th>
-                <th>Priority</th>
-                <th>Status</th>
-                <th>Reads</th>
-                <th></th>
+                <th class="ad-col-md ad-hide-sm">Audience</th>
+                <th class="ad-col-sm ad-hide-sm">Priority</th>
+                <th class="ad-col-md ad-hide-sm">Window</th>
+                <th class="ad-col-xs is-right">Reads</th>
+                <th class="ad-col-sm">Status</th>
+                <th class="ad-col-actions ad-hide-xs"><span class="visually-hidden">Actions</span></th>
+                <th class="ad-col-chevron"><span class="visually-hidden">Details</span></th>
             </tr>
         </thead>
         <tbody>
             {% for announcement in announcements %}
-            <tr>
-                <td>{{ announcement.created_at|date:"d M Y" }}</td>
+            <tr class="ad-row">
                 <td>
-                    <div>
-                        <h6 class="mb-1">
-                            <a href="javascript:void(0);" data-bs-toggle="modal" data-bs-target="#view_announcement_{{ announcement.id }}">
-                                {{ announcement.title }}
-                            </a>
-                        </h6>
-                        <p class="text-muted mb-0 small">{{ announcement.content|truncatewords:10 }}</p>
+                    <div class="ad-cellstack">
+                        <div class="ad-cell-primary">{{ announcement.title }}</div>
+                        <div class="ad-cell-secondary">{{ announcement.content|truncatewords:14 }}</div>
                     </div>
                 </td>
-                <td>
-                    <span class="target-badge target-{{ announcement.target_audience }}">
-                        {{ announcement.get_target_audience_display }}
-                    </span>
+                <td class="ad-hide-sm">
+                    <span class="ad-badge ad-badge--plain">{{ announcement.get_target_audience_display }}</span>
+                </td>
+                <td class="ad-hide-sm">
+                    {% if announcement.priority == 'high' %}<span class="ad-badge ad-badge--neg">High</span>
+                    {% elif announcement.priority == 'medium' %}<span class="ad-badge ad-badge--info">Medium</span>
+                    {% else %}<span class="ad-badge">Low</span>{% endif %}
+                </td>
+                <td class="ad-hide-sm">
+                    <div class="ad-cell-primary">{{ announcement.created_at|date:"M d, Y" }}</div>
+                    <div class="ad-cell-secondary">until {{ announcement.expires_at|date:"M d, Y" }}</div>
+                </td>
+                <td class="is-right">
+                    <div class="ad-cell-primary">{{ announcement.read_count }}</div>
                 </td>
                 <td>
-                    <span class="priority-badge priority-{{ announcement.priority }}">
-                        {{ announcement.get_priority_display }}
-                    </span>
+                    {% if announcement.is_expired %}<span class="ad-badge ad-badge--neg">Expired</span>
+                    {% elif announcement.is_active %}<span class="ad-badge ad-badge--pos">Active</span>
+                    {% else %}<span class="ad-badge">Inactive</span>{% endif %}
                 </td>
-                <td>
-                    {% if announcement.is_expired %}
-                    <span class="badge badge-sm bg-danger d-inline-flex align-items-center">
-                        <i class="fa-solid fa-circle fs-5 me-1"></i>Expired
-                    </span>
-                    {% elif announcement.is_active %}
-                    <span class="badge badge-sm bg-success d-inline-flex align-items-center">
-                        <i class="fa-solid fa-circle fs-5 me-1"></i>Active
-                    </span>
-                    {% else %}
-                    <span class="badge badge-sm bg-secondary d-inline-flex align-items-center">
-                        <i class="fa-solid fa-circle fs-5 me-1"></i>Inactive
-                    </span>
-                    {% endif %}
-                </td>
-                <td>
-                    <span class="text-muted">{{ announcement.reads.count }}</span>
-                </td>
-                <td>
-                    <div class="d-flex align-items-center">
-                        <a href="javascript:void(0);" class="d-inline-flex fs-14 me-2 action-icon" data-bs-toggle="modal" data-bs-target="#view_announcement_{{ announcement.id }}">
-                            <i class="isax isax-eye"></i>
-                        </a>
-                        <a href="javascript:void(0);" class="d-inline-flex fs-14 me-2 action-icon" data-bs-toggle="modal" data-bs-target="#edit_announcement_{{ announcement.id }}">
-                            <i class="isax isax-edit-2"></i>
-                        </a>
-                        <form method="post" action="{% url 'admins:delete_announcement' announcement.id %}" style="display: inline;">
-                            {% csrf_token %}
-                            <button type="submit" class="btn btn-link p-0 d-inline-flex fs-14 action-icon text-danger" onclick="return confirm('Are you sure you want to delete this announcement?')">
-                                <i class="isax isax-trash"></i>
-                            </button>
-                        </form>
+                <td class="ad-hide-xs is-center">
+                    <div class="dropdown">
+                        <button class="ad-iconbtn" type="button" data-bs-toggle="dropdown" aria-label="Announcement actions">
+                            <i class="fas fa-ellipsis-vertical"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <button type="button" class="dropdown-item" data-bs-toggle="modal" data-bs-target="#edit_announcement_{{ announcement.id }}">
+                                    <i class="isax isax-edit-2"></i>Edit
+                                </button>
+                            </li>
+                            <li>
+                                <form method="post" action="{% url 'admins:toggle_announcement_status' announcement.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item">
+                                        <i class="isax isax-refresh"></i>{% if announcement.is_active %}Deactivate{% else %}Activate{% endif %}
+                                    </button>
+                                </form>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form method="post" action="{% url 'admins:delete_announcement' announcement.id %}"
+                                      data-ad-confirm="Delete this announcement?">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="isax isax-trash"></i>Delete
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
                     </div>
                 </td>
+                <td class="is-center"><span class="ad-chevron"><i class="isax isax-arrow-down-1"></i></span></td>
             </tr>
-            
-            <div class="modal fade" id="view_announcement_{{ announcement.id }}">
-                <div class="modal-dialog modal-dialog-centered modal-lg">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="fw-bold">Announcement Details</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            <tr class="ad-rowdetail" hidden>
+                <td colspan="8">
+                    <div class="ad-rowdetail__inner">
+                        <div class="ad-facts">
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Audience</div>
+                                <div class="ad-fact__value">{{ announcement.get_target_audience_display }}</div>
+                            </div>
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Priority</div>
+                                <div class="ad-fact__value">{{ announcement.get_priority_display }}</div>
+                            </div>
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Created</div>
+                                <div class="ad-fact__value">{{ announcement.created_at|date:"M d, Y g:i A" }}</div>
+                            </div>
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Expires</div>
+                                <div class="ad-fact__value">{{ announcement.expires_at|date:"M d, Y g:i A" }}</div>
+                            </div>
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Read by</div>
+                                <div class="ad-fact__value">{{ announcement.read_count }} user{{ announcement.read_count|pluralize }}</div>
+                            </div>
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Email notification</div>
+                                <div class="ad-fact__value">
+                                    {% if announcement.email_sent %}Sent {{ announcement.email_sent_at|date:"M d, Y g:i A" }}
+                                    {% elif announcement.send_email %}Queued
+                                    {% else %}Not sent{% endif %}
+                                </div>
+                            </div>
+                            <div class="ad-fact" style="grid-column:1/-1">
+                                <div class="ad-fact__label">Content</div>
+                                <div class="ad-fact__value">{{ announcement.content|linebreaksbr }}</div>
+                            </div>
                         </div>
-                        <div class="modal-body">
-                            <div class="mb-3">
-                                <h6 class="mb-1">Title</h6>
-                                <p>{{ announcement.title }}</p>
-                            </div>
-                            <div class="mb-3">
-                                <h6 class="mb-1">Content</h6>
-                                <p>{{ announcement.content|linebreaks }}</p>
-                            </div>
-                            <div class="row mb-3">
-                                <div class="col-md-6">
-                                    <h6 class="mb-1">Target Audience</h6>
-                                    <p><span class="target-badge target-{{ announcement.target_audience }}">{{ announcement.get_target_audience_display }}</span></p>
-                                </div>
-                                <div class="col-md-6">
-                                    <h6 class="mb-1">Priority</h6>
-                                    <p><span class="priority-badge priority-{{ announcement.priority }}">{{ announcement.get_priority_display }}</span></p>
-                                </div>
-                            </div>
-                            <div class="row mb-3">
-                                <div class="col-md-6">
-                                    <h6 class="mb-1">Created</h6>
-                                    <p>{{ announcement.created_at|date:"d M Y, h:i A" }}</p>
-                                </div>
-                                <div class="col-md-6">
-                                    <h6 class="mb-1">Expires</h6>
-                                    <p>{{ announcement.expires_at|date:"d M Y, h:i A" }}</p>
-                                </div>
-                            </div>
-                            <div class="mb-3">
-                                <h6 class="mb-1">Email Notification</h6>
-                                <p>
-                                    {% if announcement.email_sent %}
-                                    <span class="badge bg-success">Sent on {{ announcement.email_sent_at|date:"d M Y, h:i A" }}</span>
-                                    {% elif announcement.send_email %}
-                                    <span class="badge bg-warning">Pending</span>
-                                    {% else %}
-                                    <span class="badge bg-secondary">Not Sent</span>
-                                    {% endif %}
-                                </p>
-                            </div>
-                            <div class="mb-0">
-                                <h6 class="mb-1">Read By</h6>
-                                <p>{{ announcement.reads.count }} users</p>
-                            </div>
+                        <div class="ad-rowdetail__actions">
+                            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#edit_announcement_{{ announcement.id }}">
+                                <i class="isax isax-edit-2"></i>Edit announcement
+                            </button>
+                            <form method="post" action="{% url 'admins:toggle_announcement_status' announcement.id %}">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-secondary btn-sm">
+                                    <i class="isax isax-refresh"></i>{% if announcement.is_active %}Deactivate{% else %}Activate{% endif %}
+                                </button>
+                            </form>
                         </div>
                     </div>
-                </div>
-            </div>
-            
-            <div class="modal fade" id="edit_announcement_{{ announcement.id }}">
-                <div class="modal-dialog modal-dialog-centered modal-lg">
-                    <div class="modal-content">
-                        <div class="modal-header">
-                            <h5 class="fw-bold">Edit Announcement</h5>
-                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                        </div>
-                        <form method="post" action="{% url 'admins:edit_announcement' announcement.id %}">
-                            {% csrf_token %}
-                            <div class="modal-body">
-                                <div class="row">
-                                    <div class="col-md-12">
-                                        <div class="mb-3">
-                                            <label class="form-label">Title <span class="text-danger">*</span></label>
-                                            <input type="text" name="title" class="form-control" value="{{ announcement.title }}" required>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-12">
-                                        <div class="mb-3">
-                                            <label class="form-label">Content <span class="text-danger">*</span></label>
-                                            <textarea name="content" class="form-control" rows="5" required>{{ announcement.content }}</textarea>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="mb-3">
-                                            <label class="form-label">Target Audience <span class="text-danger">*</span></label>
-                                            <select name="target_audience" class="form-select" required>
-                                                <option value="all" {% if announcement.target_audience == 'all' %}selected{% endif %}>All (Public)</option>
-                                                <option value="students" {% if announcement.target_audience == 'students' %}selected{% endif %}>Students Only</option>
-                                                <option value="instructors" {% if announcement.target_audience == 'instructors' %}selected{% endif %}>Instructors Only</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="mb-3">
-                                            <label class="form-label">Priority</label>
-                                            <select name="priority" class="form-select">
-                                                <option value="low" {% if announcement.priority == 'low' %}selected{% endif %}>Low</option>
-                                                <option value="medium" {% if announcement.priority == 'medium' %}selected{% endif %}>Medium</option>
-                                                <option value="high" {% if announcement.priority == 'high' %}selected{% endif %}>High</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="mb-3">
-                                            <label class="form-label">Expires At</label>
-                                            <input type="datetime-local" name="expires_at" class="form-control" value="{{ announcement.expires_at|date:'Y-m-d\TH:i' }}">
-                                        </div>
-                                    </div>
-                                    <div class="col-md-6">
-                                        <div class="mb-3">
-                                            <label class="form-label">Status</label>
-                                            <select name="is_active" class="form-select">
-                                                <option value="1" {% if announcement.is_active %}selected{% endif %}>Active</option>
-                                                <option value="0" {% if not announcement.is_active %}selected{% endif %}>Inactive</option>
-                                            </select>
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div class="modal-footer">
-                                <button class="btn bg-gray-100 rounded-pill me-2" type="button" data-bs-dismiss="modal">Cancel</button>
-                                <button class="btn btn-secondary rounded-pill" type="submit">Save Changes</button>
-                            </div>
-                        </form>
-                    </div>
-                </div>
-            </div>
-            {% empty %}
-            <tr>
-                <td colspan="7" class="text-center py-4">
-                    <i class="isax isax-message-text fs-1 text-muted mb-3 d-block"></i>
-                    <p class="text-muted">No announcements found</p>
                 </td>
             </tr>
             {% endfor %}
         </tbody>
     </table>
-</div>
 
-{% if announcements.has_other_pages %}
-<div class="d-flex justify-content-center mt-4">
-    <ul class="pagination">
-        {% if announcements.has_previous %}
-        <li class="page-item">
-            <a class="page-link" href="?page={{ announcements.previous_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_status != 'all' %}&status={{ current_status }}{% endif %}">
-                <i class="fas fa-angle-left"></i>
-            </a>
-        </li>
-        {% endif %}
-        
-        {% for num in announcements.paginator.page_range %}
-            {% if announcements.number == num %}
-            <li class="page-item active"><a class="page-link" href="javascript:void(0)">{{ num }}</a></li>
-            {% elif num > announcements.number|add:'-3' and num < announcements.number|add:'3' %}
-            <li class="page-item"><a class="page-link" href="?page={{ num }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_status != 'all' %}&status={{ current_status }}{% endif %}">{{ num }}</a></li>
+    {% include 'dashboards/pager.html' with page=announcements noun="announcements" %}
+
+    {% else %}
+    <div class="ad-empty">
+        <i class="isax isax-volume-high"></i>
+        <div class="ad-empty__title">No announcements found</div>
+        <p class="ad-empty__text">
+            {% if search_query or current_status != 'all' %}
+                Nothing matches these filters.
+            {% else %}
+                Publish an announcement to reach students and instructors.
             {% endif %}
-        {% endfor %}
-        
-        {% if announcements.has_next %}
-        <li class="page-item">
-            <a class="page-link" href="?page={{ announcements.next_page_number }}{% if search_query %}&search={{ search_query }}{% endif %}{% if current_status != 'all' %}&status={{ current_status }}{% endif %}">
-                <i class="fas fa-angle-right"></i>
-            </a>
-        </li>
-        {% endif %}
-    </ul>
-</div>
-{% endif %}
+        </p>
+        <div class="ad-empty__actions">
+            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#add_announcement">
+                <i class="isax isax-add-circle"></i>New announcement
+            </button>
+        </div>
+    </div>
+    {% endif %}
+</section>
 
-<div class="modal fade" id="add_announcement">
+{% for announcement in announcements %}
+<div class="modal fade" id="edit_announcement_{{ announcement.id }}" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="fw-bold">Create Announcement</h5>
+                <h5 class="modal-title">Edit announcement</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" action="{% url 'admins:edit_announcement' announcement.id %}">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label">Title <span class="text-danger">*</span></label>
+                            <input type="text" name="title" class="form-control" value="{{ announcement.title }}" required>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label">Content <span class="text-danger">*</span></label>
+                            <textarea name="content" class="form-control" rows="5" required>{{ announcement.content }}</textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Audience <span class="text-danger">*</span></label>
+                            <select name="target_audience" class="form-select" required>
+                                <option value="all" {% if announcement.target_audience == 'all' %}selected{% endif %}>Everyone</option>
+                                <option value="students" {% if announcement.target_audience == 'students' %}selected{% endif %}>Students only</option>
+                                <option value="instructors" {% if announcement.target_audience == 'instructors' %}selected{% endif %}>Instructors only</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Priority</label>
+                            <select name="priority" class="form-select">
+                                <option value="low" {% if announcement.priority == 'low' %}selected{% endif %}>Low</option>
+                                <option value="medium" {% if announcement.priority == 'medium' %}selected{% endif %}>Medium</option>
+                                <option value="high" {% if announcement.priority == 'high' %}selected{% endif %}>High</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Expires at</label>
+                            <input type="datetime-local" name="expires_at" class="form-control" value="{{ announcement.expires_at|date:'Y-m-d\TH:i' }}">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label">Status</label>
+                            <select name="is_active" class="form-select">
+                                <option value="1" {% if announcement.is_active %}selected{% endif %}>Active</option>
+                                <option value="0" {% if not announcement.is_active %}selected{% endif %}>Inactive</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="isax isax-tick-circle"></i>Save changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+{% endfor %}
+
+<div class="modal fade" id="add_announcement" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">New announcement</h5>
                 <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form method="post" action="{% url 'admins:create_announcement' %}">
                 {% csrf_token %}
                 <div class="modal-body">
-                    <div class="row">
-                        <div class="col-md-12">
-                            <div class="mb-3">
-                                <label class="form-label">Title <span class="text-danger">*</span></label>
-                                <input type="text" name="title" class="form-control" required>
-                            </div>
+                    <div class="row g-3">
+                        <div class="col-12">
+                            <label class="form-label" for="a-title">Title <span class="text-danger">*</span></label>
+                            <input type="text" id="a-title" name="title" class="form-control" required>
                         </div>
-                        <div class="col-md-12">
-                            <div class="mb-3">
-                                <label class="form-label">Content <span class="text-danger">*</span></label>
-                                <textarea name="content" class="form-control" rows="5" required></textarea>
-                            </div>
+                        <div class="col-12">
+                            <label class="form-label" for="a-content">Content <span class="text-danger">*</span></label>
+                            <textarea id="a-content" name="content" class="form-control" rows="5" required></textarea>
                         </div>
                         <div class="col-md-6">
-                            <div class="mb-3">
-                                <label class="form-label">Target Audience <span class="text-danger">*</span></label>
-                                <select name="target_audience" class="form-select" required>
-                                    <option value="all">All (Public)</option>
-                                    <option value="students">Students Only</option>
-                                    <option value="instructors">Instructors Only</option>
-                                </select>
-                            </div>
+                            <label class="form-label" for="a-audience">Audience <span class="text-danger">*</span></label>
+                            <select name="target_audience" id="a-audience" class="form-select" required>
+                                <option value="all">Everyone</option>
+                                <option value="students">Students only</option>
+                                <option value="instructors">Instructors only</option>
+                            </select>
                         </div>
                         <div class="col-md-6">
-                            <div class="mb-3">
-                                <label class="form-label">Priority</label>
-                                <select name="priority" class="form-select">
-                                    <option value="low">Low</option>
-                                    <option value="medium" selected>Medium</option>
-                                    <option value="high">High</option>
-                                </select>
-                            </div>
+                            <label class="form-label" for="a-priority">Priority</label>
+                            <select name="priority" id="a-priority" class="form-select">
+                                <option value="low">Low</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="high">High</option>
+                            </select>
                         </div>
-                        <div class="col-md-12">
-                            <div class="mb-3">
-                                <label class="form-label">Expires At</label>
-                                <input type="datetime-local" name="expires_at" class="form-control" value="{{ default_expiry|date:'Y-m-d\TH:i' }}">
-                                <small class="text-muted">Default: 30 days from now</small>
-                            </div>
-                        </div>
-                        <div class="col-md-12" style="display: none;">
-                            <div class="form-check">
-                                <input type="checkbox" name="send_email" class="form-check-input" id="sendEmail">
-                                <label class="form-check-label" for="sendEmail">
-                                    Send email notification to target audience
-                                </label>
-                            </div>
+                        <div class="col-12">
+                            <label class="form-label" for="a-expires">Expires at</label>
+                            <input type="datetime-local" id="a-expires" name="expires_at" class="form-control" value="{{ default_expiry|date:'Y-m-d\TH:i' }}">
+                            <div class="form-text">Defaults to 30 days from now.</div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn bg-gray-100 rounded-pill me-2" type="button" data-bs-dismiss="modal">Cancel</button>
-                    <button class="btn btn-secondary rounded-pill" type="submit">Create Announcement</button>
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="isax isax-add-circle"></i>Publish</button>
                 </div>
             </form>
         </div>
     </div>
 </div>
 
-{% endblock %}
-
-{% block extra_js %}
-<script src="{% static 'plugins/select2/js/select2.min.js' %}"></script>
 {% endblock %}

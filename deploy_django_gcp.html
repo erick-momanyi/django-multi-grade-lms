@@ -1,0 +1,2098 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Django on Google Cloud Compute Engine - Deployment Guide</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        primary: '#0ea5e9',
+                        secondary: '#10b981',
+                        dark: '#1e293b',
+                        light: '#f8fafc',
+                        accent: '#8b5cf6',
+                        warning: '#f59e0b',
+                        danger: '#ef4444',
+                        gcp: '#4285f4',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        .code-block {
+            position: relative;
+            background-color: #0f172a;
+            border: 1px solid #1e293b;
+            border-radius: 0.5rem;
+            padding: 2.25rem 1rem 1rem;
+            margin: 0.75rem 0 1rem;
+            overflow-x: auto;
+            color: #f8fafc;
+        }
+        .code-block pre {
+            font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+            font-size: 0.82rem;
+            line-height: 1.65;
+            white-space: pre-wrap;
+            word-break: break-word;
+        }
+        .code-label {
+            position: absolute;
+            top: 0.5rem;
+            left: 1rem;
+            font-size: 0.68rem;
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            color: #64748b;
+            font-family: ui-monospace, monospace;
+        }
+        .copy-btn {
+            position: absolute;
+            top: 0.4rem;
+            right: 0.4rem;
+            padding: 0.35rem 0.5rem;
+            border-radius: 0.375rem;
+            background-color: #1e293b;
+            color: #cbd5e1;
+            transition: all 0.15s;
+        }
+        .copy-btn:hover { background-color: #334155; color: #fff; }
+        .copy-btn.is-done { background-color: #10b981; color: #fff; }
+        .tok {
+            color: #fbbf24;
+            font-weight: 600;
+            background-color: rgba(251, 191, 36, 0.09);
+            border-radius: 3px;
+            padding: 0 2px;
+        }
+        .tok.is-empty {
+            color: #fca5a5;
+            background-color: rgba(239, 68, 68, 0.12);
+        }
+        .step-item {
+            border-left: 2px solid #0ea5e9;
+            padding-left: 1.5rem;
+            margin-bottom: 2rem;
+            position: relative;
+        }
+        .step-item::before {
+            content: '';
+            position: absolute;
+            width: 1rem;
+            height: 1rem;
+            border-radius: 50%;
+            background-color: #0ea5e9;
+            left: -0.5rem;
+            top: 0.25rem;
+        }
+        .step-item.is-done::before { background-color: #10b981; }
+        .field label {
+            display: block;
+            font-size: 0.72rem;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: #94a3b8;
+            margin-bottom: 0.3rem;
+        }
+        .field input, .field select {
+            width: 100%;
+            background-color: #0f172a;
+            border: 1px solid #334155;
+            border-radius: 0.4rem;
+            padding: 0.5rem 0.65rem;
+            color: #f8fafc;
+            font-size: 0.85rem;
+            font-family: ui-monospace, monospace;
+        }
+        .field input:focus, .field select:focus {
+            outline: none;
+            border-color: #0ea5e9;
+            box-shadow: 0 0 0 2px rgba(14, 165, 233, 0.2);
+        }
+        .field .hint { font-size: 0.7rem; color: #64748b; margin-top: 0.2rem; }
+        /* one card per engine - picking one reveals only its settings */
+        .engine-tab {
+            display: block;
+            padding: 0.8rem 0.95rem;
+            text-align: left;
+            border: 1px solid #334155;
+            border-radius: 0.6rem;
+            background-color: #0f172a;
+            color: #cbd5e1;
+            transition: all 0.15s;
+        }
+        .engine-tab:hover { border-color: #475569; }
+        .engine-tab-name {
+            display: block;
+            font-weight: 600;
+            font-size: 0.9rem;
+            color: #f8fafc;
+        }
+        .engine-tab-desc {
+            display: block;
+            margin-top: 0.2rem;
+            font-size: 0.72rem;
+            line-height: 1.35;
+            color: #64748b;
+        }
+        .engine-tab.is-active {
+            border-color: #0ea5e9;
+            background-color: rgba(14, 165, 233, 0.12);
+            box-shadow: 0 0 0 1px #0ea5e9;
+        }
+        .engine-tab.is-active .engine-tab-name { color: #38bdf8; }
+        .engine-tab.is-active .engine-tab-desc { color: #94a3b8; }
+        [hidden] { display: none !important; }
+        .stepcheck { accent-color: #10b981; width: 1rem; height: 1rem; cursor: pointer; }
+        html { scroll-behavior: smooth; scroll-padding-top: 5rem; }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-slate-900 to-slate-800 text-light min-h-screen">
+
+<header class="bg-gradient-to-r from-gcp to-accent py-8 px-6 shadow-lg">
+    <div class="container mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+        <div>
+            <h1 class="text-3xl md:text-4xl font-bold text-white mb-2">
+                <i class="fab fa-google mr-2"></i> Django &rarr; Compute Engine
+            </h1>
+            <p class="text-white/80 text-lg">Provision with the gcloud CLI, deploy with a git SSH deploy key.</p>
+        </div>
+        <div class="bg-white/10 backdrop-blur-sm p-4 rounded-lg">
+            <p class="text-white/70 text-xs uppercase tracking-wide">Target</p>
+            <p class="text-white font-bold font-mono text-sm" id="targetSummary">&mdash;</p>
+        </div>
+    </div>
+</header>
+
+<nav class="bg-dark sticky top-0 z-20 shadow-md">
+    <div class="container mx-auto px-6 py-3 flex justify-between items-center gap-4 overflow-x-auto">
+        <div class="flex space-x-4 text-sm whitespace-nowrap">
+            <a href="#config" class="text-white hover:text-primary transition">Variables</a>
+            <a href="#preflight" class="text-white hover:text-primary transition">Pre-flight</a>
+            <a href="#provision" class="text-white hover:text-primary transition">Provision</a>
+            <a href="#connect" class="text-white hover:text-primary transition">Connect</a>
+            <a href="#server" class="text-white hover:text-primary transition">Server</a>
+            <a href="#database" class="text-white hover:text-primary transition">Database</a>
+            <a href="#deploykey" class="text-white hover:text-primary transition">Deploy key</a>
+            <a href="#django" class="text-white hover:text-primary transition">Django</a>
+            <a href="#gunicorn" class="text-white hover:text-primary transition">Gunicorn</a>
+            <a href="#nginx" class="text-white hover:text-primary transition">Nginx</a>
+            <a href="#https" class="text-white hover:text-primary transition">HTTPS</a>
+            <a href="#redeploy" class="text-white hover:text-primary transition">Redeploy</a>
+            <a href="#troubleshoot" class="text-white hover:text-primary transition">Troubleshoot</a>
+        </div>
+        <span class="text-xs font-mono px-2 py-1 rounded bg-white/10 text-white whitespace-nowrap" id="engineBadge">&mdash;</span>
+    </div>
+</nav>
+
+<main class="container mx-auto px-6 py-10">
+
+    <section id="config" class="mb-16">
+        <div class="bg-slate-800/60 backdrop-blur-sm rounded-xl p-6 shadow-xl border border-slate-700">
+            <div class="flex flex-wrap items-center justify-between gap-3 mb-2">
+                <h2 class="text-2xl font-bold text-primary flex items-center">
+                    <i class="fas fa-cogs mr-2"></i> Your variables
+                </h2>
+                <div class="flex gap-2">
+                    <button type="button" id="resetBtn" class="text-xs px-3 py-2 rounded-lg bg-slate-700 hover:bg-slate-600 transition">
+                        <i class="fas fa-undo mr-1"></i> Reset defaults
+                    </button>
+                    <button type="button" id="clearBtn" class="text-xs px-3 py-2 rounded-lg bg-danger/20 text-red-300 hover:bg-danger/30 transition">
+                        <i class="fas fa-eraser mr-1"></i> Clear secrets
+                    </button>
+                </div>
+            </div>
+            <p class="text-gray-400 text-sm mb-6">
+                Fill these in once and every command below rewrites itself. Values stay in this browser
+                (<span class="font-mono text-xs">localStorage</span>) &mdash; nothing is uploaded anywhere.
+            </p>
+
+            <h3 class="text-sm font-semibold text-gcp uppercase tracking-wide mb-3"><i class="fab fa-google mr-1"></i> Google Cloud</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+                <div class="field">
+                    <label for="f_project">Project ID</label>
+                    <input id="f_project" data-var="PROJECT_ID" placeholder="my-project-441203">
+                    <p class="hint">The project <em>ID</em>, not its display name.</p>
+                </div>
+                <div class="field">
+                    <label for="f_instance">Instance name</label>
+                    <input id="f_instance" data-var="INSTANCE" placeholder="web-1">
+                    <p class="hint">Lowercase letters, digits and hyphens.</p>
+                </div>
+                <div class="field">
+                    <label for="f_zone">Zone</label>
+                    <input id="f_zone" data-var="ZONE" placeholder="us-central1-a" list="zoneList">
+                    <datalist id="zoneList">
+                        <option value="us-central1-a"></option>
+                        <option value="us-east1-b"></option>
+                        <option value="us-west1-a"></option>
+                        <option value="europe-west1-b"></option>
+                        <option value="europe-west2-a"></option>
+                        <option value="africa-south1-a"></option>
+                        <option value="asia-southeast1-a"></option>
+                    </datalist>
+                    <p class="hint">Region is derived: <span class="font-mono text-amber-400" id="derivedRegion">&mdash;</span></p>
+                </div>
+                <div class="field">
+                    <label for="f_machine">Machine type</label>
+                    <select id="f_machine" data-var="MACHINE_TYPE">
+                        <option value="e2-micro">e2-micro (2 vCPU burst, 1 GB)</option>
+                        <option value="e2-small">e2-small (2 vCPU burst, 2 GB)</option>
+                        <option value="e2-medium">e2-medium (2 vCPU, 4 GB)</option>
+                        <option value="e2-standard-2">e2-standard-2 (2 vCPU, 8 GB)</option>
+                    </select>
+                </div>
+                <div class="field">
+                    <label for="f_disk">Boot disk (GB)</label>
+                    <input id="f_disk" data-var="DISK_SIZE" placeholder="20">
+                </div>
+                <div class="field">
+                    <label for="f_address">Static IP name</label>
+                    <input id="f_address" data-var="ADDRESS_NAME" placeholder="web-1-ip">
+                    <p class="hint">Reserved before the VM so the DNS record never moves.</p>
+                </div>
+            </div>
+
+            <h3 class="text-sm font-semibold text-accent uppercase tracking-wide mb-3"><i class="fas fa-globe mr-1"></i> Site</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+                <div class="field">
+                    <label for="f_site">Site / domain name</label>
+                    <input id="f_site" data-var="SITE" placeholder="example.com">
+                    <p class="hint">Used for the directory, socket, service and nginx server_name.</p>
+                </div>
+                <div class="field">
+                    <label for="f_user">Linux / SSH user</label>
+                    <input id="f_user" data-var="SSH_USER" placeholder="your_user">
+                    <p class="hint">Google derives this from your account: <span class="font-mono">first.last@x.com</span> becomes <span class="font-mono">first_last</span>.</p>
+                </div>
+                <div class="field">
+                    <label for="f_module">Django project module</label>
+                    <input id="f_module" data-var="DJANGO_MODULE" placeholder="config">
+                    <p class="hint">The package holding <span class="font-mono">wsgi.py</span> and <span class="font-mono">settings.py</span>.</p>
+                </div>
+                <div class="field">
+                    <label for="f_email">Admin email (Let's Encrypt)</label>
+                    <input id="f_email" data-var="ADMIN_EMAIL" placeholder="you@example.com">
+                </div>
+                <div class="field">
+                    <label for="f_tz">Server timezone</label>
+                    <input id="f_tz" data-var="TIMEZONE" placeholder="UTC">
+                    <p class="hint">Match <span class="font-mono">TIME_ZONE</span> in settings.py.</p>
+                </div>
+                <div class="field">
+                    <label for="f_port">Test port</label>
+                    <input id="f_port" data-var="TEST_PORT" placeholder="8000">
+                    <p class="hint">Used only for the pre-nginx smoke test.</p>
+                </div>
+            </div>
+
+            <h3 class="text-sm font-semibold text-warning uppercase tracking-wide mb-3"><i class="fas fa-code-branch mr-1"></i> Git repository</h3>
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-8">
+                <div class="field">
+                    <label for="f_githost">Git host</label>
+                    <input id="f_githost" data-var="GIT_HOST" placeholder="github.com" list="hostList">
+                    <datalist id="hostList">
+                        <option value="github.com"></option>
+                        <option value="gitlab.com"></option>
+                        <option value="bitbucket.org"></option>
+                    </datalist>
+                </div>
+                <div class="field">
+                    <label for="f_gitowner">Owner / organisation</label>
+                    <input id="f_gitowner" data-var="GIT_OWNER" placeholder="your-username">
+                </div>
+                <div class="field">
+                    <label for="f_repo">Repository name</label>
+                    <input id="f_repo" data-var="REPO_NAME" placeholder="myrepo">
+                    <p class="hint">Clone URL: <span class="font-mono text-amber-400" data-inline="GIT_SSH_URL">&mdash;</span></p>
+                </div>
+                <div class="field">
+                    <label for="f_branch">Branch to deploy</label>
+                    <input id="f_branch" data-var="BRANCH" placeholder="main">
+                </div>
+                <div class="field">
+                    <label for="f_keyfile">Deploy key filename</label>
+                    <input id="f_keyfile" data-var="KEY_FILE" placeholder="id_ed25519_deploy">
+                    <p class="hint">Generated on the VM under <span class="font-mono">~/.ssh/</span>.</p>
+                </div>
+            </div>
+
+            <h3 class="text-sm font-semibold text-secondary uppercase tracking-wide mb-3"><i class="fas fa-database mr-1"></i> Database</h3>
+            <p class="text-gray-400 text-sm mb-3">
+                Pick one. Only that engine's settings appear below, and every command in the guide follows the choice.
+            </p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-6" id="engineTabs" role="radiogroup" aria-label="Database engine">
+                <button type="button" class="engine-tab" data-engine="postgres" role="radio" aria-checked="true">
+                    <span class="engine-tab-name"><i class="fas fa-database mr-2"></i>PostgreSQL</span>
+                    <span class="engine-tab-desc">The usual production choice. Handles concurrent writes properly.</span>
+                </button>
+                <button type="button" class="engine-tab" data-engine="mysql" role="radio" aria-checked="false">
+                    <span class="engine-tab-name"><i class="fas fa-layer-group mr-2"></i>MySQL / MariaDB</span>
+                    <span class="engine-tab-desc">Equally solid. Pick it if you already run MySQL elsewhere.</span>
+                </button>
+                <button type="button" class="engine-tab" data-engine="sqlite" role="radio" aria-checked="false">
+                    <span class="engine-tab-name"><i class="fas fa-file mr-2"></i>SQLite</span>
+                    <span class="engine-tab-desc">One file, no server. Fine for low traffic; back it up yourself.</span>
+                </button>
+            </div>
+
+            <!-- server-backed engines share the same connection settings -->
+            <div id="dbFieldsServer" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                <div class="field">
+                    <label for="f_dbname">Database name</label>
+                    <input id="f_dbname" data-var="DB_NAME" placeholder="myapp">
+                </div>
+                <div class="field">
+                    <label for="f_dbuser">Database user</label>
+                    <input id="f_dbuser" data-var="DB_USER" placeholder="myapp_user">
+                </div>
+                <div class="field">
+                    <label for="f_dbpass">Database password</label>
+                    <div class="relative">
+                        <input id="f_dbpass" data-var="DB_PASSWORD" type="password" placeholder="a long random string" autocomplete="new-password">
+                        <button type="button" id="pwToggle" class="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs px-1" aria-label="Show password">
+                            <i class="fas fa-eye"></i>
+                        </button>
+                    </div>
+                </div>
+                <div class="field">
+                    <label for="f_dbhost">Database host</label>
+                    <input id="f_dbhost" data-var="DB_HOST" placeholder="127.0.0.1">
+                    <p class="hint">Same VM, so loopback.</p>
+                </div>
+                <div class="field">
+                    <label for="f_dbport">Database port</label>
+                    <input id="f_dbport" data-var="DB_PORT" placeholder="5432">
+                    <p class="hint">Switches with the engine unless you change it.</p>
+                </div>
+                <div class="field" data-engine="postgres">
+                    <label for="f_pgver">PostgreSQL major version</label>
+                    <input id="f_pgver" data-var="PG_VERSION" placeholder="14">
+                    <p class="hint">Ubuntu 22.04 ships 14, 24.04 ships 16.</p>
+                </div>
+            </div>
+
+            <!-- SQLite has exactly one setting: where the file lives -->
+            <div id="dbFieldsSqlite">
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 mb-4">
+                    <div class="field">
+                        <label for="f_dbfile">Database filename</label>
+                        <input id="f_dbfile" data-var="DB_FILE" placeholder="db.sqlite3">
+                        <p class="hint">Sits in the project root: <span class="font-mono text-amber-400" data-inline="DB_PATH">&mdash;</span></p>
+                    </div>
+                </div>
+                <div class="bg-primary/10 border-l-4 border-primary p-4 rounded-r-lg">
+                    <p class="text-sky-300 text-sm">
+                        <i class="fas fa-info-circle mr-2"></i>
+                        <strong>No server, no user, no password.</strong> There is nothing else to configure &mdash;
+                        the file is created by <span class="font-mono">migrate</span> in section 7. Because it lives
+                        outside git, it survives every deploy, and it is yours alone to back up.
+                    </p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= PRE-FLIGHT -->
+    <section id="preflight" class="mb-16">
+        <div class="flex items-center mb-6">
+            <div class="bg-warning p-3 rounded-full mr-4"><i class="fas fa-clipboard-check text-white text-xl"></i></div>
+            <h2 class="text-3xl font-bold text-white">1 &middot; Prepare the project</h2>
+        </div>
+
+        <div class="step-item" data-step="pf1">
+            <h3 class="text-xl font-semibold text-warning mb-2">Requirements file</h3>
+            <p class="text-gray-300 mb-2">
+                The VM installs exactly what this file lists, so it must include the WSGI server and your database
+                driver. Confirm both are present, then commit it.
+            </p>
+            <div class="code-block">
+                <span class="code-label">local &middot; requirements.txt</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>gunicorn
+{{DB_DRIVER_LINE}}</pre>
+            </div>
+            <p class="text-gray-400 text-sm">Or freeze whatever your working virtualenv already has:</p>
+            <div class="code-block">
+                <span class="code-label">local &middot; Command Prompt</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>pip freeze &gt; requirements.txt</pre>
+            </div>
+        </div>
+
+        <div class="step-item" data-step="pf2">
+            <h3 class="text-xl font-semibold text-warning mb-2">Production settings</h3>
+            <p class="text-gray-300 mb-2">
+                Edit <span class="font-mono">{{DJANGO_MODULE}}/settings.py</span> so the app answers on your domain
+                and knows where static files land:
+            </p>
+            <div class="code-block">
+                <span class="code-label">local &middot; settings.py</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>DEBUG = False
+
+ALLOWED_HOSTS = ['{{SITE}}', 'www.{{SITE}}']
+CSRF_TRUSTED_ORIGINS = ['https://{{SITE}}', 'https://www.{{SITE}}']
+
+# nginx terminates TLS and proxies over a unix socket
+SECURE_PROXY_SSL_HEADER = ('HTTP_X_FORWARDED_PROTO', 'https')
+
+TIME_ZONE = '{{TIMEZONE}}'
+
+STATIC_ROOT = BASE_DIR / 'static'
+MEDIA_ROOT = BASE_DIR / 'media'</pre>
+            </div>
+        </div>
+
+        <div class="step-item" data-step="pf2b">
+            <h3 class="text-xl font-semibold text-warning mb-2">Secret key and other credentials</h3>
+            <p class="text-gray-300 mb-2">
+                The <span class="font-mono">SECRET_KEY</span> that <span class="font-mono">startproject</span> generated
+                is in your repository, so treat it as public. Signed cookies, session tokens and password reset
+                links are all derived from it &mdash; issue a fresh one for production and read it, along with any
+                other credential, from the environment:
+            </p>
+            <div class="code-block">
+                <span class="code-label">local &middot; settings.py</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>import os
+
+SECRET_KEY = os.environ['DJANGO_SECRET_KEY']          # fail loudly if absent
+EMAIL_HOST_PASSWORD = os.environ.get('EMAIL_HOST_PASSWORD', '')</pre>
+            </div>
+            <p class="text-gray-300 mt-3 mb-2">Generate one, then put it where only the service can read it:</p>
+            <div class="code-block">
+                <span class="code-label">on the VM</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>python3 -c "import secrets; print(secrets.token_urlsafe(64))"
+
+sudo tee /etc/{{SITE}}.env &gt; /dev/null &lt;&lt;'EOF'
+DJANGO_SECRET_KEY=paste-the-value-here
+EMAIL_HOST_PASSWORD=your-smtp-password
+EOF
+sudo chown root:{{SSH_USER}} /etc/{{SITE}}.env
+sudo chmod 640 /etc/{{SITE}}.env</pre>
+            </div>
+            <p class="text-gray-300 mt-3">
+                Add <span class="font-mono">EnvironmentFile=/etc/{{SITE}}.env</span> to the
+                <span class="font-mono">[Service]</span> block of the unit in section 8, and systemd will pass these
+                to gunicorn. Values with spaces need quoting; there is no shell here, so
+                <span class="font-mono">$OTHER</span> is not expanded.
+            </p>
+            <div class="bg-danger/15 border-l-4 border-danger p-4 rounded-r-lg text-sm text-red-200 mt-3">
+                <i class="fas fa-triangle-exclamation mr-2"></i>
+                <strong>A key already pushed is a key already leaked.</strong> Rotating it logs everyone out and
+                invalidates outstanding password-reset links, which is the point. Scrubbing it from git history is
+                a separate job &mdash; and not a substitute for rotating.
+            </div>
+        </div>
+
+        <div class="step-item" data-step="pf3">
+            <h3 class="text-xl font-semibold text-warning mb-2">Database configuration</h3>
+            <p class="text-gray-300 mb-2">The block for <span class="font-mono text-amber-400" data-inline="ENGINE_LABEL">&mdash;</span>:</p>
+            <div class="code-block">
+                <span class="code-label">local &middot; settings.py</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>{{DATABASES_BLOCK}}</pre>
+            </div>
+            <div class="bg-slate-700/40 p-3 rounded-lg text-sm text-gray-300" data-engine="postgres mysql">
+                <i class="fas fa-lightbulb text-warning mr-2"></i>
+                This puts the database password in a file that git tracks. If that is not acceptable for your
+                repository, keep <span class="font-mono">settings.py</span> out of it and place that file on the
+                server by hand instead.
+            </div>
+        </div>
+
+        <div class="step-item" data-step="pf4">
+            <h3 class="text-xl font-semibold text-warning mb-2">Push the branch you are deploying</h3>
+            <p class="text-gray-300 mb-2">
+                The VM pulls from <span class="font-mono text-amber-400" data-inline="GIT_SSH_URL">&mdash;</span>, so
+                whatever you deploy has to be on <span class="font-mono">{{BRANCH}}</span> first.
+            </p>
+            <div class="code-block">
+                <span class="code-label">local &middot; Command Prompt</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>git add -A
+git commit -m "Prepare for deployment"
+git push origin {{BRANCH}}</pre>
+            </div>
+            <div class="bg-slate-700/40 p-3 rounded-lg text-sm text-gray-300">
+                <i class="fas fa-lightbulb text-warning mr-2"></i>
+                Check <span class="font-mono">.gitignore</span> before pushing. Anything the server needs must be
+                committed; anything it must not receive (local database files, virtualenv, collected static) should
+                stay excluded.
+            </div>
+        </div>
+
+        <div class="step-item" data-step="pf5">
+            <h3 class="text-xl font-semibold text-warning mb-2">Install and authenticate the gcloud CLI</h3>
+            <p class="text-gray-300 mb-2">
+                Download the installer from
+                <a href="https://cloud.google.com/sdk/docs/install" target="_blank" class="text-primary underline">cloud.google.com/sdk</a>,
+                then from Command Prompt:
+            </p>
+            <div class="code-block">
+                <span class="code-label">local &middot; Command Prompt</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>gcloud version
+gcloud auth login
+gcloud config set project {{PROJECT_ID}}
+gcloud config set compute/zone {{ZONE}}
+gcloud services enable compute.googleapis.com</pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= PROVISION -->
+    <section id="provision" class="mb-16">
+        <div class="flex items-center mb-6">
+            <div class="bg-gcp p-3 rounded-full mr-4"><i class="fas fa-server text-white text-xl"></i></div>
+            <h2 class="text-3xl font-bold text-white">2 &middot; Provision the VM</h2>
+        </div>
+
+        <div class="step-item" data-step="pv1">
+            <h3 class="text-xl font-semibold text-gcp mb-2">Reserve a static external IP first</h3>
+            <p class="text-gray-300 mb-2">
+                Do this before creating the instance, so the address is attached at birth and your DNS record never
+                has to change even if you rebuild the VM.
+            </p>
+            <div class="code-block">
+                <span class="code-label">local &middot; Command Prompt</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>gcloud compute addresses create {{ADDRESS_NAME}} --project={{PROJECT_ID}} --region={{REGION}}
+
+gcloud compute addresses describe {{ADDRESS_NAME}} --project={{PROJECT_ID}} --region={{REGION}} --format="get(address)"</pre>
+            </div>
+            <p class="text-gray-400 text-sm">
+                The second command prints the bare IP. Keep it &mdash; it is your DNS record and your PuTTY host.
+            </p>
+        </div>
+
+        <div class="step-item" data-step="pv2">
+            <h3 class="text-xl font-semibold text-gcp mb-2">Create the instance</h3>
+            <p class="text-gray-300 mb-2">Kept on one line, because Command Prompt continuations are fragile:</p>
+            <div class="code-block">
+                <span class="code-label">local &middot; Command Prompt</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>gcloud compute instances create {{INSTANCE}} --project={{PROJECT_ID}} --zone={{ZONE}} --machine-type={{MACHINE_TYPE}} --image-family=ubuntu-2204-lts --image-project=ubuntu-os-cloud --boot-disk-size={{DISK_SIZE}}GB --boot-disk-type=pd-balanced --address={{ADDRESS_NAME}} --tags=http-server,https-server</pre>
+            </div>
+            <div class="bg-slate-700/40 p-3 rounded-lg text-sm text-gray-300">
+                <i class="fas fa-lightbulb text-warning mr-2"></i>
+                If gcloud rejects <span class="font-mono">--address={{ADDRESS_NAME}}</span> because it wants a literal
+                address, pass the IP printed in step 2.1 instead.
+            </div>
+        </div>
+
+        <div class="step-item" data-step="pv3">
+            <h3 class="text-xl font-semibold text-gcp mb-2">Open ports 80 and 443</h3>
+            <p class="text-gray-300 mb-2">
+                The <span class="font-mono">default</span> network usually already has these rules. Check before
+                creating duplicates:
+            </p>
+            <div class="code-block">
+                <span class="code-label">local &middot; Command Prompt</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>gcloud compute firewall-rules list --project={{PROJECT_ID}}</pre>
+            </div>
+            <p class="text-gray-300 mb-2">Only if they are missing:</p>
+            <div class="code-block">
+                <span class="code-label">local &middot; Command Prompt</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>gcloud compute firewall-rules create default-allow-http --project={{PROJECT_ID}} --network=default --direction=INGRESS --action=allow --rules=tcp:80 --source-ranges=0.0.0.0/0 --target-tags=http-server
+
+gcloud compute firewall-rules create default-allow-https --project={{PROJECT_ID}} --network=default --direction=INGRESS --action=allow --rules=tcp:443 --source-ranges=0.0.0.0/0 --target-tags=https-server</pre>
+            </div>
+            <div class="bg-warning/15 border-l-4 border-warning p-3 rounded-r-lg text-sm text-amber-200" data-engine="postgres mysql">
+                <i class="fas fa-shield-alt mr-2"></i>
+                Do not open port {{DB_PORT}} to the internet. The database runs on this same VM and listens on
+                loopback only, so it needs no firewall rule at all.
+            </div>
+        </div>
+
+        <div class="step-item" data-step="pv4">
+            <h3 class="text-xl font-semibold text-gcp mb-2">Point DNS at the VM</h3>
+            <p class="text-gray-300 mb-2">
+                At your registrar, create these records using the reserved IP. Certbot in section 10 fails until this
+                resolves.
+            </p>
+            <div class="code-block">
+                <span class="code-label">DNS records</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>A     {{SITE}}         -&gt;  &lt;reserved-ip&gt;
+A     www.{{SITE}}     -&gt;  &lt;reserved-ip&gt;</pre>
+            </div>
+            <div class="code-block">
+                <span class="code-label">local &middot; Command Prompt</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>nslookup {{SITE}}</pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- =========================================================== CONNECT -->
+    <section id="connect" class="mb-16">
+        <div class="flex items-center mb-6">
+            <div class="bg-primary p-3 rounded-full mr-4"><i class="fas fa-plug text-white text-xl"></i></div>
+            <h2 class="text-3xl font-bold text-white">3 &middot; Connect with PuTTY</h2>
+        </div>
+
+        <p class="text-gray-300 mb-6">
+            Compute Engine authenticates SSH with a key you register against the project. PuTTY does not read
+            OpenSSH keys, so generate the pair with PuTTYgen and hand Google the public half.
+        </p>
+
+        <div class="step-item" data-step="cn1">
+            <h3 class="text-xl font-semibold text-primary mb-2">Generate the key in PuTTYgen</h3>
+            <ol class="text-gray-300 text-sm list-decimal ml-5 space-y-1 mb-3">
+                <li>Open <strong>PuTTYgen</strong>, choose <strong>EdDSA / Ed25519</strong> (or RSA 2048+), click <strong>Generate</strong> and wiggle the mouse.</li>
+                <li>Set <strong>Key comment</strong> to exactly <span class="font-mono text-amber-400">{{SSH_USER}}</span>. Google reads this field to decide which Linux account the key belongs to.</li>
+                <li>Optionally set a passphrase, then <strong>Save private key</strong> as <span class="font-mono">{{SSH_USER}}.ppk</span>.</li>
+                <li>Copy the whole <strong>"Public key for pasting into OpenSSH authorized_keys file"</strong> box &mdash; not the contents of the saved <span class="font-mono">.pub</span> file, which is in a different format.</li>
+            </ol>
+            <div class="bg-warning/15 border-l-4 border-warning p-3 rounded-r-lg text-sm text-amber-200">
+                <i class="fas fa-exclamation-triangle mr-2"></i>
+                The key comment must match the username you want. A mismatch creates a different Linux account, and
+                every path in this guide then points at the wrong home directory.
+            </div>
+        </div>
+
+        <div class="step-item" data-step="cn2">
+            <h3 class="text-xl font-semibold text-primary mb-2">Register the public key</h3>
+            <p class="text-gray-300 mb-2">
+                In the Cloud Console: <span class="font-mono">Compute Engine &rarr; Metadata &rarr; SSH keys &rarr; Add SSH key</span>,
+                paste, save. It applies to every VM in the project.
+            </p>
+            <p class="text-gray-300 mb-2">Or from Command Prompt, adding it to this one instance:</p>
+            <div class="code-block">
+                <span class="code-label">local &middot; Command Prompt</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>gcloud compute instances add-metadata {{INSTANCE}} --project={{PROJECT_ID}} --zone={{ZONE}} --metadata-from-file ssh-keys=keys.txt</pre>
+            </div>
+            <p class="text-gray-400 text-sm mb-2">
+                where <span class="font-mono">keys.txt</span> is one line, username first, then the pasted key:
+            </p>
+            <div class="code-block">
+                <span class="code-label">keys.txt</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>{{SSH_USER}}:ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAA... {{SSH_USER}}</pre>
+            </div>
+        </div>
+
+        <div class="step-item" data-step="cn3">
+            <h3 class="text-xl font-semibold text-primary mb-2">Open the session</h3>
+            <ol class="text-gray-300 text-sm list-decimal ml-5 space-y-1 mb-3">
+                <li><strong>Host Name</strong>: <span class="font-mono text-amber-400">{{SSH_USER}}@&lt;reserved-ip&gt;</span>, port 22.</li>
+                <li><strong>Connection &rarr; SSH &rarr; Auth &rarr; Credentials</strong>: browse to your <span class="font-mono">{{SSH_USER}}.ppk</span>.</li>
+                <li>Back on <strong>Session</strong>, type <span class="font-mono">{{SITE}}</span> under Saved Sessions and click <strong>Save</strong> so you can reconnect in one click.</li>
+                <li><strong>Open</strong>, then accept the host key fingerprint on first connect.</li>
+            </ol>
+            <p class="text-gray-400 text-sm">
+                Every block below labelled <span class="font-mono">on the VM</span> is typed into this PuTTY window.
+                Paste with a right-click.
+            </p>
+        </div>
+
+        <div class="step-item" data-step="cn4">
+            <h3 class="text-xl font-semibold text-primary mb-2">Fallback if PuTTY will not connect</h3>
+            <p class="text-gray-300 mb-2">
+                gcloud has its own SSH client that handles key generation and registration on its own. It is the
+                quickest way to prove the VM is reachable:
+            </p>
+            <div class="code-block">
+                <span class="code-label">local &middot; Command Prompt</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>gcloud compute ssh {{INSTANCE}} --project={{PROJECT_ID}} --zone={{ZONE}}</pre>
+            </div>
+            <p class="text-gray-400 text-sm">
+                Note the username in the prompt &mdash; that is your real
+                <span class="font-mono text-amber-400" data-inline="SSH_USER">&mdash;</span>. If it differs from what
+                you entered above, correct the field and every path below updates.
+            </p>
+        </div>
+    </section>
+
+    <!-- ============================================================ SERVER -->
+    <section id="server" class="mb-16">
+        <div class="flex items-center mb-6">
+            <div class="bg-primary p-3 rounded-full mr-4"><i class="fas fa-cogs text-white text-xl"></i></div>
+            <h2 class="text-3xl font-bold text-white">4 &middot; Base server setup</h2>
+        </div>
+
+        <div class="step-item" data-step="sv1">
+            <h3 class="text-xl font-semibold text-primary mb-2">Update and install packages</h3>
+            <p class="text-gray-300 mb-2">Tailored to <span class="font-mono text-amber-400" data-inline="ENGINE_LABEL">&mdash;</span>:</p>
+            <div class="code-block">
+                <span class="code-label">on the VM</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>sudo apt update &amp;&amp; sudo apt -y upgrade
+sudo apt -y install {{APT_PACKAGES}}</pre>
+            </div>
+        </div>
+
+        <div class="step-item" data-step="sv2">
+            <h3 class="text-xl font-semibold text-primary mb-2">Timezone and swap</h3>
+            <p class="text-gray-300 mb-2">
+                Match the app timezone, and add swap &mdash; a 1&ndash;2 GB VM can run out of memory during
+                <span class="font-mono">pip install</span> without it.
+            </p>
+            <div class="code-block">
+                <span class="code-label">on the VM</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>sudo timedatectl set-timezone {{TIMEZONE}}
+
+sudo fallocate -l 2G /swapfile
+sudo chmod 600 /swapfile
+sudo mkswap /swapfile
+sudo swapon /swapfile
+echo '/swapfile none swap sw 0 0' | sudo tee -a /etc/fstab
+free -h</pre>
+            </div>
+        </div>
+
+        <div class="step-item" data-step="sv3">
+            <h3 class="text-xl font-semibold text-primary mb-2">Directory layout and permissions</h3>
+            <p class="text-gray-300 mb-2">
+                The virtualenv sits beside <span class="font-mono">htdocs</span>; the clone lands inside it in
+                section 6.
+            </p>
+            <div class="code-block">
+                <span class="code-label">on the VM</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>mkdir -p ~/htdocs
+python3 -m venv ~/vEnv
+~/vEnv/bin/python -m pip install --upgrade pip
+
+sudo chmod o+x /home/{{SSH_USER}}
+sudo usermod -aG www-data {{SSH_USER}}</pre>
+            </div>
+            <div class="bg-warning/15 border-l-4 border-warning p-3 rounded-r-lg text-sm text-amber-200">
+                <i class="fas fa-exclamation-triangle mr-2"></i>
+                nginx runs as <span class="font-mono">www-data</span> and must be able to traverse your home directory
+                to reach the static files. Skipping <span class="font-mono">chmod o+x</span> is the most common cause
+                of a working gunicorn and a 403 on every asset.
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================== DATABASE -->
+    <section id="database" class="mb-16">
+        <div class="flex items-center mb-6">
+            <div class="bg-secondary p-3 rounded-full mr-4"><i class="fas fa-database text-white text-xl"></i></div>
+            <h2 class="text-3xl font-bold text-white">5 &middot; Database</h2>
+        </div>
+
+        <div data-engine="postgres">
+            <div class="step-item" data-step="pg1">
+                <h3 class="text-xl font-semibold text-secondary mb-2">Create the role and database</h3>
+                <div class="code-block">
+                    <span class="code-label">on the VM</span>
+                    <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                    <pre data-tpl>sudo -u postgres psql</pre>
+                </div>
+                <p class="text-gray-300 mb-2">Then at the <span class="font-mono">postgres=#</span> prompt:</p>
+                <div class="code-block">
+                    <span class="code-label">psql</span>
+                    <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                    <pre data-tpl>CREATE USER {{DB_USER}} WITH PASSWORD '{{DB_PASSWORD}}';
+CREATE DATABASE {{DB_NAME}} OWNER {{DB_USER}};
+
+ALTER ROLE {{DB_USER}} SET client_encoding TO 'utf8';
+ALTER ROLE {{DB_USER}} SET default_transaction_isolation TO 'read committed';
+ALTER ROLE {{DB_USER}} SET timezone TO 'UTC';
+GRANT ALL PRIVILEGES ON DATABASE {{DB_NAME}} TO {{DB_USER}};
+\c {{DB_NAME}}
+GRANT ALL ON SCHEMA public TO {{DB_USER}};
+\q</pre>
+                </div>
+                <div class="bg-slate-700/40 p-3 rounded-lg text-sm text-gray-300">
+                    <i class="fas fa-lightbulb text-warning mr-2"></i>
+                    The <span class="font-mono">GRANT ALL ON SCHEMA public</span> line matters on PostgreSQL 15 and
+                    later, where non-owners lost the implicit right to create tables in
+                    <span class="font-mono">public</span>.
+                </div>
+            </div>
+
+            <div class="step-item" data-step="pg2">
+                <h3 class="text-xl font-semibold text-secondary mb-2">Confirm it listens on loopback only</h3>
+                <div class="code-block">
+                    <span class="code-label">on the VM</span>
+                    <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                    <pre data-tpl>sudo grep -E "^listen_addresses|^port" /etc/postgresql/{{PG_VERSION}}/main/postgresql.conf
+sudo ss -plnt | grep {{DB_PORT}}</pre>
+                </div>
+                <p class="text-gray-400 text-sm">
+                    The default <span class="font-mono">listen_addresses = 'localhost'</span> is what you want.
+                </p>
+            </div>
+
+            <div class="step-item" data-step="pg3">
+                <h3 class="text-xl font-semibold text-secondary mb-2">Test the credentials</h3>
+                <div class="code-block">
+                    <span class="code-label">on the VM</span>
+                    <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                    <pre data-tpl>psql -h {{DB_HOST}} -p {{DB_PORT}} -U {{DB_USER}} -d {{DB_NAME}} -c "\conninfo"</pre>
+                </div>
+            </div>
+
+            <div class="step-item" data-step="pg4">
+                <h3 class="text-xl font-semibold text-secondary mb-2">Optional: restore an existing dump</h3>
+                <p class="text-gray-300 mb-2">Copy the file up from your machine, then load it:</p>
+                <div class="code-block">
+                    <span class="code-label">local &middot; Command Prompt</span>
+                    <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                    <pre data-tpl>gcloud compute scp backup.sql {{INSTANCE}}:~/ --project={{PROJECT_ID}} --zone={{ZONE}}</pre>
+                </div>
+                <div class="code-block">
+                    <span class="code-label">on the VM</span>
+                    <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                    <pre data-tpl>psql -h {{DB_HOST}} -U {{DB_USER}} -d {{DB_NAME}} -f ~/backup.sql</pre>
+                </div>
+                <p class="text-gray-400 text-sm">
+                    PuTTY has no file transfer of its own; use <span class="font-mono">pscp</span> from the PuTTY
+                    suite or <span class="font-mono">gcloud compute scp</span> as above.
+                </p>
+            </div>
+        </div>
+
+        <div data-engine="mysql">
+            <div class="step-item" data-step="my1">
+                <h3 class="text-xl font-semibold text-secondary mb-2">Secure the server</h3>
+                <div class="code-block">
+                    <span class="code-label">on the VM</span>
+                    <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                    <pre data-tpl>sudo systemctl enable --now mysql
+sudo mysql_secure_installation</pre>
+                </div>
+                <p class="text-gray-400 text-sm">
+                    Answer yes to removing anonymous users, the test database and remote root login.
+                </p>
+            </div>
+
+            <div class="step-item" data-step="my2">
+                <h3 class="text-xl font-semibold text-secondary mb-2">Create the database and user</h3>
+                <div class="code-block">
+                    <span class="code-label">on the VM</span>
+                    <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                    <pre data-tpl>sudo mysql</pre>
+                </div>
+                <div class="code-block">
+                    <span class="code-label">mysql</span>
+                    <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                    <pre data-tpl>CREATE DATABASE {{DB_NAME}} CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
+CREATE USER '{{DB_USER}}'@'localhost' IDENTIFIED BY '{{DB_PASSWORD}}';
+GRANT ALL PRIVILEGES ON {{DB_NAME}}.* TO '{{DB_USER}}'@'localhost';
+FLUSH PRIVILEGES;
+EXIT;</pre>
+                </div>
+                <div class="bg-slate-700/40 p-3 rounded-lg text-sm text-gray-300">
+                    <i class="fas fa-lightbulb text-warning mr-2"></i>
+                    <span class="font-mono">utf8mb4</span> is not optional. Plain <span class="font-mono">utf8</span>
+                    in MySQL is three-byte and rejects anything outside the basic plane, emoji included.
+                </div>
+            </div>
+
+            <div class="step-item" data-step="my3">
+                <h3 class="text-xl font-semibold text-secondary mb-2">Strict mode</h3>
+                <p class="text-gray-300 mb-2">Django warns on every start without it. Add a drop-in:</p>
+                <div class="code-block">
+                    <span class="code-label">on the VM</span>
+                    <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                    <pre data-tpl>sudo tee /etc/mysql/conf.d/django.cnf &gt; /dev/null &lt;&lt;'EOF'
+[mysqld]
+sql_mode = STRICT_TRANS_TABLES,NO_ZERO_IN_DATE,NO_ZERO_DATE,ERROR_FOR_DIVISION_BY_ZERO,NO_ENGINE_SUBSTITUTION
+character-set-server = utf8mb4
+collation-server = utf8mb4_unicode_ci
+bind-address = 127.0.0.1
+EOF
+
+sudo systemctl restart mysql</pre>
+                </div>
+            </div>
+
+            <div class="step-item" data-step="my4">
+                <h3 class="text-xl font-semibold text-secondary mb-2">Test the credentials</h3>
+                <div class="code-block">
+                    <span class="code-label">on the VM</span>
+                    <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                    <pre data-tpl>mysql -h {{DB_HOST}} -P {{DB_PORT}} -u {{DB_USER}} -p {{DB_NAME}} -e "SELECT VERSION();"</pre>
+                </div>
+            </div>
+        </div>
+
+        <div data-engine="sqlite">
+            <div class="bg-primary/10 border-l-4 border-primary p-4 rounded-r-lg mb-8">
+                <p class="text-sky-300 text-sm">
+                    <i class="fas fa-info-circle mr-2"></i>
+                    <strong>Nothing to install.</strong> No server, no user, no password. The file is created by
+                    <span class="font-mono">migrate</span> in section 7. These steps are only about permissions and
+                    keeping the data alive.
+                </p>
+            </div>
+
+            <div class="step-item" data-step="sq1">
+                <h3 class="text-xl font-semibold text-secondary mb-2">Permissions on the database file</h3>
+                <p class="text-gray-300 mb-2">
+                    SQLite writes its journal beside the file, so the worker needs write access to the
+                    <strong>directory</strong>, not just the database. Run this after the first
+                    <span class="font-mono">migrate</span>:
+                </p>
+                <div class="code-block">
+                    <span class="code-label">on the VM</span>
+                    <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                    <pre data-tpl>cd {{APP_DIR}}
+sudo chown {{SSH_USER}}:www-data {{DB_FILE}} .
+chmod 664 {{DB_FILE}}
+chmod 775 .
+ls -l {{DB_FILE}}</pre>
+                </div>
+            </div>
+
+            <div class="step-item" data-step="sq2">
+                <h3 class="text-xl font-semibold text-secondary mb-2">Turn on WAL mode</h3>
+                <p class="text-gray-300 mb-2">
+                    With several gunicorn workers you will otherwise hit
+                    <span class="font-mono">database is locked</span> under the default rollback journal:
+                </p>
+                <div class="code-block">
+                    <span class="code-label">on the VM</span>
+                    <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                    <pre data-tpl>sqlite3 {{DB_PATH}} "PRAGMA journal_mode=WAL;"</pre>
+                </div>
+                <div class="bg-warning/15 border-l-4 border-warning p-4 rounded-r-lg text-sm text-amber-200">
+                    <i class="fas fa-exclamation-triangle mr-2"></i>
+                    <strong>Know the tradeoff.</strong> The file lives on the VM boot disk and is not in git, so it is
+                    absent from every clone and pull. Delete the instance and the data goes with it. Back it up.
+                </div>
+            </div>
+
+            <div class="step-item" data-step="sq3">
+                <h3 class="text-xl font-semibold text-secondary mb-2">Nightly backup off the box</h3>
+                <div class="code-block">
+                    <span class="code-label">on the VM</span>
+                    <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                    <pre data-tpl>mkdir -p ~/backups
+
+# a consistent copy, safe to run while the site is live
+sqlite3 {{DB_PATH}} ".backup '/home/{{SSH_USER}}/backups/db-$(date +%F).sqlite3'"</pre>
+                </div>
+                <p class="text-gray-300 mb-2">Pull a copy down to your machine whenever you like:</p>
+                <div class="code-block">
+                    <span class="code-label">local &middot; Command Prompt</span>
+                    <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                    <pre data-tpl>gcloud compute scp --recurse {{INSTANCE}}:~/backups backups --project={{PROJECT_ID}} --zone={{ZONE}}</pre>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= DEPLOY KEY -->
+    <section id="deploykey" class="mb-16">
+        <div class="flex items-center mb-6">
+            <div class="bg-accent p-3 rounded-full mr-4"><i class="fas fa-key text-white text-xl"></i></div>
+            <h2 class="text-3xl font-bold text-white">6 &middot; Deploy key and clone</h2>
+        </div>
+
+        <div class="bg-accent/15 border-l-4 border-accent p-4 rounded-r-lg mb-8">
+            <p class="text-purple-200 text-sm">
+                <i class="fas fa-info-circle mr-2"></i>
+                A deploy key is an SSH key granted access to <strong>one repository</strong> rather than to your whole
+                account. It is generated on the VM, and the private half never leaves it &mdash; so a compromised
+                server exposes only this repository, and read-only at that.
+            </p>
+        </div>
+
+        <div class="step-item" data-step="dk1">
+            <h3 class="text-xl font-semibold text-accent mb-2">Generate the key on the VM</h3>
+            <p class="text-gray-300 mb-2">
+                No passphrase: an unattended <span class="font-mono">git fetch</span> cannot answer a prompt.
+            </p>
+            <div class="code-block">
+                <span class="code-label">on the VM</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>ssh-keygen -t ed25519 -C "deploy@{{SITE}}" -f ~/.ssh/{{KEY_FILE}} -N ""
+chmod 600 ~/.ssh/{{KEY_FILE}}</pre>
+            </div>
+        </div>
+
+        <div class="step-item" data-step="dk2">
+            <h3 class="text-xl font-semibold text-accent mb-2">Show the public half</h3>
+            <div class="code-block">
+                <span class="code-label">on the VM</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>cat ~/.ssh/{{KEY_FILE}}.pub</pre>
+            </div>
+            <p class="text-gray-400 text-sm">
+                Select the output in PuTTY to copy it &mdash; selecting <em>is</em> copying, there is no Ctrl+C. It is
+                one line beginning <span class="font-mono">ssh-ed25519</span>.
+            </p>
+        </div>
+
+        <div class="step-item" data-step="dk3">
+            <h3 class="text-xl font-semibold text-accent mb-2">Add it to the repository</h3>
+            <p class="text-gray-300 mb-2">
+                On <span class="font-mono text-amber-400" data-inline="GIT_HOST">&mdash;</span>, add it to the
+                repository itself, not to your user account:
+            </p>
+            <ul class="text-gray-300 text-sm list-disc ml-5 space-y-1 mb-3">
+                <li><strong>GitHub</strong>: repo &rarr; Settings &rarr; Deploy keys &rarr; Add deploy key. Leave "Allow write access" unticked.</li>
+                <li><strong>GitLab</strong>: repo &rarr; Settings &rarr; Repository &rarr; Deploy keys.</li>
+                <li><strong>Bitbucket</strong>: repo &rarr; Repository settings &rarr; Access keys.</li>
+            </ul>
+            <div class="bg-slate-700/40 p-3 rounded-lg text-sm text-gray-300">
+                <i class="fas fa-lightbulb text-warning mr-2"></i>
+                Title it after the server, e.g. <span class="font-mono">{{INSTANCE}} ({{SITE}})</span>, so you know
+                what you are revoking later. A given key can only be a deploy key on one repository at a time.
+            </div>
+        </div>
+
+        <div class="step-item" data-step="dk4">
+            <h3 class="text-xl font-semibold text-accent mb-2">Tell SSH to use that key for this host</h3>
+            <p class="text-gray-300 mb-2">
+                Without this, git offers the default identity and the host refuses it.
+            </p>
+            <div class="code-block">
+                <span class="code-label">on the VM &middot; ~/.ssh/config</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>cat &gt;&gt; ~/.ssh/config &lt;&lt;'EOF'
+Host {{GIT_HOST}}
+    HostName {{GIT_HOST}}
+    User git
+    IdentityFile ~/.ssh/{{KEY_FILE}}
+    IdentitiesOnly yes
+EOF
+
+chmod 600 ~/.ssh/config</pre>
+            </div>
+        </div>
+
+        <div class="step-item" data-step="dk5">
+            <h3 class="text-xl font-semibold text-accent mb-2">Verify authentication</h3>
+            <div class="code-block">
+                <span class="code-label">on the VM</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>ssh-keyscan {{GIT_HOST}} &gt;&gt; ~/.ssh/known_hosts
+ssh -T git@{{GIT_HOST}}</pre>
+            </div>
+            <p class="text-gray-400 text-sm">
+                Success looks like a greeting naming your repository, or on GitHub
+                <span class="font-mono">"Hi owner/repo! You've successfully authenticated, but GitHub does not provide shell access."</span>
+                That last clause is expected, not an error.
+            </p>
+        </div>
+
+        <div class="step-item" data-step="dk6">
+            <h3 class="text-xl font-semibold text-accent mb-2">Clone the repository</h3>
+            <p class="text-gray-300 mb-2">
+                Cloned into a directory named for the site, so the paths below stay stable no matter what the
+                repository is called:
+            </p>
+            <div class="code-block">
+                <span class="code-label">on the VM</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>git clone --branch {{BRANCH}} {{GIT_SSH_URL}} {{APP_DIR}}
+cd {{APP_DIR}}
+git log --oneline -1</pre>
+            </div>
+            <p class="text-gray-400 text-sm">
+                That last line confirms you have the commit you expect.
+            </p>
+        </div>
+    </section>
+
+    <!-- ============================================================ DJANGO -->
+    <section id="django" class="mb-16">
+        <div class="flex items-center mb-6">
+            <div class="bg-secondary p-3 rounded-full mr-4"><i class="fab fa-python text-white text-xl"></i></div>
+            <h2 class="text-3xl font-bold text-white">7 &middot; Install and initialise Django</h2>
+        </div>
+
+        <div class="step-item" data-step="dj1">
+            <h3 class="text-xl font-semibold text-secondary mb-2">Dependencies</h3>
+            <div class="code-block">
+                <span class="code-label">on the VM</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>source ~/vEnv/bin/activate
+cd {{APP_DIR}}
+pip install -r requirements.txt</pre>
+            </div>
+        </div>
+
+        <div class="step-item" data-step="dj2">
+            <h3 class="text-xl font-semibold text-secondary mb-2">Check, migrate, collect</h3>
+            <div class="code-block">
+                <span class="code-label">on the VM</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>cd {{APP_DIR}}
+python manage.py check --deploy
+python manage.py migrate
+python manage.py collectstatic --noinput</pre>
+            </div>
+            <p class="text-gray-400 text-sm">
+                <span class="font-mono">check --deploy</span> reports weak production settings. Read its warnings
+                before going further.
+            </p>
+        </div>
+
+        <div class="step-item" data-step="dj3">
+            <h3 class="text-xl font-semibold text-secondary mb-2">Create the admin user</h3>
+            <div class="code-block">
+                <span class="code-label">on the VM</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>python manage.py createsuperuser</pre>
+            </div>
+        </div>
+
+        <div class="step-item" data-step="dj4">
+            <h3 class="text-xl font-semibold text-secondary mb-2">Uploaded media</h3>
+            <p class="text-gray-300 mb-2">
+                <span class="font-mono">MEDIA_ROOT</span> holds user uploads and is not in the repository, so a clone
+                never brings it. Create it, and copy across anything the site already had:
+            </p>
+            <div class="code-block">
+                <span class="code-label">on the VM</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>mkdir -p {{APP_DIR}}/media
+sudo chown -R {{SSH_USER}}:www-data {{APP_DIR}}/media
+chmod -R 775 {{APP_DIR}}/media</pre>
+            </div>
+            <div class="code-block">
+                <span class="code-label">local &middot; Command Prompt</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>gcloud compute scp --recurse media {{INSTANCE}}:~/htdocs/{{SITE}}/ --project={{PROJECT_ID}} --zone={{ZONE}}</pre>
+            </div>
+        </div>
+
+        <div class="step-item" data-step="dj5">
+            <h3 class="text-xl font-semibold text-secondary mb-2">Smoke test before wiring nginx</h3>
+            <p class="text-gray-300 mb-2">Prove gunicorn can serve the app over a plain port first:</p>
+            <div class="code-block">
+                <span class="code-label">on the VM</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>cd {{APP_DIR}}
+~/vEnv/bin/gunicorn --bind 127.0.0.1:{{TEST_PORT}} {{DJANGO_MODULE}}.wsgi:application</pre>
+            </div>
+            <p class="text-gray-300 mb-2">Open a second PuTTY window and hit it from inside the VM:</p>
+            <div class="code-block">
+                <span class="code-label">on the VM &middot; second session</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>curl -I http://127.0.0.1:{{TEST_PORT}}/</pre>
+            </div>
+            <p class="text-gray-400 text-sm">
+                A 200 or a 301 means Django is healthy. Press Ctrl+C to stop it. Styling will look broken here
+                because nginx, not gunicorn, serves static files.
+            </p>
+        </div>
+    </section>
+
+    <!-- ========================================================== GUNICORN -->
+    <section id="gunicorn" class="mb-16">
+        <div class="flex items-center mb-6">
+            <div class="bg-primary p-3 rounded-full mr-4"><i class="fas fa-plug text-white text-xl"></i></div>
+            <h2 class="text-3xl font-bold text-white">8 &middot; Gunicorn under systemd</h2>
+        </div>
+
+        <div class="step-item" data-step="gu1">
+            <h3 class="text-xl font-semibold text-primary mb-2">The socket unit</h3>
+            <div class="code-block">
+                <span class="code-label">on the VM &middot; /etc/systemd/system/{{SITE}}.socket</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>sudo tee /etc/systemd/system/{{SITE}}.socket &gt; /dev/null &lt;&lt;'EOF'
+[Unit]
+Description=gunicorn socket for {{SITE}}
+
+[Socket]
+ListenStream=/run/{{SITE}}.sock
+SocketUser=www-data
+SocketMode=0660
+
+[Install]
+WantedBy=sockets.target
+EOF</pre>
+            </div>
+        </div>
+
+        <div class="step-item" data-step="gu2">
+            <h3 class="text-xl font-semibold text-primary mb-2">The service unit</h3>
+            <div class="code-block">
+                <span class="code-label">on the VM &middot; /etc/systemd/system/{{SITE}}.service</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>sudo tee /etc/systemd/system/{{SITE}}.service &gt; /dev/null &lt;&lt;'EOF'
+[Unit]
+Description=gunicorn daemon for {{SITE}}
+Requires={{SITE}}.socket
+After=network.target
+
+[Service]
+User={{SSH_USER}}
+Group=www-data
+WorkingDirectory={{APP_DIR}}
+EnvironmentFile=/etc/{{SITE}}.env
+ExecStart={{VENV_DIR}}/bin/gunicorn \
+          --access-logfile - \
+          --error-logfile - \
+          --workers 3 \
+          --timeout 60 \
+          --bind unix:/run/{{SITE}}.sock \
+          {{DJANGO_MODULE}}.wsgi:application
+ExecReload=/bin/kill -s HUP $MAINPID
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
+EOF</pre>
+            </div>
+        </div>
+
+        <div class="step-item" data-step="gu3">
+            <h3 class="text-xl font-semibold text-primary mb-2">Start and verify</h3>
+            <div class="code-block">
+                <span class="code-label">on the VM</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>sudo systemctl daemon-reload
+sudo systemctl enable --now {{SITE}}.socket
+sudo systemctl status {{SITE}}.socket --no-pager
+
+# the socket is lazy: this first request is what actually starts gunicorn
+curl --unix-socket /run/{{SITE}}.sock -I http://localhost/
+sudo systemctl status {{SITE}}.service --no-pager</pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- ============================================================= NGINX -->
+    <section id="nginx" class="mb-16">
+        <div class="flex items-center mb-6">
+            <div class="bg-secondary p-3 rounded-full mr-4"><i class="fas fa-sitemap text-white text-xl"></i></div>
+            <h2 class="text-3xl font-bold text-white">9 &middot; Nginx</h2>
+        </div>
+
+        <div class="step-item" data-step="ng1">
+            <h3 class="text-xl font-semibold text-secondary mb-2">Server block</h3>
+            <p class="text-gray-300 mb-2">
+                Plain HTTP for now &mdash; certbot rewrites this file in the next section to add TLS and the redirect.
+            </p>
+            <div class="code-block">
+                <span class="code-label">on the VM &middot; /etc/nginx/sites-available/{{SITE}}</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>sudo tee /etc/nginx/sites-available/{{SITE}} &gt; /dev/null &lt;&lt;'EOF'
+server {
+    listen 80;
+    listen [::]:80;
+    server_name {{SITE}} www.{{SITE}};
+
+    client_max_body_size 25M;
+
+    access_log /var/log/nginx/{{SITE}}.access.log;
+    error_log  /var/log/nginx/{{SITE}}.error.log;
+
+    location = /favicon.ico { access_log off; log_not_found off; }
+
+    location /static/ {
+        alias {{APP_DIR}}/static/;
+        expires 30d;
+        add_header Cache-Control "public";
+        access_log off;
+    }
+
+    location /media/ {
+        alias {{APP_DIR}}/media/;
+        expires 30d;
+        add_header Cache-Control "public";
+    }
+
+    location / {
+        include proxy_params;
+        proxy_pass http://unix:/run/{{SITE}}.sock;
+    }
+}
+EOF</pre>
+            </div>
+            <div class="bg-slate-700/40 p-3 rounded-lg text-sm text-gray-300">
+                <i class="fas fa-lightbulb text-warning mr-2"></i>
+                Note the trailing slashes on both <span class="font-mono">location</span> and
+                <span class="font-mono">alias</span>. Drop one and nginx quietly serves 404s for every asset.
+            </div>
+        </div>
+
+        <div class="step-item" data-step="ng2">
+            <h3 class="text-xl font-semibold text-secondary mb-2">Enable it</h3>
+            <div class="code-block">
+                <span class="code-label">on the VM</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>sudo ln -sf /etc/nginx/sites-available/{{SITE}} /etc/nginx/sites-enabled/{{SITE}}
+sudo rm -f /etc/nginx/sites-enabled/default
+sudo nginx -t
+sudo systemctl reload nginx</pre>
+            </div>
+            <p class="text-gray-400 text-sm">
+                Removing the <span class="font-mono">default</span> site stops nginx answering with its welcome page
+                for unmatched hosts. Now load <span class="font-mono">http://{{SITE}}</span> in a browser.
+            </p>
+        </div>
+    </section>
+
+    <!-- ============================================================= HTTPS -->
+    <section id="https" class="mb-16">
+        <div class="flex items-center mb-6">
+            <div class="bg-warning p-3 rounded-full mr-4"><i class="fas fa-lock text-white text-xl"></i></div>
+            <h2 class="text-3xl font-bold text-white">10 &middot; HTTPS with Let's Encrypt</h2>
+        </div>
+
+        <div class="step-item" data-step="ht1">
+            <h3 class="text-xl font-semibold text-warning mb-2">Issue the certificate</h3>
+            <p class="text-gray-300 mb-2">DNS must already resolve to the VM, or the challenge fails.</p>
+            <div class="code-block">
+                <span class="code-label">on the VM</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>sudo apt -y install certbot python3-certbot-nginx
+sudo certbot --nginx -d {{SITE}} -d www.{{SITE}} --agree-tos -m {{ADMIN_EMAIL}} --redirect --no-eff-email</pre>
+            </div>
+        </div>
+
+        <div class="step-item" data-step="ht2">
+            <h3 class="text-xl font-semibold text-warning mb-2">Confirm auto-renewal</h3>
+            <div class="code-block">
+                <span class="code-label">on the VM</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>sudo certbot renew --dry-run
+systemctl list-timers | grep certbot</pre>
+            </div>
+        </div>
+
+        <div class="step-item" data-step="ht3">
+            <h3 class="text-xl font-semibold text-warning mb-2">Final restart and end-to-end check</h3>
+            <div class="code-block">
+                <span class="code-label">on the VM</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>sudo systemctl daemon-reload
+sudo systemctl restart {{SITE}}.socket {{SITE}}.service
+sudo systemctl reload nginx
+curl -I https://{{SITE}}/</pre>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================== REDEPLOY -->
+    <section id="redeploy" class="mb-16">
+        <div class="flex items-center mb-6">
+            <div class="bg-accent p-3 rounded-full mr-4"><i class="fas fa-sync-alt text-white text-xl"></i></div>
+            <h2 class="text-3xl font-bold text-white">11 &middot; Redeploying after a change</h2>
+        </div>
+
+        <div class="step-item" data-step="rd1">
+            <h3 class="text-xl font-semibold text-accent mb-2">Push from your machine</h3>
+            <div class="code-block">
+                <span class="code-label">local &middot; Command Prompt</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>git add -A
+git commit -m "Describe the change"
+git push origin {{BRANCH}}</pre>
+            </div>
+        </div>
+
+        <div class="step-item" data-step="rd2">
+            <h3 class="text-xl font-semibold text-accent mb-2">Take the remote copy, exactly</h3>
+            <p class="text-gray-300 mb-2">
+                <span class="font-mono">git pull</span> is the wrong tool on a live server. It tries to <em>merge</em>,
+                so the moment anything in the working tree has moved &mdash; a file the app rewrote, a stray edit
+                someone made over SSH &mdash; it stops with
+                <span class="font-mono">"Your local changes would be overwritten"</span> or leaves you in a half-merged
+                state at the worst possible time.
+            </p>
+            <p class="text-gray-300 mb-2">
+                Fetch and reset instead. The server keeps no history of its own, so the remote branch is simply the
+                truth:
+            </p>
+            <div class="code-block">
+                <span class="code-label">on the VM</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>cd {{APP_DIR}}
+git fetch origin {{BRANCH}}
+git reset --hard origin/{{BRANCH}}
+~/vEnv/bin/pip install -r requirements.txt
+~/vEnv/bin/python manage.py migrate
+~/vEnv/bin/python manage.py collectstatic --noinput
+sudo systemctl restart {{SITE}}.service
+sudo systemctl reload nginx</pre>
+            </div>
+            <div class="bg-danger/15 border-l-4 border-danger p-4 rounded-r-lg text-sm text-red-200 mb-3">
+                <p class="font-semibold mb-2"><i class="fas fa-exclamation-triangle mr-2"></i> Before you run this even once</p>
+                <p class="mb-2">
+                    <span class="font-mono">reset --hard</span> overwrites every <strong>tracked</strong> file with the
+                    remote version. It leaves <strong>untracked</strong> files alone &mdash; which is exactly what
+                    protects your live data, but only if that data is untracked.
+                </p>
+                <p>
+                    So confirm the database and uploads are <em>not</em> in the repository. If they are, the first
+                    reset replaces the live database with whatever stale copy is committed, and the bookings taken
+                    since are gone.
+                </p>
+            </div>
+            <div class="code-block">
+                <span class="code-label">on the VM &middot; check first</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>cd {{APP_DIR}}
+
+# both of these must print nothing
+git ls-files | grep -E "\.sqlite3|^media/"
+
+# and git must not care that they exist
+git status --short</pre>
+            </div>
+            <p class="text-gray-300 mb-2">
+                If either printed something, stop and untrack it before deploying again:
+            </p>
+            <div class="code-block">
+                <span class="code-label">local &middot; Command Prompt</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>git rm --cached {{DB_FILE}}
+git rm -r --cached media
+echo {{DB_FILE}}&gt;&gt; .gitignore
+echo media/&gt;&gt; .gitignore
+git commit -m "Stop tracking the database and uploads"
+git push origin {{BRANCH}}</pre>
+            </div>
+            <div class="bg-warning/15 border-l-4 border-warning p-3 rounded-r-lg text-sm text-amber-200">
+                <i class="fas fa-exclamation-triangle mr-2"></i>
+                Never pair this with <span class="font-mono">git clean -fd</span>. Clean deletes untracked files, which
+                on this server means your database, your uploaded photos, or both.
+            </div>
+        </div>
+
+        <div class="step-item" data-step="rd3">
+            <h3 class="text-xl font-semibold text-accent mb-2">Reusable script on the VM</h3>
+            <p class="text-gray-300 mb-2">
+                Create it once, then every future deploy is <span class="font-mono">./deploy.sh</span> from your home
+                directory:
+            </p>
+            <div class="code-block">
+                <span class="code-label">on the VM &middot; ~/deploy.sh</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>cat &gt; ~/deploy.sh &lt;&lt;'EOF'
+#!/bin/bash
+set -e
+
+APP_DIR={{APP_DIR}}
+VENV={{VENV_DIR}}
+SERVICE={{SITE}}.service
+BRANCH={{BRANCH}}
+
+echo "==> fetching $BRANCH"
+cd "$APP_DIR"
+git fetch origin "$BRANCH"
+
+# take the remote copy verbatim. Tracked files are replaced; untracked ones -
+# the database and the uploads - are left exactly where they are.
+git reset --hard "origin/$BRANCH"
+
+echo "==> dependencies"
+"$VENV/bin/pip" install -q -r requirements.txt
+
+echo "==> migrations"
+"$VENV/bin/python" manage.py migrate --noinput
+
+echo "==> static files"
+"$VENV/bin/python" manage.py collectstatic --noinput
+
+echo "==> restarting"
+sudo systemctl restart "$SERVICE"
+sudo systemctl reload nginx
+
+echo "==> deployed: https://{{SITE}}"
+EOF
+
+chmod +x ~/deploy.sh</pre>
+            </div>
+            <div class="code-block">
+                <span class="code-label">on the VM &middot; every deploy from now on</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>~/deploy.sh</pre>
+            </div>
+            <div class="bg-slate-700/40 p-3 rounded-lg text-sm text-gray-300">
+                <i class="fas fa-lightbulb text-warning mr-2"></i>
+                <span class="font-mono">set -e</span> stops at the first failure, so a bad migration does not get
+                followed by a restart onto a broken build.
+            </div>
+        </div>
+
+        <div class="step-item" data-step="rd4">
+            <h3 class="text-xl font-semibold text-accent mb-2">Trigger it without opening PuTTY</h3>
+            <p class="text-gray-300 mb-2">If you would rather deploy from your own machine in one line:</p>
+            <div class="code-block">
+                <span class="code-label">local &middot; Command Prompt</span>
+                <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                <pre data-tpl>gcloud compute ssh {{INSTANCE}} --project={{PROJECT_ID}} --zone={{ZONE}} --command "~/deploy.sh"</pre>
+            </div>
+            <p class="text-gray-400 text-sm">
+                Or with the PuTTY suite, using the saved session from section 3:
+                <span class="font-mono">plink -load {{SITE}} ~/deploy.sh</span>
+            </p>
+        </div>
+    </section>
+
+    <!-- ====================================================== TROUBLESHOOT -->
+    <section id="troubleshoot" class="mb-16">
+        <div class="flex items-center mb-6">
+            <div class="bg-danger p-3 rounded-full mr-4"><i class="fas fa-stethoscope text-white text-xl"></i></div>
+            <h2 class="text-3xl font-bold text-white">12 &middot; When it breaks</h2>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div class="bg-slate-800/60 p-5 rounded-xl border border-slate-700">
+                <h3 class="text-lg font-semibold text-danger mb-3"><i class="fas fa-file-alt mr-2"></i> Logs, in the order to read them</h3>
+                <div class="code-block">
+                    <span class="code-label">on the VM</span>
+                    <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                    <pre data-tpl>sudo journalctl -u {{SITE}}.service -n 80 --no-pager
+sudo tail -n 50 /var/log/nginx/{{SITE}}.error.log
+sudo systemctl status {{SITE}}.socket {{SITE}}.service --no-pager
+sudo nginx -t</pre>
+                </div>
+            </div>
+
+            <div class="bg-slate-800/60 p-5 rounded-xl border border-slate-700">
+                <h3 class="text-lg font-semibold text-danger mb-3"><i class="fas fa-key mr-2"></i> Permission denied (publickey) on git</h3>
+                <p class="text-gray-300 text-sm mb-2">The deploy key is not being offered, or was never registered.</p>
+                <div class="code-block">
+                    <span class="code-label">on the VM</span>
+                    <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                    <pre data-tpl>ssh -vT git@{{GIT_HOST}}
+cat ~/.ssh/config
+ls -l ~/.ssh/{{KEY_FILE}}
+git -C {{APP_DIR}} remote -v</pre>
+                </div>
+                <p class="text-gray-400 text-xs mt-2">
+                    The remote must be the SSH form. If it shows https, fix it with
+                    <span class="font-mono">git -C {{APP_DIR}} remote set-url origin {{GIT_SSH_URL}}</span>.
+                </p>
+            </div>
+
+            <div class="bg-slate-800/60 p-5 rounded-xl border border-slate-700">
+                <h3 class="text-lg font-semibold text-danger mb-3"><i class="fas fa-ban mr-2"></i> 502 Bad Gateway</h3>
+                <p class="text-gray-300 text-sm mb-2">nginx is up but gunicorn is not answering the socket.</p>
+                <div class="code-block">
+                    <span class="code-label">on the VM</span>
+                    <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                    <pre data-tpl>ls -l /run/{{SITE}}.sock
+sudo journalctl -u {{SITE}}.service -n 40 --no-pager
+curl --unix-socket /run/{{SITE}}.sock -I http://localhost/</pre>
+                </div>
+            </div>
+
+            <div class="bg-slate-800/60 p-5 rounded-xl border border-slate-700">
+                <h3 class="text-lg font-semibold text-danger mb-3"><i class="fas fa-image mr-2"></i> CSS or images 403 / 404</h3>
+                <p class="text-gray-300 text-sm mb-2">
+                    Almost always home directory permissions, a missing collectstatic, or a lost trailing slash.
+                </p>
+                <div class="code-block">
+                    <span class="code-label">on the VM</span>
+                    <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                    <pre data-tpl>namei -l {{APP_DIR}}/static
+sudo chmod o+x /home/{{SSH_USER}}
+cd {{APP_DIR}} &amp;&amp; ~/vEnv/bin/python manage.py collectstatic --noinput</pre>
+                </div>
+            </div>
+
+            <div class="bg-slate-800/60 p-5 rounded-xl border border-slate-700">
+                <h3 class="text-lg font-semibold text-danger mb-3"><i class="fas fa-server mr-2"></i> DisallowedHost / 400</h3>
+                <div class="code-block">
+                    <span class="code-label">on the VM</span>
+                    <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                    <pre data-tpl>grep -n "ALLOWED_HOSTS\|CSRF_TRUSTED" {{APP_DIR}}/{{DJANGO_MODULE}}/settings.py
+sudo systemctl restart {{SITE}}.service</pre>
+                </div>
+            </div>
+
+            <div class="bg-slate-800/60 p-5 rounded-xl border border-slate-700" data-engine="sqlite">
+                <h3 class="text-lg font-semibold text-danger mb-3"><i class="fas fa-lock mr-2"></i> "database is locked"</h3>
+                <div class="code-block">
+                    <span class="code-label">on the VM</span>
+                    <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                    <pre data-tpl>sqlite3 {{DB_PATH}} "PRAGMA journal_mode;"
+ls -l {{DB_PATH}} {{APP_DIR}}</pre>
+                </div>
+                <p class="text-gray-400 text-xs mt-2">Expect WAL, group www-data, and a group-writable directory.</p>
+            </div>
+
+            <div class="bg-slate-800/60 p-5 rounded-xl border border-slate-700" data-engine="postgres mysql">
+                <h3 class="text-lg font-semibold text-danger mb-3"><i class="fas fa-plug mr-2"></i> Cannot connect to the database</h3>
+                <div class="code-block">
+                    <span class="code-label">on the VM</span>
+                    <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                    <pre data-tpl>sudo ss -plnt | grep {{DB_PORT}}
+{{DB_CONNECT_TEST}}
+cd {{APP_DIR}} &amp;&amp; ~/vEnv/bin/python manage.py dbshell</pre>
+                </div>
+            </div>
+
+            <div class="bg-slate-800/60 p-5 rounded-xl border border-slate-700">
+                <h3 class="text-lg font-semibold text-danger mb-3"><i class="fas fa-money-bill-wave mr-2"></i> Stop the billing</h3>
+                <p class="text-gray-300 text-sm mb-2">A stopped VM still bills for its disk and reserved IP.</p>
+                <div class="code-block">
+                    <span class="code-label">local &middot; Command Prompt</span>
+                    <button type="button" class="copy-btn" aria-label="Copy"><i class="fas fa-copy"></i></button>
+                    <pre data-tpl>gcloud compute instances stop {{INSTANCE}} --project={{PROJECT_ID}} --zone={{ZONE}}
+
+gcloud compute instances delete {{INSTANCE}} --project={{PROJECT_ID}} --zone={{ZONE}}
+gcloud compute addresses delete {{ADDRESS_NAME}} --project={{PROJECT_ID}} --region={{REGION}}</pre>
+                </div>
+                <p class="text-gray-400 text-xs mt-2">Delete is permanent. Take a backup first.</p>
+            </div>
+        </div>
+    </section>
+
+    <!-- ========================================================= RESOURCES -->
+    <section class="mb-10">
+        <div class="bg-slate-700/30 p-6 rounded-lg">
+            <h2 class="text-2xl font-bold text-white mb-4">Reference</h2>
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                <a href="https://cloud.google.com/sdk/gcloud/reference/compute/instances/create" target="_blank" class="bg-slate-800/50 p-4 rounded-lg hover:bg-slate-800 transition flex items-center">
+                    <i class="fas fa-external-link-alt text-gcp mr-3"></i>
+                    <div><h3 class="font-semibold text-white">gcloud compute instances create</h3><p class="text-gray-400 text-sm">Every flag, including images and disks</p></div>
+                </a>
+                <a href="https://cloud.google.com/compute/docs/connect/create-ssh-keys" target="_blank" class="bg-slate-800/50 p-4 rounded-lg hover:bg-slate-800 transition flex items-center">
+                    <i class="fas fa-external-link-alt text-gcp mr-3"></i>
+                    <div><h3 class="font-semibold text-white">SSH keys on Compute Engine</h3><p class="text-gray-400 text-sm">PuTTYgen and project metadata</p></div>
+                </a>
+                <a href="https://docs.github.com/en/authentication/connecting-to-github-with-ssh/managing-deploy-keys" target="_blank" class="bg-slate-800/50 p-4 rounded-lg hover:bg-slate-800 transition flex items-center">
+                    <i class="fas fa-external-link-alt text-warning mr-3"></i>
+                    <div><h3 class="font-semibold text-white">Managing deploy keys</h3><p class="text-gray-400 text-sm">Scope, read-only access and rotation</p></div>
+                </a>
+                <a href="https://docs.djangoproject.com/en/stable/howto/deployment/checklist/" target="_blank" class="bg-slate-800/50 p-4 rounded-lg hover:bg-slate-800 transition flex items-center">
+                    <i class="fas fa-external-link-alt text-primary mr-3"></i>
+                    <div><h3 class="font-semibold text-white">Django deployment checklist</h3><p class="text-gray-400 text-sm">What <span class="font-mono">check --deploy</span> tests</p></div>
+                </a>
+                <a href="https://docs.gunicorn.org/en/stable/deploy.html" target="_blank" class="bg-slate-800/50 p-4 rounded-lg hover:bg-slate-800 transition flex items-center">
+                    <i class="fas fa-external-link-alt text-primary mr-3"></i>
+                    <div><h3 class="font-semibold text-white">Gunicorn deployment</h3><p class="text-gray-400 text-sm">Worker counts and nginx pairing</p></div>
+                </a>
+                <a href="https://certbot.eff.org/instructions?ws=nginx&os=snap" target="_blank" class="bg-slate-800/50 p-4 rounded-lg hover:bg-slate-800 transition flex items-center">
+                    <i class="fas fa-external-link-alt text-warning mr-3"></i>
+                    <div><h3 class="font-semibold text-white">Certbot for nginx</h3><p class="text-gray-400 text-sm">Certificates and renewal</p></div>
+                </a>
+            </div>
+        </div>
+    </section>
+</main>
+
+<footer class="bg-dark py-8 px-6">
+    <div class="container mx-auto flex flex-col md:flex-row justify-between items-center gap-4">
+        <div>
+            <p class="text-gray-400">Django deployment guide for Google Compute Engine</p>
+            <p class="text-gray-500 text-sm">Fill in the variables at the top &middot; everything runs client-side</p>
+        </div>
+        <div class="flex items-center space-x-4">
+            <a href="https://www.djangoproject.com/" target="_blank" class="text-gray-400 hover:text-white transition"><i class="fab fa-python text-xl"></i></a>
+            <a href="https://cloud.google.com/compute/docs" target="_blank" class="text-gray-400 hover:text-white transition"><i class="fab fa-google text-xl"></i></a>
+        </div>
+    </div>
+</footer>
+
+<script>
+(function () {
+    'use strict';
+
+    var STORE_KEY = 'django-gce-deploy-vars';
+    var DONE_KEY  = 'django-gce-deploy-done';
+
+    var DEFAULTS = {
+        PROJECT_ID: '',
+        INSTANCE: '',
+        ZONE: 'us-central1-a',
+        MACHINE_TYPE: 'e2-small',
+        DISK_SIZE: '20',
+        ADDRESS_NAME: '',
+        SITE: '',
+        SSH_USER: '',
+        DJANGO_MODULE: '',
+        ADMIN_EMAIL: '',
+        TIMEZONE: 'UTC',
+        TEST_PORT: '8000',
+        GIT_HOST: 'github.com',
+        GIT_OWNER: '',
+        REPO_NAME: '',
+        BRANCH: 'main',
+        KEY_FILE: 'id_ed25519_deploy',
+        DB_NAME: '',
+        DB_USER: '',
+        DB_PASSWORD: '',
+        DB_HOST: '127.0.0.1',
+        DB_PORT: '5432',
+        PG_VERSION: '14',
+        DB_FILE: 'db.sqlite3',
+        ENGINE: 'postgres'
+    };
+
+    // Shown when a field is still blank, so a half-filled guide still reads.
+    var PLACEHOLDERS = {
+        PROJECT_ID: '<project-id>',
+        INSTANCE: '<instance-name>',
+        ZONE: '<zone>',
+        ADDRESS_NAME: '<static-ip-name>',
+        SITE: '<site-name>',
+        SSH_USER: '<ssh-user>',
+        DJANGO_MODULE: '<django-module>',
+        ADMIN_EMAIL: '<admin-email>',
+        TIMEZONE: '<timezone>',
+        TEST_PORT: '<test-port>',
+        GIT_HOST: '<git-host>',
+        GIT_OWNER: '<owner>',
+        REPO_NAME: '<repository>',
+        BRANCH: '<branch>',
+        KEY_FILE: '<deploy-key-file>',
+        DB_NAME: '<database-name>',
+        DB_USER: '<database-user>',
+        DB_PASSWORD: '<database-password>',
+        DB_HOST: '<database-host>',
+        DB_PORT: '<database-port>',
+        DB_FILE: '<database-file>',
+        MACHINE_TYPE: '<machine-type>',
+        DISK_SIZE: '<disk-size>',
+        PG_VERSION: '<pg-version>'
+    };
+
+    var ENGINE_LABELS = {
+        postgres: 'PostgreSQL',
+        mysql: 'MySQL / MariaDB',
+        sqlite: 'SQLite'
+    };
+
+    var inputs = Array.prototype.slice.call(document.querySelectorAll('[data-var]'));
+    var state = Object.assign({}, DEFAULTS);
+
+    function load() {
+        try {
+            var saved = JSON.parse(localStorage.getItem(STORE_KEY) || '{}');
+            Object.keys(saved).forEach(function (k) {
+                if (k in state) state[k] = saved[k];
+            });
+        } catch (e) { /* unavailable or corrupt storage - fall back to defaults */ }
+    }
+
+    function save() {
+        try { localStorage.setItem(STORE_KEY, JSON.stringify(state)); } catch (e) {}
+    }
+
+    // ---------------------------------------------------------- derived values
+    function region(zone) {
+        return zone ? zone.replace(/-[a-z]$/, '') : '';   // us-central1-a -> us-central1
+    }
+
+    function databasesBlock() {
+        if (state.ENGINE === 'sqlite') {
+            return "DATABASES = {\n"
+                 + "    'default': {\n"
+                 + "        'ENGINE': 'django.db.backends.sqlite3',\n"
+                 + "        'NAME': BASE_DIR / '{{DB_FILE}}',\n"
+                 + "    },\n"
+                 + "}";
+        }
+        var engine = state.ENGINE === 'postgres'
+            ? 'django.db.backends.postgresql'
+            : 'django.db.backends.mysql';
+        var extra = state.ENGINE === 'mysql'
+            ? "        'OPTIONS': {'charset': 'utf8mb4'},\n"
+            : '';
+        return "DATABASES = {\n"
+             + "    'default': {\n"
+             + "        'ENGINE': '" + engine + "',\n"
+             + "        'NAME': '{{DB_NAME}}',\n"
+             + "        'USER': '{{DB_USER}}',\n"
+             + "        'PASSWORD': '{{DB_PASSWORD}}',\n"
+             + "        'HOST': '{{DB_HOST}}',\n"
+             + "        'PORT': '{{DB_PORT}}',\n"
+             + extra
+             + "    },\n"
+             + "}";
+    }
+
+    function aptPackages() {
+        var base = 'python3-venv python3-dev build-essential nginx curl git';
+        if (state.ENGINE === 'postgres') return base + ' libpq-dev postgresql postgresql-contrib';
+        if (state.ENGINE === 'mysql')    return base + ' default-libmysqlclient-dev pkg-config mysql-server';
+        return base + ' sqlite3';
+    }
+
+    function dbDriverLine() {
+        if (state.ENGINE === 'postgres') return 'psycopg2-binary';
+        if (state.ENGINE === 'mysql')    return 'mysqlclient';
+        return '# SQLite needs no driver';
+    }
+
+    function dbConnectTest() {
+        if (state.ENGINE === 'postgres') {
+            return 'psql -h {{DB_HOST}} -p {{DB_PORT}} -U {{DB_USER}} -d {{DB_NAME}} -c "\conninfo"';
+        }
+        if (state.ENGINE === 'mysql') {
+            return 'mysql -h {{DB_HOST}} -P {{DB_PORT}} -u {{DB_USER}} -p {{DB_NAME}} -e "SELECT VERSION();"';
+        }
+        return 'sqlite3 {{DB_PATH}} ".tables"';
+    }
+
+    // Some of these embed tokens of their own, so expansion runs more than once.
+    function derived() {
+        return {
+            REGION: region(state.ZONE) || '<region>',
+            GIT_SSH_URL: 'git@{{GIT_HOST}}:{{GIT_OWNER}}/{{REPO_NAME}}.git',
+            APP_DIR: '/home/{{SSH_USER}}/htdocs/{{SITE}}',
+            VENV_DIR: '/home/{{SSH_USER}}/vEnv',
+            DB_PATH: '{{APP_DIR}}/{{DB_FILE}}',
+            DATABASES_BLOCK: databasesBlock(),
+            APT_PACKAGES: aptPackages(),
+            DB_DRIVER_LINE: dbDriverLine(),
+            DB_CONNECT_TEST: dbConnectTest(),
+            ENGINE_LABEL: ENGINE_LABELS[state.ENGINE]
+        };
+    }
+
+    // ------------------------------------------------------------- rendering
+    function escapeHtml(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function valueFor(name, values) {
+        if (name in values && values[name] !== '' && values[name] != null) {
+            return { text: String(values[name]), filled: true };
+        }
+        return { text: PLACEHOLDERS[name] || '{{' + name + '}}', filled: false };
+    }
+
+    // Fresh regex per call: a shared /g regex carries lastIndex between
+    // .test() and .replace() and would intermittently skip tokens.
+    function tokenRe() { return /\{\{([A-Z0-9_]+)\}\}/g; }
+
+    var DERIVED = ['DATABASES_BLOCK', 'DB_CONNECT_TEST', 'DB_DRIVER_LINE',
+                   'APT_PACKAGES', 'GIT_SSH_URL', 'APP_DIR', 'VENV_DIR', 'DB_PATH'];
+
+    // Expand the composite values, leaving simple tokens in place so they can
+    // still be highlighted one by one.
+    function expandDerived(tpl, values) {
+        var out = tpl;
+        for (var pass = 0; pass < 4; pass++) {
+            var before = out;
+            out = out.replace(tokenRe(), function (m, name) {
+                return DERIVED.indexOf(name) !== -1 ? String(values[name]) : m;
+            });
+            if (out === before) break;
+        }
+        return out;
+    }
+
+    function substitutePlain(tpl, values) {
+        return expandDerived(tpl, values).replace(tokenRe(), function (_m, name) {
+            return valueFor(name, values).text;
+        });
+    }
+
+    function substituteHtml(tpl, values) {
+        return escapeHtml(expandDerived(tpl, values)).replace(tokenRe(), function (_m, name) {
+            var v = valueFor(name, values);
+            return '<span class="tok' + (v.filled ? '' : ' is-empty') + '">' + escapeHtml(v.text) + '</span>';
+        });
+    }
+
+    // Templates and rendered text live here rather than in data-* attributes,
+    // which would put multi-kilobyte strings into the DOM.
+    var templates = new WeakMap();
+    var rendered  = new WeakMap();
+
+    // Prose mentions placeholders too - "load http://{{SITE}}" and the like.
+    // Collected once from the text nodes so explanatory copy reads with your
+    // values in it, not with the raw token.
+    var proseNodes = null;
+
+    function collectProse() {
+        var skip = { PRE: 1, SCRIPT: 1, STYLE: 1, TEXTAREA: 1, INPUT: 1, OPTION: 1 };
+        var walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT, {
+            acceptNode: function (node) {
+                for (var el = node.parentNode; el && el !== document.body; el = el.parentNode) {
+                    if (skip[el.nodeName]) return NodeFilter.FILTER_REJECT;
+                    if (el.hasAttribute && el.hasAttribute('data-inline')) return NodeFilter.FILTER_REJECT;
+                }
+                return /\{\{[A-Z_]+\}\}/.test(node.nodeValue)
+                    ? NodeFilter.FILTER_ACCEPT : NodeFilter.FILTER_REJECT;
+            }
+        });
+        var found = [], n;
+        while ((n = walker.nextNode())) found.push({ node: n, raw: n.nodeValue });
+        return found;
+    }
+
+    function renderProse(values) {
+        if (proseNodes === null) proseNodes = collectProse();
+        proseNodes.forEach(function (entry) {
+            entry.node.nodeValue = substitutePlain(entry.raw, values);
+        });
+    }
+
+    function render() {
+        var values = Object.assign({}, state, derived());
+
+        document.querySelectorAll('pre[data-tpl]').forEach(function (pre) {
+            if (!templates.has(pre)) templates.set(pre, pre.textContent);
+            var raw = templates.get(pre);
+            pre.innerHTML = substituteHtml(raw, values);
+            rendered.set(pre, substitutePlain(raw, values));
+        });
+
+        renderProse(values);
+
+        document.querySelectorAll('[data-inline]').forEach(function (el) {
+            var name = el.dataset.inline;
+            el.textContent = substitutePlain('{{' + name + '}}', values);
+        });
+
+        // engine-scoped blocks: data-engine may list several, space separated
+        document.querySelectorAll('[data-engine]').forEach(function (el) {
+            el.hidden = el.dataset.engine.split(/\s+/).indexOf(state.ENGINE) === -1;
+        });
+
+        document.getElementById('dbFieldsServer').hidden = state.ENGINE === 'sqlite';
+        document.getElementById('dbFieldsSqlite').hidden = state.ENGINE !== 'sqlite';
+        document.getElementById('derivedRegion').textContent = region(state.ZONE) || '—';
+        document.getElementById('engineBadge').textContent = ENGINE_LABELS[state.ENGINE];
+        document.getElementById('targetSummary').textContent =
+            valueFor('INSTANCE', values).text + ' · ' + valueFor('SITE', values).text;
+
+        document.querySelectorAll('.engine-tab').forEach(function (tab) {
+            var on = tab.dataset.engine === state.ENGINE;
+            tab.classList.toggle('is-active', on);
+            tab.setAttribute('aria-checked', on ? 'true' : 'false');
+        });
+    }
+
+    // ----------------------------------------------------------------- wiring
+    function syncInputsFromState() {
+        inputs.forEach(function (el) { el.value = state[el.dataset.var] || ''; });
+    }
+
+    // Names that follow another field until the user overrides them.
+    function fillDerivedBlanks() {
+        if (!state.ADDRESS_NAME && state.INSTANCE) state.ADDRESS_NAME = state.INSTANCE + '-ip';
+    }
+
+    inputs.forEach(function (el) {
+        el.addEventListener('input', function () {
+            state[el.dataset.var] = el.value.trim();
+            save();
+            render();
+        });
+    });
+
+    document.querySelectorAll('.engine-tab').forEach(function (tab) {
+        tab.addEventListener('click', function () {
+            state.ENGINE = tab.dataset.engine;
+            // move the port to the new engine's default unless it was customised
+            if (state.ENGINE === 'postgres' && (state.DB_PORT === '3306' || !state.DB_PORT)) state.DB_PORT = '5432';
+            if (state.ENGINE === 'mysql'    && (state.DB_PORT === '5432' || !state.DB_PORT)) state.DB_PORT = '3306';
+            save();
+            syncInputsFromState();
+            render();
+        });
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', function () {
+        state = Object.assign({}, DEFAULTS);
+        fillDerivedBlanks();
+        save();
+        syncInputsFromState();
+        render();
+    });
+
+    document.getElementById('clearBtn').addEventListener('click', function () {
+        try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+        state = Object.assign({}, DEFAULTS);
+        fillDerivedBlanks();
+        syncInputsFromState();
+        render();
+    });
+
+    var pwInput = document.getElementById('f_dbpass');
+    document.getElementById('pwToggle').addEventListener('click', function () {
+        var showing = pwInput.type === 'text';
+        pwInput.type = showing ? 'password' : 'text';
+        this.innerHTML = showing ? '<i class="fas fa-eye"></i>' : '<i class="fas fa-eye-slash"></i>';
+    });
+
+    // ------------------------------------------------------------------ copy
+    function copyText(text) {
+        if (navigator.clipboard && window.isSecureContext) {
+            return navigator.clipboard.writeText(text);
+        }
+        // opened from file:// in some browsers there is no clipboard API
+        return new Promise(function (resolve, reject) {
+            var ta = document.createElement('textarea');
+            ta.value = text;
+            ta.setAttribute('readonly', '');
+            ta.style.position = 'fixed';
+            ta.style.top = '-1000px';
+            document.body.appendChild(ta);
+            ta.select();
+            var ok = false;
+            try { ok = document.execCommand('copy'); } catch (e) { ok = false; }
+            document.body.removeChild(ta);
+            if (ok) { resolve(); } else { reject(); }
+        });
+    }
+
+    document.querySelectorAll('.copy-btn').forEach(function (btn) {
+        btn.addEventListener('click', function () {
+            var block = btn.closest('.code-block');
+            var pre = block ? block.querySelector('pre') : null;
+            if (!pre) return;
+            var text = rendered.has(pre) ? rendered.get(pre) : pre.textContent;
+            copyText(text).then(function () {
+                btn.classList.add('is-done');
+                btn.innerHTML = '<i class="fas fa-check"></i>';
+                setTimeout(function () {
+                    btn.classList.remove('is-done');
+                    btn.innerHTML = '<i class="fas fa-copy"></i>';
+                }, 1800);
+            }).catch(function () {
+                btn.innerHTML = '<i class="fas fa-times"></i>';
+                setTimeout(function () { btn.innerHTML = '<i class="fas fa-copy"></i>'; }, 1800);
+            });
+        });
+    });
+
+    // ------------------------------------------- progress ticks on each step
+    var done = {};
+    try { done = JSON.parse(localStorage.getItem(DONE_KEY) || '{}'); } catch (e) { done = {}; }
+
+    document.querySelectorAll('.step-item[data-step]').forEach(function (step) {
+        var id = step.dataset.step;
+        var heading = step.querySelector('h3');
+        if (!heading) return;
+
+        var box = document.createElement('input');
+        box.type = 'checkbox';
+        box.className = 'stepcheck mr-2 align-middle';
+        box.checked = !!done[id];
+        box.title = 'Mark this step done';
+        step.classList.toggle('is-done', box.checked);
+
+        box.addEventListener('change', function () {
+            done[id] = box.checked;
+            try { localStorage.setItem(DONE_KEY, JSON.stringify(done)); } catch (e) {}
+            step.classList.toggle('is-done', box.checked);
+        });
+
+        heading.insertBefore(box, heading.firstChild);
+    });
+
+    // ------------------------------------------------------------------ boot
+    load();
+    fillDerivedBlanks();
+    syncInputsFromState();
+    render();
+})();
+</script>
+</body>
+</html>

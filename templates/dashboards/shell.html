@@ -1,0 +1,130 @@
+{% load static %}<!DOCTYPE html>
+{% comment %}
+Shared dashboard shell for the admin, instructor and student consoles.
+
+A child base supplies:
+    {% block brand_label %}   short role label next to the logo
+    {% block sidebar %}       the role's sidebar include
+    {% block breadcrumb_root %} first crumb (label + link)
+Pages supply:
+    title, page_title, page_subtitle, page_actions, breadcrumb_items,
+    dashboard_content, extra_css, extra_js
+{% endcomment %}
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="{% block meta_description %}Levchary dashboard{% endblock %}">
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>{% block title %}Dashboard | Levchary{% endblock %}</title>
+
+    <link rel="icon" type="image/x-icon" href="{% static 'favicon.ico' %}">
+    <link rel="icon" type="image/png" sizes="32x32" href="{% static 'favicon-32x32.png' %}">
+    <link rel="icon" type="image/png" sizes="16x16" href="{% static 'favicon-16x16.png' %}">
+    <link rel="apple-touch-icon" sizes="180x180" href="{% static 'apple-touch-icon.png' %}">
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap">
+
+    <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
+    <link rel="stylesheet" href="{% static 'plugins/fontawesome/css/fontawesome.min.css' %}">
+    <link rel="stylesheet" href="{% static 'plugins/fontawesome/css/all.min.css' %}">
+    <link rel="stylesheet" href="{% static 'css/iconsax.css' %}">
+    <link rel="stylesheet" href="{% static 'css/dashboard.css' %}">
+
+    {% block extra_css %}{% endblock %}
+</head>
+<body class="ad-body">
+
+{# Always available so dashboard.js can post to JSON endpoints #}
+<form hidden aria-hidden="true">{% csrf_token %}</form>
+
+<div class="ad-shell">
+
+    <aside class="ad-sidebar" id="adSidebar">
+        <div class="ad-sidebar__brand">
+            <a href="{% block brand_url %}{% url 'main:home' %}{% endblock %}" aria-label="Levchary" class="ad-sidebar__brand-link">
+                <img src="{% static 'img/logo.svg' %}" alt="Levchary" class="ad-sidebar__logo-full">
+                <img src="{% static 'android-chrome-192x192.png' %}" alt="Levchary" class="ad-sidebar__logo-mark">
+            </a>
+            <span class="ad-sidebar__brand-text">{% block brand_label %}Dashboard{% endblock %}</span>
+        </div>
+
+        <nav class="ad-sidebar__scroll" aria-label="Dashboard navigation">
+            {% block sidebar %}{% endblock %}
+        </nav>
+    </aside>
+
+    <div class="ad-scrim" aria-hidden="true"></div>
+
+    <div class="ad-main">
+
+        <header class="ad-topbar">
+            <button type="button" class="ad-iconbtn" data-ad-sidebar-toggle aria-label="Toggle navigation">
+                <i class="isax isax-textalign-justifyleft"></i>
+            </button>
+
+            <ol class="ad-crumbs">
+                {% block breadcrumb_root %}<li><a href="{% url 'main:home' %}">Levchary</a></li>{% endblock %}
+                {% block breadcrumb_items %}{% endblock %}
+            </ol>
+
+            <span class="ad-topbar__spacer"></span>
+
+            <div class="ad-topbar__actions">
+                {% block topbar_extra %}{% endblock %}
+
+                <a href="{% url 'main:home' %}" class="ad-topbar__link ad-hide-sm" target="_blank" rel="noopener">
+                    <i class="isax isax-export-3"></i>View site
+                </a>
+
+                <div class="dropdown">
+                    <a href="javascript:void(0);" class="ad-userbtn dropdown-toggle" data-bs-toggle="dropdown" aria-expanded="false">
+                        <img src="{{ user.get_avatar }}" class="ad-avatar" alt="">
+                        <span class="ad-hide-xs">{{ user.get_short_name }}</span>
+                        <i class="isax isax-arrow-down-1 ad-faint" style="font-size:.75rem"></i>
+                    </a>
+                    <ul class="dropdown-menu dropdown-menu-end">
+                        <li class="dropdown-header">{{ user.email }}</li>
+                        {% block user_menu_items %}{% endblock %}
+                        <li><hr class="dropdown-divider"></li>
+                        <li><a class="dropdown-item" href="{% url 'users:lock_screen' %}"><i class="isax isax-lock"></i>Lock screen</a></li>
+                        <li><a class="dropdown-item text-danger" href="{% url 'users:logout' %}"><i class="isax isax-logout"></i>Sign out</a></li>
+                    </ul>
+                </div>
+            </div>
+        </header>
+
+        {% include 'includes/notifications.html' %}
+
+        <main class="ad-page">
+            {% block pagehead %}
+            <div class="ad-pagehead">
+                <div>
+                    <h1 class="ad-pagehead__title">{% block page_title %}Dashboard{% endblock %}</h1>
+                    <p class="ad-pagehead__sub">{% block page_subtitle %}{% endblock %}</p>
+                </div>
+                {% block page_actions %}{% endblock %}
+            </div>
+            {% endblock %}
+
+            {% block banner %}{% endblock %}
+
+            {% block dashboard_content %}{% endblock %}
+        </main>
+
+    </div>
+</div>
+
+<script src="{% static 'js/jquery-3.7.1.min.js' %}"></script>
+<script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/dashboard.js' %}"></script>
+<script src="{% static 'js/form-loading.js' %}"></script>
+<script src="{% static 'js/notifications.js' %}"></script>
+
+{% block extra_js %}{% endblock %}
+
+</body>
+</html>

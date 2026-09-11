@@ -317,6 +317,7 @@ class Booking(models.Model):
     meeting_link = models.URLField(blank=True)
     meeting_password = models.CharField(max_length=100, blank=True)
     notes = models.TextField(blank=True, help_text="Student's notes or special requests")
+    add_to_calendar = models.BooleanField(default=False, help_text="Student asked for a calendar invite with the confirmation")
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='pending')
     
     cancelled_at = models.DateTimeField(null=True, blank=True)

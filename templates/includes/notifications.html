@@ -1,0 +1,31 @@
+{% comment %}
+Flash messages, rendered as overlay toasts.
+
+Fixed to the viewport rather than sitting in the document flow, so a message
+never pushes the page around when it appears. Used by the public site, the
+auth pages and the dashboards, so a notification looks the same everywhere.
+
+Styling and dismissal live in assets/js/notifications.js, which carries its
+own CSS because these pages do not all load the same stylesheet.
+{% endcomment %}
+{% if messages %}
+<div class="lv-toasts" role="region" aria-label="Notifications">
+    {% for message in messages %}
+    {% comment %} Django tags "error"; the matching intent word here is danger {% endcomment %}
+    <div class="lv-toast lv-toast--{% if message.level_tag == 'error' %}danger{% elif message.level_tag == 'debug' %}info{% else %}{{ message.level_tag|default:'info' }}{% endif %}"
+         role="{% if message.level_tag == 'error' %}alert{% else %}status{% endif %}"
+         aria-live="{% if message.level_tag == 'error' %}assertive{% else %}polite{% endif %}">
+        <span class="lv-toast__icon" aria-hidden="true">
+            {% if message.level_tag == 'success' %}<i class="isax isax-tick-circle"></i>
+            {% elif message.level_tag == 'error' %}<i class="isax isax-close-circle"></i>
+            {% elif message.level_tag == 'warning' %}<i class="isax isax-warning-2"></i>
+            {% else %}<i class="isax isax-info-circle"></i>{% endif %}
+        </span>
+        <div class="lv-toast__body">{{ message }}</div>
+        <button type="button" class="lv-toast__close" aria-label="Dismiss">
+            <i class="isax isax-close-square" aria-hidden="true"></i>
+        </button>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}

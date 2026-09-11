@@ -20,10 +20,12 @@ from django.views.decorators.http import require_POST
 from django.contrib.auth import update_session_auth_hash
 from django.urls import reverse
 from django.core.mail import EmailMultiAlternatives
+from apps.calendar_links import booking_window
 from django.template.loader import render_to_string
 from django.utils.html import strip_tags
 from django.conf import settings
 import logging
+from apps.dashboard_calendar import build_month, month_bounds, requested_month
 
 
 logger = logging.getLogger(__name__)
@@ -95,6 +97,31 @@ def instructor_dashboard(request):
         'earnings': [earnings_dict.get(month, 0) for month in all_months]
     }
     
+    # Calendar: the days this month the instructor is teaching
+    cal_year, cal_month = requested_month(request)
+    _m_start, _m_end = month_bounds(cal_year, cal_month)
+    _counts = {}
+    for _b in Booking.objects.filter(
+        session__instructor=user, scheduled_date__gte=_m_start, scheduled_date__lt=_m_end
+    ).exclude(status='cancelled').only('scheduled_date'):
+        _counts[_b.scheduled_date] = _counts.get(_b.scheduled_date, 0) + 1
+
+    dashboard_calendar = build_month(cal_year, cal_month, _counts)
+    _upcoming = Booking.objects.filter(
+        session__instructor=user,
+        status__in=['pending', 'confirmed'],
+        scheduled_date__gte=timezone.localdate(),
+    ).select_related('session', 'session__subject', 'student').order_by(
+        'scheduled_date', 'scheduled_time')[:5]
+    agenda = [{
+        'date': _b.scheduled_date,
+        'title': _b.session.title,
+        'tag': _b.student.get_full_name,
+        'tone': ['violet', 'rose', 'amber', 'mint', 'sky'][_i % 5],
+        'meta': _b.scheduled_time.strftime('%I:%M %p').lstrip('0'),
+        'url': reverse('instructors:booking_detail', args=[_b.booking_id]),
+    } for _i, _b in enumerate(_upcoming)]
+
     context = {
         'stats': stats,
         'recent_sessions': recent_sessions,
@@ -102,6 +129,8 @@ def instructor_dashboard(request):
         'start_date': start_date.strftime('%d/%m/%Y'),
         'end_date': end_date.strftime('%d/%m/%Y'),
         'current_year': current_year,
+        'dashboard_calendar': dashboard_calendar,
+        'agenda': agenda,
     }
     
     return render(request, 'instructors/dashboard.html', context)
@@ -941,6 +970,10 @@ def bookings(request):
     
     bookings = all_bookings.order_by('-scheduled_date', '-scheduled_time')
     
+    date_filter = request.GET.get('date') or ''
+    if date_filter:
+        bookings = bookings.filter(scheduled_date=date_filter)
+
     if status_filter == 'upcoming':
         today = timezone.now().date()
         bookings = bookings.filter(
@@ -1085,6 +1118,13 @@ def update_meeting_link(request, booking_id):
             messages.warning(request, 'Meeting details updated, but no student email found.')
             return redirect('instructors:booking_detail', booking_id=booking_id)
         
+        _start, _end = booking_window(booking)
+        when_label = '%s, %s - %s' % (
+            _start.strftime('%a %d %b %Y'),
+            _start.strftime('%I:%M %p').lstrip('0'),
+            _end.strftime('%I:%M %p').lstrip('0'),
+        )
+
         context = {
             'booking': booking,
             'student_name': primary_student_name,
@@ -1097,10 +1137,13 @@ def update_meeting_link(request, booking_id):
                 reverse('students:booking_detail', args=[booking.booking_id])
             ),
             'current_year': timezone.now().year,
+            'when_label': when_label,
         }
-        
+
         html_content = render_to_string('emails/meeting_link_notification.html', context)
-        text_content = strip_tags(html_content)
+        # A dedicated text part: the HTML is table-based now, so strip_tags
+        # would hand the recipient a column of stray words.
+        text_content = render_to_string('emails/meeting_link_notification.txt', context)
         
         subject = f'{"Updated " if is_update else ""}Meeting Link for Your Session - {booking.booking_id} | Levchary'
         from_email = settings.EMAIL_HOST_USER

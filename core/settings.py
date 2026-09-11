@@ -23,7 +23,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 SECRET_KEY = 'django-insecure-(8zk_i8zl9*vf6*rm5-u$x$_rl%wz%*om0y9++n6s-bfjz-a$n'
 
 # SECURITY WARNING: don't run with debug turned on in production!
-DEBUG = False
+DEBUG = True
 
 ALLOWED_HOSTS = ['soflance.com', 'www.soflance.com', 'levchary.soflance.com', 'www.levchary.soflance.com', '127.0.0.1', 'localhost']
 
@@ -70,6 +70,8 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'apps.admins.context_processors.announcements',
+                'apps.admins.context_processors.admin_queues',
+                'apps.admins.context_processors.dashboard_queues',
             ],
         },
     },
@@ -161,13 +163,49 @@ LOGOUT_REDIRECT_URL = 'main:home'
 # Email settings
 # EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.zoho.com' # smtp.zoho.com / smtp.gmail.com
-EMAIL_HOST_USER = 'noreply@aiplagfree.com'
-EMAIL_HOST_PASSWORD = 'gjZc6RsufZmM'
+EMAIL_HOST_USER = 'noreply@soflance.com'
+EMAIL_HOST_PASSWORD = 'rtie9gM$'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 EMAIL_USE_SSL = False
 
 SERVER_EMAIL = "george.oyosa@gmail.com"
+
+# Calendar integration
+# --------------------
+# "Add to calendar" works today with no credentials at all: bookings are
+# offered as an .ics download and as pre-filled links into the Google,
+# Outlook, Office 365 and Yahoo web calendars. Nothing below is needed for
+# that, and leaving these blank is a supported configuration.
+#
+# The keys are here for the next step up - writing events straight into a
+# user's calendar, and updating or removing them when a booking changes.
+# That needs a registered OAuth app per provider plus a stored per-user
+# token, so each provider stays switched off until its credentials are set.
+
+# Google Calendar API - https://console.cloud.google.com/apis/credentials
+# Create an OAuth 2.0 Client ID of type "Web application" and add
+# <your-domain>/integrations/google/callback/ as an authorised redirect URI.
+GOOGLE_CALENDAR_CLIENT_ID = ''
+GOOGLE_CALENDAR_CLIENT_SECRET = ''
+GOOGLE_CALENDAR_REDIRECT_URI = ''
+GOOGLE_CALENDAR_SCOPES = ['https://www.googleapis.com/auth/calendar.events']
+
+# Microsoft Graph (Outlook / Office 365) - https://entra.microsoft.com
+# Register an application, then add a client secret and the same style of
+# redirect URI. MICROSOFT_TENANT_ID can stay "common" for personal accounts.
+MICROSOFT_CALENDAR_CLIENT_ID = ''
+MICROSOFT_CALENDAR_CLIENT_SECRET = ''
+MICROSOFT_CALENDAR_REDIRECT_URI = ''
+MICROSOFT_CALENDAR_TENANT_ID = 'common'
+MICROSOFT_CALENDAR_SCOPES = ['Calendars.ReadWrite', 'offline_access']
+
+# Flipped on automatically once the credentials above are filled in.
+GOOGLE_CALENDAR_ENABLED = bool(GOOGLE_CALENDAR_CLIENT_ID and GOOGLE_CALENDAR_CLIENT_SECRET)
+MICROSOFT_CALENDAR_ENABLED = bool(MICROSOFT_CALENDAR_CLIENT_ID and MICROSOFT_CALENDAR_CLIENT_SECRET)
+
+# Minutes before a session that the invite's reminder fires.
+CALENDAR_REMINDER_MINUTES = 30
 
 ADMINS = [
     ("George Oyosa", "george.oyosa@gmail.com"),

@@ -1,0 +1,98 @@
+{% comment %}
+Shared student roster for the instructor console. Both the "students" and
+"students grid" routes render the same table, so the two views stay in step.
+Expects: students (page), search_query
+{% endcomment %}
+{% load humanize %}
+
+<form method="get" class="ad-filters">
+    <div class="ad-filters__grid">
+        <div class="ad-filters__field ad-filters__field--wide">
+            <label class="form-label" for="f-search">Search</label>
+            <div class="ad-search">
+                <i class="isax isax-search-normal-1"></i>
+                <input type="text" id="f-search" name="search" class="form-control"
+                       placeholder="Student name or email" value="{{ search_query }}">
+            </div>
+        </div>
+        <div class="ad-filters__actions">
+            <button type="submit" class="btn btn-primary"><i class="isax isax-filter-search"></i>Search</button>
+            <a href="{{ request.path }}" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </div>
+</form>
+
+<section class="ad-card">
+    <div class="ad-card__head">
+        <div class="ad-card__title"><i class="isax isax-profile-2user"></i>Students you have taught</div>
+        {% if students %}
+        <span class="ad-card__hint">{{ students.paginator.count }} student{{ students.paginator.count|pluralize }}</span>
+        {% endif %}
+    </div>
+
+    {% if students %}
+    <table class="ad-table">
+        <thead>
+            <tr>
+                <th>Student</th>
+                <th class="ad-col-sm is-right">Sessions</th>
+                <th class="ad-col-md ad-hide-sm">First booked</th>
+                <th class="ad-col-sm ad-hide-sm">Status</th>
+                <th class="ad-col-actions"><span class="visually-hidden">Open</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for student in students %}
+            <tr>
+                <td>
+                    <div class="ad-person">
+                        <img src="{{ student.get_avatar }}" class="ad-avatar ad-avatar--lg" alt="">
+                        <div class="ad-cellstack">
+                            <div class="ad-person__name">
+                                <a href="{% url 'instructors:student_detail' student.id %}">{{ student.get_full_name }}</a>
+                            </div>
+                            <div class="ad-person__meta">{{ student.email }}</div>
+                        </div>
+                    </div>
+                </td>
+                <td class="is-right">
+                    <div class="ad-cell-primary">{{ student.bookings_count }}</div>
+                    <div class="ad-cell-secondary">with you</div>
+                </td>
+                <td class="ad-hide-sm">
+                    <div class="ad-cell-primary">{{ student.created_at|date:"M d, Y" }}</div>
+                    <div class="ad-cell-secondary">joined {{ student.created_at|timesince }} ago</div>
+                </td>
+                <td class="ad-hide-sm">
+                    {% if student.is_active %}<span class="ad-badge ad-badge--pos">Active</span>
+                    {% else %}<span class="ad-badge">Inactive</span>{% endif %}
+                </td>
+                <td class="is-right">
+                    <a href="{% url 'instructors:student_detail' student.id %}" class="btn btn-outline-secondary btn-sm"
+                       title="Open student" aria-label="Open {{ student.get_full_name }}">
+                        <i class="isax isax-eye"></i>
+                    </a>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% include 'dashboards/pager.html' with page=students noun="students" %}
+
+    {% else %}
+    <div class="ad-empty">
+        <i class="isax isax-profile-2user"></i>
+        <div class="ad-empty__title">No students yet</div>
+        <p class="ad-empty__text">
+            {% if search_query %}Nobody matches that search.
+            {% else %}Students who book your sessions will be listed here.{% endif %}
+        </p>
+        {% if search_query %}
+        <div class="ad-empty__actions">
+            <a href="{{ request.path }}" class="btn btn-outline-secondary btn-sm">Clear search</a>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</section>

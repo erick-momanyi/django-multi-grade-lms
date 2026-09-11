@@ -95,7 +95,7 @@ def custom_signup(request):
             }
             
             html_content = render_to_string('emails/verification_email.html', context)
-            text_content = strip_tags(html_content)
+            text_content = render_to_string('emails/verification_email.txt', context)
             
             subject = 'Verify Your Levchary Account'
             from_email = settings.EMAIL_HOST_USER
@@ -196,7 +196,7 @@ def resend_verification_email(request):
         }
         
         html_content = render_to_string('emails/verification_email.html', context)
-        text_content = strip_tags(html_content)
+        text_content = render_to_string('emails/verification_email.txt', context)
         
         subject = 'Verify Your Levchary Account'
         from_email = settings.EMAIL_HOST_USER
@@ -435,7 +435,7 @@ def password_reset_request(request):
                 }
                 
                 html_content = render_to_string('emails/password_reset_email.html', context)
-                text_content = strip_tags(html_content)
+                text_content = render_to_string('emails/password_reset_email.txt', context)
                 
                 subject = 'Reset Your Levchary Password'
                 from_email = settings.EMAIL_HOST_USER

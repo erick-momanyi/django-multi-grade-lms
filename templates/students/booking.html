@@ -9,36 +9,61 @@
 <script src="https://js.stripe.com/v3/"></script>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
 <style>
+    /* Mapped onto the shared dashboard tokens so checkout matches the console */
     :root {
-        --primary: #2563eb;
-        --primary-light: #dbeafe;
-        --success: #10b981;
-        --success-light: #d1fae5;
-        --warning: #f59e0b;
-        --warning-light: #fef3c7;
-        --danger: #dc2626;
-        --danger-light: #fee2e2;
-        --gray-50: #f9fafb;
-        --gray-100: #f3f4f6;
-        --gray-200: #e5e7eb;
-        --gray-300: #d1d5db;
-        --gray-600: #4b5563;
-        --gray-900: #111827;
+        --primary: var(--ad-accent);
+        --primary-light: var(--ad-accent-soft);
+        --success: var(--ad-pos);
+        --success-light: var(--ad-pos-soft);
+        --warning: var(--ad-warn);
+        --warning-light: var(--ad-warn-soft);
+        --danger: var(--ad-neg);
+        --danger-light: var(--ad-neg-soft);
+        --gray-50: var(--ad-surface-2);
+        --gray-100: var(--ad-surface-3);
+        --gray-200: var(--ad-line);
+        --gray-300: var(--ad-line-strong);
+        --gray-600: var(--ad-text-3);
+        --gray-900: var(--ad-text);
     }
     
-    .checkout-container { max-width: 1200px; margin: 0 auto; }
-    .checkout-main { background: white; border-radius: 12px; padding: 40px; box-shadow: 0 1px 3px rgba(0,0,0,0.1); }
+    /* Full width: .ad-page already provides the gutter */
+    .checkout-container { width: 100%; max-width: none; margin: 0; }
+    .checkout-main {
+        background: var(--ad-surface);
+        border: 1px solid var(--ad-line);
+        border-radius: var(--ad-radius-lg);
+        padding: 1.75rem;
+        box-shadow: var(--ad-shadow-1);
+    }
     
-    .session-header { display: flex; align-items: center; gap: 20px; padding-bottom: 30px; margin-bottom: 30px; border-bottom: 2px solid var(--gray-100); }
-    .session-thumbnail { width: 80px; height: 80px; border-radius: 8px; object-fit: cover; }
+    .session-header { display: flex; align-items: flex-start; gap: 1.25rem; padding-bottom: 1.5rem; margin-bottom: 1.75rem; border-bottom: 1px solid var(--ad-line); }
+    /* A cover you can actually see, rather than an 80px chip */
+    .session-thumbnail { width: 11rem; height: 7rem; border-radius: var(--ad-radius); object-fit: cover; flex: 0 0 auto; background: var(--ad-surface-2); }
+    .session-blurb {
+        font-size: 0.875rem; color: var(--gray-600); margin: 0.5rem 0 0;
+        display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .session-facts { display: flex; flex-wrap: wrap; gap: 1.25rem; margin-top: 0.75rem; }
+    .session-facts div { font-size: 0.75rem; color: var(--gray-600); }
+    .session-facts strong { display: block; font-size: 0.875rem; color: var(--gray-900); font-weight: 600; }
+    @media (max-width: 575.98px) {
+        .session-header { flex-direction: column; }
+        .session-thumbnail { width: 100%; height: 9rem; }
+    }
     .session-info { flex: 1; }
     .session-info h4 { font-size: 20px; font-weight: 600; color: var(--gray-900); margin-bottom: 8px; }
     .session-meta { display: flex; gap: 20px; font-size: 14px; color: var(--gray-600); margin-bottom: 12px; }
     .session-meta span { display: flex; align-items: center; gap: 6px; }
     .session-type-badges { display: flex; gap: 8px; margin-top: 8px; }
     .session-type-badge { padding: 4px 10px; border-radius: 6px; font-size: 12px; font-weight: 600; }
-    .session-type-badge.virtual { background: var(--primary-light); color: var(--primary); }
-    .session-type-badge.physical { background: var(--success-light); color: var(--success); }
+    /* Neutral for both: the icon already distinguishes them */
+    .session-type-badge.virtual,
+    .session-type-badge.physical {
+        background: var(--ad-surface-2);
+        border: 1px solid var(--ad-line);
+        color: var(--ad-text-2);
+    }
     
     .section-header { font-size: 16px; font-weight: 600; color: var(--gray-900); margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
     .section-number { width: 28px; height: 28px; border-radius: 50%; background: var(--gray-900); color: white; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: 700; }
@@ -117,10 +142,10 @@
     
     #card-element { padding: 14px 16px; border: 1px solid var(--gray-300); border-radius: 8px; background: white; transition: all 0.2s ease; }
     #card-element.StripeElement--focus { border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
-    #card-errors { font-size: 13px; color: #dc2626; margin-top: 8px; }
+    #card-errors { font-size: 13px; color: var(--ad-neg); margin-top: 8px; }
     
-    .order-sidebar { position: sticky; top: 20px; }
-    .order-summary { background: white; border: 1px solid var(--gray-200); border-radius: 12px; padding: 30px; }
+    .order-sidebar { position: sticky; top: 1.25rem; }
+    .order-summary { background: var(--ad-surface); border: 1px solid var(--ad-line); border-radius: var(--ad-radius-lg); padding: 1.5rem; box-shadow: var(--ad-shadow-1); }
     .summary-title { font-size: 18px; font-weight: 600; color: var(--gray-900); margin-bottom: 25px; }
     .summary-line { display: flex; justify-content: space-between; align-items: center; padding: 12px 0; font-size: 14px; color: var(--gray-600); }
     .summary-line.total { border-top: 2px solid var(--gray-200); padding-top: 20px; margin-top: 15px; font-size: 16px; font-weight: 600; color: var(--gray-900); }
@@ -141,17 +166,17 @@
     .coupon-group { margin-top: 15px; }
     .coupon-input { width: 100%; padding: 12px 16px; border: 1px solid var(--gray-300); border-radius: 8px; font-size: 14px; margin-bottom: 10px; transition: all 0.2s ease; }
     .coupon-input:focus { outline: none; border-color: var(--primary); box-shadow: 0 0 0 3px var(--primary-light); }
-    .btn-apply-coupon { width: 100%; padding: 12px 20px; background: var(--gray-900); color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
-    .btn-apply-coupon:hover { background: var(--gray-600); }
+    .btn-apply-coupon { width: 100%; padding: 0.75rem 1.25rem; background: var(--ad-accent); color: white; border: none; border-radius: 8px; font-size: 14px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; }
+    .btn-apply-coupon:hover { background: var(--ad-accent-hover); }
     .btn-apply-coupon:disabled { opacity: 0.5; cursor: not-allowed; }
     .coupon-message { font-size: 13px; margin-top: 8px; }
     .coupon-applied { display: flex; justify-content: space-between; align-items: center; background: var(--success-light); padding: 12px 16px; border-radius: 8px; margin-top: 10px; font-size: 13px; color: var(--success); font-weight: 600; }
     .btn-remove-coupon { background: none; border: none; color: var(--gray-600); cursor: pointer; padding: 0; font-size: 16px; transition: color 0.2s ease; }
-    .btn-remove-coupon:hover { color: #dc2626; }
+    .btn-remove-coupon:hover { color: var(--ad-neg); }
     
-    .btn-book { width: 100%; padding: 16px; background: var(--gray-900); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; margin-top: 25px; }
-    .btn-book:hover { background: var(--gray-600); transform: translateY(-1px); }
-    .btn-book:disabled { opacity: 0.5; cursor: not-allowed; transform: none; }
+    .btn-book { width: 100%; padding: 1rem; background: var(--ad-accent); color: white; border: none; border-radius: 8px; font-size: 16px; font-weight: 600; cursor: pointer; transition: all 0.2s ease; margin-top: 25px; }
+    .btn-book:hover { background: var(--ad-accent-hover); }
+    .btn-book:disabled { opacity: 0.5; cursor: not-allowed; }
     .security-note { text-align: center; font-size: 12px; color: var(--gray-600); margin-top: 15px; display: flex; align-items: center; justify-content: center; gap: 6px; }
     .security-note i { color: var(--success); }
     
@@ -165,7 +190,7 @@
     .policy-list li { font-size: 13px; color: var(--gray-600); padding: 6px 0; display: flex; align-items: flex-start; gap: 8px; }
     .policy-list li i { margin-top: 2px; font-size: 12px; }
     .policy-list li.allowed i { color: var(--success); }
-    .policy-list li.not-allowed i { color: #dc2626; }
+    .policy-list li.not-allowed i { color: var(--ad-neg); }
     
     .btn-book .spinner { display: none; width: 16px; height: 16px; border: 2px solid rgba(255,255,255,0.3); border-top-color: white; border-radius: 50%; animation: spin 0.6s linear infinite; }
     .btn-book.loading .spinner { display: inline-block; }
@@ -174,7 +199,7 @@
     @keyframes spin { to { transform: rotate(360deg); } }
     
     @media (max-width: 991px) {
-        .checkout-main { padding: 30px 20px; }
+        .checkout-main { padding: 1.25rem; }
         .order-sidebar { position: static; margin-top: 30px; }
         .session-header { flex-direction: column; align-items: flex-start; }
         .time-duration-grid { grid-template-columns: 1fr; }
@@ -206,6 +231,25 @@
                         {% endif %}
                         <div class="session-meta">
                             <span><i class="fas fa-user"></i> {{ session.instructor.get_full_name }}</span>
+                            {% if instructor_profile and instructor_profile.total_reviews %}
+                            <span><i class="fas fa-star" style="color: var(--ad-warn)"></i>
+                                {{ instructor_profile.rating|floatformat:1 }}
+                                ({{ instructor_profile.total_reviews }})</span>
+                            {% endif %}
+                        </div>
+                        {% if session.description %}
+                        <p class="session-blurb">{{ session.description }}</p>
+                        {% endif %}
+                        <div class="session-facts">
+                            {% if instructor_profile.experience_years %}
+                            <div><strong>{{ instructor_profile.experience_years }} yr{{ instructor_profile.experience_years|pluralize }}</strong>experience</div>
+                            {% endif %}
+                            {% if students_enrolled %}
+                            <div><strong>{{ students_enrolled }}</strong>already enrolled</div>
+                            {% endif %}
+                            {% if session.subject %}
+                            <div><strong>${{ session.subject.online_hourly_student_fee|floatformat:0 }}</strong>per hour online</div>
+                            {% endif %}
                         </div>
                         <div class="session-type-badges">
                             {% for type in session_types_list %}
@@ -421,6 +465,16 @@
                                 I agree to the <a href="#" style="color: var(--primary);">Terms & Conditions</a> and <a href="#" style="color: var(--primary);">Cancellation Policy</a>
                             </label>
                         </div>
+
+                        <div class="checkbox-group">
+                            <input type="checkbox" id="addToCalendar" checked>
+                            <label for="addToCalendar">
+                                Send me a calendar invite with the confirmation email
+                                <span style="display:block;font-size:12px;color:var(--gray-600);margin-top:2px">
+                                    Works with Google, Outlook and Apple Calendar. You can also add it later from the booking.
+                                </span>
+                            </label>
+                        </div>
                         
                         <div class="policy-box">
                             <div class="policy-title">Cancellation Policy</div>
@@ -557,11 +611,11 @@ const cardElement = elements.create('card', {
     style: {
         base: {
             fontSize: '15px',
-            color: '#111827',
+            color: '#07090c',
             fontFamily: '-apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif',
-            '::placeholder': { color: '#d1d5db' }
+            '::placeholder': { color: '#8b9199' }
         },
-        invalid: { color: '#dc2626', iconColor: '#dc2626' }
+        invalid: { color: '#a32020', iconColor: '#a32020' }
     },
     hidePostalCode: true
 });
@@ -1011,7 +1065,7 @@ document.getElementById('remove-coupon').addEventListener('click', () => {
 function showCouponMessage(message, type) {
     const messageEl = document.getElementById('coupon-message');
     messageEl.textContent = message;
-    messageEl.style.color = type === 'success' ? 'var(--success)' : '#dc2626';
+    messageEl.style.color = type === 'success' ? 'var(--success)' : 'var(--danger)';
 }
 
 document.getElementById('booking-form').addEventListener('submit', async (e) => {
@@ -1090,6 +1144,7 @@ document.getElementById('booking-form').addEventListener('submit', async (e) => 
                 additional_students: additionalStudents,
                 coupon_code: STATE.appliedCoupon,
                 notes: document.querySelector('[name="notes"]').value,
+                add_to_calendar: document.getElementById('addToCalendar').checked,
                 first_name: document.querySelector('[name="first_name"]').value,
                 last_name: document.querySelector('[name="last_name"]').value,
                 email: document.querySelector('[name="email"]').value,

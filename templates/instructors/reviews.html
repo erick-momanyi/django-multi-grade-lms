@@ -1,0 +1,181 @@
+{% extends 'instructors/base.html' %}
+{% load static humanize %}
+
+{% block title %}My reviews | Levchary{% endblock %}
+{% block page_title %}My reviews{% endblock %}
+{% block page_subtitle %}What students say about your sessions{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="is-current">Reviews</li>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<div class="ad-metrics ad-metrics--3">
+    <div class="ad-metric ad-metric--tone ad-tone-amber">
+        <span class="ad-metric__icon"><i class="isax isax-star"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ avg_rating|floatformat:2 }}</div>
+            <div class="ad-metric__label">Average rating</div>
+            <div class="ad-metric__meta">out of 5</div>
+        </div>
+    </div>
+    <div class="ad-metric ad-metric--tone ad-tone-violet">
+        <span class="ad-metric__icon"><i class="isax isax-messages-3"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ total_reviews|intcomma }}</div>
+            <div class="ad-metric__label">Total reviews</div>
+            <div class="ad-metric__meta">from your students</div>
+        </div>
+    </div>
+    <div class="ad-metric ad-metric--tone ad-tone-mint">
+        <span class="ad-metric__icon"><i class="isax isax-like-1"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ rating_distribution.5|add:rating_distribution.4 }}</div>
+            <div class="ad-metric__label">Four stars or better</div>
+            <div class="ad-metric__meta">of {{ total_reviews }} review{{ total_reviews|pluralize }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="ad-split">
+
+    <section class="ad-card">
+        <div class="ad-card__head">
+            <div class="ad-card__title"><i class="isax isax-star"></i>Recent reviews</div>
+            {% if reviews %}
+            <span class="ad-card__hint">{{ reviews.paginator.count }} in total</span>
+            {% endif %}
+        </div>
+
+        {% if reviews %}
+        <table class="ad-table ad-table--expandable" id="reviewsTable">
+            <thead>
+                <tr>
+                    <th class="ad-col-lg">Student</th>
+                    <th class="ad-col-md">Rating</th>
+                    <th>Comment</th>
+                    <th class="ad-col-sm ad-hide-sm">Written</th>
+                    <th class="ad-col-chevron"><span class="visually-hidden">Details</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for review in reviews %}
+                <tr class="ad-row">
+                    <td>
+                        <div class="ad-person">
+                            <img src="{{ review.student.get_avatar }}" class="ad-avatar" alt="">
+                            <div class="ad-cellstack">
+                                <div class="ad-person__name">{{ review.student.get_full_name }}</div>
+                                <div class="ad-person__meta">
+                                    {% if review.booking.session.subject %}{{ review.booking.session.subject.name }}{% else %}{{ review.booking.session.title }}{% endif %}
+                                </div>
+                            </div>
+                        </div>
+                    </td>
+                    <td>
+                        <div class="ad-stars">
+                            {% for i in "12345" %}<i class="{% if forloop.counter <= review.rating %}fas{% else %}far{% endif %} fa-star"></i>{% endfor %}
+                        </div>
+                        <div class="ad-cell-secondary">{{ review.rating }} of 5</div>
+                    </td>
+                    <td><div class="ad-clamp-2">{{ review.comment }}</div></td>
+                    <td class="ad-hide-sm">
+                        <div class="ad-cell-primary">{{ review.created_at|date:"M d, Y" }}</div>
+                        <div class="ad-cell-secondary">{{ review.created_at|timesince }} ago</div>
+                    </td>
+                    <td class="is-center"><span class="ad-chevron"><i class="isax isax-arrow-down-1"></i></span></td>
+                </tr>
+                <tr class="ad-rowdetail" hidden>
+                    <td colspan="5">
+                        <div class="ad-rowdetail__inner">
+                            <div class="ad-facts">
+                                <div class="ad-fact">
+                                    <div class="ad-fact__label">Session</div>
+                                    <div class="ad-fact__value">{{ review.booking.session.title }}</div>
+                                </div>
+                                <div class="ad-fact">
+                                    <div class="ad-fact__label">Attended</div>
+                                    <div class="ad-fact__value">{{ review.booking.scheduled_date|date:"M d, Y" }}</div>
+                                </div>
+                                <div class="ad-fact">
+                                    <div class="ad-fact__label">Booking</div>
+                                    <div class="ad-fact__value">{{ review.booking.booking_id }}</div>
+                                </div>
+                                <div class="ad-fact">
+                                    <div class="ad-fact__label">Rating</div>
+                                    <div class="ad-fact__value">{{ review.rating }} of 5</div>
+                                </div>
+                                <div class="ad-fact" style="grid-column:1/-1">
+                                    <div class="ad-fact__label">Full comment</div>
+                                    <div class="ad-fact__value">{{ review.comment|linebreaksbr }}</div>
+                                </div>
+                            </div>
+                            <div class="ad-rowdetail__actions">
+                                <a href="{% url 'instructors:booking_detail' review.booking.booking_id %}" class="btn btn-outline-secondary btn-sm">
+                                    <i class="isax isax-calendar-2"></i>Related booking
+                                </a>
+                                <a href="{% url 'instructors:student_detail' review.student.id %}" class="btn btn-outline-secondary btn-sm">
+                                    <i class="isax isax-profile-2user"></i>Student profile
+                                </a>
+                            </div>
+                        </div>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+
+        {% include 'dashboards/pager.html' with page=reviews noun="reviews" %}
+
+        {% else %}
+        <div class="ad-empty">
+            <i class="isax isax-star"></i>
+            <div class="ad-empty__title">No reviews yet</div>
+            <p class="ad-empty__text">Once you have delivered a few sessions, student feedback will show up here.</p>
+        </div>
+        {% endif %}
+    </section>
+
+    <section class="ad-card">
+        <div class="ad-card__head">
+            <div class="ad-card__title"><i class="isax isax-chart-2"></i>Rating breakdown</div>
+        </div>
+        <div class="ad-card__body">
+            {% for star in "54321" %}
+            {% with count=rating_distribution|default_if_none:0 %}
+            <div style="margin-bottom:.75rem">
+                <div class="ad-inline" style="justify-content:space-between;margin-bottom:.25rem">
+                    <span class="ad-xs ad-strong">{{ star }} star{{ star|pluralize }}</span>
+                    <span class="ad-xs ad-muted">
+                        {% if star == "5" %}{{ rating_distribution.5 }}
+                        {% elif star == "4" %}{{ rating_distribution.4 }}
+                        {% elif star == "3" %}{{ rating_distribution.3 }}
+                        {% elif star == "2" %}{{ rating_distribution.2 }}
+                        {% else %}{{ rating_distribution.1 }}{% endif %}
+                    </span>
+                </div>
+                <div class="ad-bar">
+                    <div class="ad-bar__fill" style="width:{% if total_reviews %}{% if star == "5" %}{% widthratio rating_distribution.5 total_reviews 100 %}{% elif star == "4" %}{% widthratio rating_distribution.4 total_reviews 100 %}{% elif star == "3" %}{% widthratio rating_distribution.3 total_reviews 100 %}{% elif star == "2" %}{% widthratio rating_distribution.2 total_reviews 100 %}{% else %}{% widthratio rating_distribution.1 total_reviews 100 %}{% endif %}{% else %}0{% endif %}%"></div>
+                </div>
+            </div>
+            {% endwith %}
+            {% endfor %}
+
+            <hr>
+
+            <div class="ad-deflist">
+                <div class="ad-deflist__row">
+                    <div class="ad-deflist__label">Average</div>
+                    <div class="ad-deflist__value">{{ avg_rating|floatformat:2 }} of 5</div>
+                </div>
+                <div class="ad-deflist__row">
+                    <div class="ad-deflist__label">Reviews counted</div>
+                    <div class="ad-deflist__value">{{ total_reviews }}</div>
+                </div>
+            </div>
+        </div>
+    </section>
+</div>
+
+{% endblock %}

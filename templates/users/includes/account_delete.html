@@ -3,10 +3,8 @@
     <div class="modal-dialog modal-dialog-centered modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5>Delete Account</h5>
-                <button type="button" class="btn-close custom-btn-close" data-bs-dismiss="modal" aria-label="Close">
-                    <i class="isax isax-close-circle5"></i>
-                </button>
+                <h5 class="modal-title">Delete account</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
             </div>
             <form method="post" action="{% url 'users:delete_account' %}" id="deleteAccountForm">
                 {% csrf_token %}
@@ -22,49 +20,49 @@
                     <div>
                         <div class="form-check mb-3">
                             <input class="form-check-input delete-reason" type="radio" name="reason" value="no_longer_using" id="reason1" required>
-                            <label class="fw-medium form-check-label text-gray-9" for="reason1">
+                            <label class="form-check-label ad-strong" for="reason1">
                                 No longer using the service
                             </label>
-                            <p class="text-muted small mb-0">I no longer need this service and won't be using it in the future.</p>
+                            <p class="ad-xs ad-muted mb-0">I no longer need this service and won't be using it in the future.</p>
                         </div>
                         <div class="form-check mb-3">
                             <input class="form-check-input delete-reason" type="radio" name="reason" value="privacy_concerns" id="reason2" required>
-                            <label class="fw-medium form-check-label text-gray-9" for="reason2">
+                            <label class="form-check-label ad-strong" for="reason2">
                                 Privacy concerns
                             </label>
-                            <p class="text-muted small mb-0">I am concerned about how my data is handled and want to remove my information.</p>
+                            <p class="ad-xs ad-muted mb-0">I am concerned about how my data is handled and want to remove my information.</p>
                         </div>
                         <div class="form-check mb-3">
                             <input class="form-check-input delete-reason" type="radio" name="reason" value="too_many_notifications" id="reason3" required>
-                            <label class="fw-medium form-check-label text-gray-9" for="reason3">
+                            <label class="form-check-label ad-strong" for="reason3">
                                 Too many notifications/emails
                             </label>
-                            <p class="text-muted small mb-0">I'm overwhelmed by the volume of notifications or emails.</p>
+                            <p class="ad-xs ad-muted mb-0">I'm overwhelmed by the volume of notifications or emails.</p>
                         </div>
                         <div class="form-check mb-3">
                             <input class="form-check-input delete-reason" type="radio" name="reason" value="poor_experience" id="reason4" required>
-                            <label class="fw-medium form-check-label text-gray-9" for="reason4">
+                            <label class="form-check-label ad-strong" for="reason4">
                                 Poor user experience
                             </label>
-                            <p class="text-muted small mb-0">I've had difficulty using the platform, and it didn't meet my expectations.</p>
+                            <p class="ad-xs ad-muted mb-0">I've had difficulty using the platform, and it didn't meet my expectations.</p>
                         </div>
                         <div class="form-check mb-3">
                             <input class="form-check-input delete-reason" type="radio" name="reason" value="other" id="reason5" required>
-                            <label class="fw-medium form-check-label text-gray-9" for="reason5">
+                            <label class="form-check-label ad-strong" for="reason5">
                                 Other (Please specify)
                             </label>
                         </div>
                         <div id="otherReasonContainer" style="display: none;">
                             <textarea rows="4" class="form-control" name="other_reason" id="otherReasonText" placeholder="Please tell us more (minimum 10 words)..."></textarea>
-                            <small class="text-muted d-block mt-1">
+                            <div class="form-text">
                                 <span id="wordCount">0</span> / 10 words minimum
-                            </small>
+                            </div>
                         </div>
                     </div>
                 </div>
                 <div class="modal-footer">
-                    <button class="btn bg-gray-100 rounded-pill me-2" type="button" data-bs-dismiss="modal">Keep My Account</button>
-                    <button class="btn btn-danger rounded-pill" type="submit" id="deleteAccountBtn">Delete Account</button>
+                    <button class="btn btn-outline-secondary" type="button" data-bs-dismiss="modal">Keep My Account</button>
+                    <button class="btn btn-danger" type="submit" id="deleteAccountBtn">Delete Account</button>
                 </div>
             </form>
         </div>
@@ -171,36 +169,3 @@ document.addEventListener('DOMContentLoaded', function() {
 });
 </script>
 
-<style>
-#otherReasonContainer textarea {
-    border: 2px solid #dee2e6;
-    transition: border-color 0.3s ease;
-}
-
-#otherReasonContainer textarea:focus {
-    border-color: #FF6B35;
-    box-shadow: 0 0 0 0.2rem rgba(255, 107, 53, 0.25);
-}
-
-.form-check-input:checked {
-    background-color: #FF6B35;
-    border-color: #FF6B35;
-}
-
-.form-check-input:focus {
-    border-color: #FF6B35;
-    box-shadow: 0 0 0 0.2rem rgba(255, 107, 53, 0.25);
-}
-
-#wordCount.text-success {
-    font-weight: 600;
-}
-
-#wordCount.text-danger {
-    font-weight: 600;
-}
-
-.alert-danger {
-    border-left: 4px solid #dc3545;
-}
-</style>

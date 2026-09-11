@@ -1,129 +1,41 @@
-<!-- templates/emails/announcement.html -->
-<!DOCTYPE html>
-<html>
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>{{ announcement.title }}</title>
-    <style>
-        body {
-            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-            line-height: 1.6;
-            color: #333;
-            margin: 0;
-            padding: 0;
-            background-color: #f5f5f5;
-        }
-        .container {
-            max-width: 600px;
-            margin: 0 auto;
-            background-color: #ffffff;
-        }
-        .header {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: #ffffff;
-            padding: 40px 30px;
-            text-align: center;
-        }
-        .header h1 {
-            margin: 0;
-            font-size: 28px;
-            font-weight: 700;
-        }
-        .content {
-            padding: 40px 30px;
-        }
-        .priority-badge {
-            display: inline-block;
-            padding: 6px 12px;
-            border-radius: 6px;
-            font-size: 12px;
-            font-weight: 600;
-            text-transform: uppercase;
-            margin-bottom: 20px;
-        }
-        .priority-high {
-            background-color: #fee2e2;
-            color: #dc2626;
-        }
-        .priority-medium {
-            background-color: #fef3c7;
-            color: #d97706;
-        }
-        .priority-low {
-            background-color: #dbeafe;
-            color: #2563eb;
-        }
-        .announcement-content {
-            background-color: #f9fafb;
-            padding: 20px;
-            border-radius: 8px;
-            border-left: 4px solid #667eea;
-            margin: 20px 0;
-        }
-        .footer {
-            background-color: #f9fafb;
-            padding: 30px;
-            text-align: center;
-            color: #6b7280;
-            font-size: 14px;
-        }
-        .button {
-            display: inline-block;
-            padding: 12px 24px;
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-            color: #ffffff !important;
-            text-decoration: none;
-            border-radius: 8px;
-            font-weight: 600;
-            margin: 20px 0;
-        }
-        .meta-info {
-            color: #6b7280;
-            font-size: 14px;
-            margin-top: 20px;
-            padding-top: 20px;
-            border-top: 1px solid #e5e7eb;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>📢 New Announcement</h1>
-        </div>
-        
-        <div class="content">
-            <span class="priority-badge priority-{{ announcement.priority }}">
-                {{ announcement.get_priority_display }} Priority
-            </span>
-            
-            <h2 style="color: #1f2937; margin-bottom: 16px;">{{ announcement.title }}</h2>
-            
-            <div class="announcement-content">
-                {{ announcement.content|linebreaks }}
-            </div>
-            
-            <div style="text-align: center;">
-                <a href="{{ site_url }}" class="button">Visit Levchary</a>
-            </div>
-            
-            <div class="meta-info">
-                <p><strong>Posted:</strong> {{ announcement.created_at|date:"F d, Y" }}</p>
-                {% if announcement.expires_at %}
-                <p><strong>Valid Until:</strong> {{ announcement.expires_at|date:"F d, Y" }}</p>
-                {% endif %}
-            </div>
-        </div>
-        
-        <div class="footer">
-            <p><strong>Levchary</strong> - Your Learning Platform</p>
-            <p>This is an automated announcement. Please do not reply to this email.</p>
-            <p style="margin-top: 20px;">
-                <a href="{{ site_url }}" style="color: #667eea; text-decoration: none;">Visit Website</a> |
-                <a href="{{ site_url }}/contact" style="color: #667eea; text-decoration: none;">Contact Support</a>
-            </p>
-        </div>
-    </div>
-</body>
-</html>
+{% extends 'emails/base_email.html' %}
+
+{% block heading %}{{ announcement.title }}{% endblock %}
+
+{% block preheader %}{{ announcement.content|striptags|truncatewords:24 }}{% endblock %}
+
+{% block heading_text %}{{ announcement.title }}{% endblock %}
+
+{% block intro %}
+{% if announcement.priority == 'high' or announcement.priority == 'urgent' %}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" style="margin:0 0 14px;">
+    <tr>
+        <td style="background-color:#fdecef; border-radius:4px; padding:4px 10px; font-family:Arial,Helvetica,sans-serif; font-size:11px; font-weight:bold; letter-spacing:0.06em; text-transform:uppercase; color:#b3203f;">
+            {{ announcement.get_priority_display }} priority
+        </td>
+    </tr>
+</table>
+{% endif %}
+<div>{{ announcement.content|linebreaks }}</div>
+{% endblock %}
+
+{% block body %}
+{% include 'emails/_facts.html' %}
+    {% include 'emails/_row.html' with label="Posted" value=announcement.created_at|date:"j F Y" %}
+    {% if announcement.expires_at %}
+        {% include 'emails/_row.html' with label="Valid until" value=announcement.expires_at|date:"j F Y" %}
+    {% endif %}
+{% include 'emails/_facts_end.html' %}
+{% endblock %}
+
+{% block cta %}
+{% if site_url %}
+    {% include 'emails/_button.html' with url=site_url label="Open Levchary" %}
+{% endif %}
+{% endblock %}
+
+{% block outro %}
+<p style="margin:22px 0 0; font-family:Arial,Helvetica,sans-serif; font-size:13px; line-height:1.6; color:#8b9199;">
+    You are receiving this because you have a Levchary account.
+</p>
+{% endblock %}

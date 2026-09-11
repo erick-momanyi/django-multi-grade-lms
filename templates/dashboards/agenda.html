@@ -1,0 +1,33 @@
+{% comment %}
+"Upcoming" list with a date chip, matching the reference layout.
+    agenda      - list of dicts: {date, title, tag, tone, meta, url}
+    empty_text  - shown when the list is empty
+{% endcomment %}
+
+{% if agenda %}
+<ul class="ad-agenda">
+    {% for item in agenda %}
+    <li class="ad-tone-{{ item.tone|default:'violet' }}">
+        <span class="ad-datechip">
+            <span class="ad-datechip__day">{{ item.date|date:"d" }}</span>
+            <span class="ad-datechip__mon">{{ item.date|date:"M" }}</span>
+        </span>
+        <div class="ad-agenda__body">
+            <div class="ad-agenda__title">
+                {% if item.url %}<a href="{{ item.url }}">{{ item.title }}</a>{% else %}{{ item.title }}{% endif %}
+            </div>
+            <div class="ad-agenda__meta">
+                {% if item.tag %}<span class="ad-agenda__tag">{{ item.tag }}</span>{% endif %}
+                {% if item.meta %}<span>{{ item.meta }}</span>{% endif %}
+            </div>
+        </div>
+    </li>
+    {% endfor %}
+</ul>
+{% else %}
+<div class="ad-empty" style="padding:2.25rem 1.25rem">
+    <i class="isax isax-calendar-remove"></i>
+    <div class="ad-empty__title">Nothing coming up</div>
+    <p class="ad-empty__text">{{ empty_text|default:"Scheduled sessions will appear here." }}</p>
+</div>
+{% endif %}

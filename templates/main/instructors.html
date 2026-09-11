@@ -325,11 +325,11 @@
                             <div class="d-flex align-items-center flex-wrap gap-y-2 fs-14 counts-details">
                                 <span class="d-flex align-items-center me-4">
                                     <span class="d-flex align-items-center"><i class="isax isax-book-saved5 fs-16 text-secondary me-2"></i></span>
-                                    {{ instructor.total_sessions }} Session{% if instructor.total_sessions != 1 %}s{% endif %}
+                                    {{ instructor.bookings_count }} Session{{ instructor.bookings_count|pluralize }} booked
                                 </span>
                                 <span class="d-flex align-items-center">
                                     <span class="d-flex align-items-center"><i class="isax isax-profile-2user5 fs-16 text-secondary me-2"></i></span>
-                                    {{ instructor.total_students }} Student{% if instructor.total_students != 1 %}s{% endif %}
+                                    {{ instructor.students_count }} Student{{ instructor.students_count|pluralize }}
                                 </span>
                             </div>
                             <div class="d-flex align-items-center flex-wrap gap-1">

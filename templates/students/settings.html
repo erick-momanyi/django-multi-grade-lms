@@ -1,524 +1,260 @@
 {% extends 'students/base.html' %}
 {% load static %}
 
-{% block title %}Settings | Levchary{% endblock %}
+{% block title %}{% if active_tab == 'security' %}Security{% elif active_tab == 'notifications' %}Notifications{% else %}Settings{% endif %} | Levchary{% endblock %}
 
-{% block page_title %}Settings{% endblock %}
+{% block page_title %}
+{% if active_tab == 'security' %}Security{% elif active_tab == 'notifications' %}Notifications{% else %}Settings{% endif %}
+{% endblock %}
+
+{% block page_subtitle %}
+{% if active_tab == 'security' %}Change your password and keep the account locked down
+{% elif active_tab == 'notifications' %}Choose what we email or text you about
+{% else %}Your name, contact details and photo{% endif %}
+{% endblock %}
 
 {% block breadcrumb_items %}
-<li class="breadcrumb-item"><a href="{% url 'students:dashboard' %}">Dashboard</a></li>
-<li class="breadcrumb-item active" aria-current="page">Settings</li>
+<li><a href="{% url 'students:settings' %}">Settings</a></li>
+<li class="is-current">
+    {% if active_tab == 'security' %}Security{% elif active_tab == 'notifications' %}Notifications{% else %}Profile{% endif %}
+</li>
 {% endblock %}
 
 {% block dashboard_content %}
 
-<div class="mb-3">
-    <h5>Settings</h5>
-</div>
-
-<ul class="settings-nav d-flex align-items-center flex-wrap border bg-light-900 rounded mb-4">
-    <li><a href="{% url 'students:settings' %}" class="{% if active_tab == 'profile' %}active{% endif %}">Edit Profile</a></li>
-    <li><a href="{% url 'students:settings_security' %}" class="{% if active_tab == 'security' %}active{% endif %}">Security</a></li>
-    {% comment %} <li><a href="{% url 'students:settings_notifications' %}" class="{% if active_tab == 'notifications' %}active{% endif %}">Notifications</a></li> {% endcomment %}
-</ul>
+<nav class="ad-subnav">
+    <a href="{% url 'students:settings' %}" class="ad-subnav__link {% if active_tab == 'profile' %}is-active{% endif %}">Profile</a>
+    <a href="{% url 'students:settings_security' %}" class="ad-subnav__link {% if active_tab == 'security' %}is-active{% endif %}">Security</a>
+</nav>
 
 {% if active_tab == 'profile' %}
-<!-- Edit Profile Tab -->
-<div class="card">
-    <div class="card-body">
-        <form method="post" enctype="multipart/form-data">
-            {% csrf_token %}
-            <div class="profile-upload-group mb-4">
-                <div class="d-flex align-items-center">
-                    <a href="{% url 'students:profile' %}" class="avatar flex-shrink-0 avatar-xxxl avatar-rounded border me-3">
-                        <img id="studentProfilePhotoPreview" src="{{ user.get_avatar }}" alt="{{ user.get_full_name }}" class="img-fluid">
-                    </a>
-                    <div class="profile-upload-head">
-                        <h6><a href="{% url 'students:profile' %}">Profile Photo</a></h6>
-                        <p class="fs-14 mb-0">PNG or JPG no bigger than 800px width and height</p>
-                        <div class="new-employee-field">
-                            <div class="d-flex justify-content-between align-items-center mt-2">
-                                <div class="image-upload position-relative mb-0 me-2">
-                                    <input type="file" name="profile_photo" accept="image/*" id="profilePhotoInput">
-                                    <a href="javascript:void(0);" class="btn bg-gray-300 rounded-pill image-uploads mt-2 btn-sm" onclick="document.getElementById('profilePhotoInput').click()">Upload</a>
-                                </div>
-                                {% if user.profile_picture %}
-                                <div class="img-delete">
-                                    <button type="button" class="btn btn-secondary btn-sm rounded-pill mt-2" onclick="deletePhoto()">Delete</button>
-                                </div>
-                                {% endif %}
-                            </div>
-                        </div>
+<form method="post" enctype="multipart/form-data" class="ad-stack">
+    {% csrf_token %}
+
+    <section class="ad-card">
+        <div class="ad-card__head">
+            <div class="ad-card__title"><i class="isax isax-gallery"></i>Profile photo</div>
+        </div>
+        <div class="ad-card__body">
+            <div class="ad-identity">
+                <img id="studentProfilePhotoPreview" src="{{ user.get_avatar }}" class="ad-avatar ad-avatar--xl" alt="">
+                <div>
+                    <div class="ad-sm ad-strong">{{ user.get_full_name }}</div>
+                    <p class="ad-xs ad-muted mb-2">PNG or JPG, up to 5&nbsp;MB.</p>
+                    <div class="ad-inline">
+                        <input type="file" name="profile_photo" accept="image/*" id="profilePhotoInput" class="d-none">
+                        <button type="button" class="btn btn-outline-secondary btn-sm" onclick="document.getElementById('profilePhotoInput').click()">
+                            <i class="isax isax-gallery-add"></i>Choose photo
+                        </button>
+                        {% if user.profile_picture %}
+                        <button type="button" class="btn btn-outline-danger btn-sm"
+                                data-ad-post="{% url 'students:delete_profile_photo' %}"
+                                data-ad-confirm="Remove your profile photo?">
+                            <i class="isax isax-trash"></i>Remove
+                        </button>
+                        {% endif %}
                     </div>
                 </div>
             </div>
+        </div>
+    </section>
 
-
-            <div>
-                <div class="edit-profile-info mb-3">
-                    <h5 class="mb-1">Personal Details</h5>
-                    <p>Edit your personal information</p>
+    <section class="ad-card">
+        <div class="ad-card__head">
+            <div class="ad-card__title"><i class="isax isax-user"></i>Personal details</div>
+        </div>
+        <div class="ad-card__body">
+            <div class="row g-3">
+                <div class="col-md-6">
+                    <label class="form-label" for="s-first">First name <span class="text-danger">*</span></label>
+                    <input type="text" id="s-first" class="form-control" name="first_name" value="{{ user.first_name|default:'' }}" required>
                 </div>
-                <div class="row">
-                    <div class="col-md-6">
-                        <div class="mb-3">
-                            <label class="form-label">First Name <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" name="first_name" value="{{ user.first_name }}" required>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="mb-3">
-                            <label class="form-label">Last Name <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" name="last_name" value="{{ user.last_name }}" required>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="mb-3">
-                            <label class="form-label">Email <span class="text-danger">*</span></label>
-                            <input type="email" class="form-control" name="email" value="{{ user.email }}" required readonly>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="mb-3">
-                            <label class="form-label">Phone Number <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" name="phone" value="{{ user.phone|default:'' }}" required>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="mb-3">
-                            <label class="form-label">Gender</label>
-                            <select class="form-select" name="gender">
-                                <option value="">Select</option>
-                                <option value="1" {% if user.gender == 1 %}selected{% endif %}>Male</option>
-                                <option value="2" {% if user.gender == 2 %}selected{% endif %}>Female</option>
-                                <option value="3" {% if user.gender == 3 %}selected{% endif %}>Other</option>
-                                <option value="4" {% if user.gender == 4 %}selected{% endif %}>Prefer not to say</option>
-                            </select>
-                        </div>
-                    </div>
-                    <div class="col-md-6">
-                        <div class="mb-3">
-                            <label class="form-label">Date of Birth</label>
-                            <input type="date" class="form-control" name="date_of_birth" value="{% if user.date_of_birth %}{{ user.date_of_birth|date:'Y-m-d' }}{% endif %}">
-                        </div>
-                    </div>
-                    <div class="col-md-12">
-                        <div class="mb-3">
-                            <label class="form-label">Location</label>
-                            <input type="text" class="form-control" name="location" value="{{ user.location|default:'' }}" placeholder="City, Country">
-                        </div>
-                    </div>
-                    <div class="col-md-12">
-                        <div class="mb-3">
-                            <label class="form-label">Bio</label>
-                            <textarea rows="4" class="form-control" name="bio" placeholder="Tell us about yourself...">{{ user.bio|default:'' }}</textarea>
-                        </div>
-                    </div>
-                    <div class="col-md-12">
-                        <button class="btn btn-secondary rounded-pill" type="submit">Update Profile</button>
-                    </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="s-last">Last name <span class="text-danger">*</span></label>
+                    <input type="text" id="s-last" class="form-control" name="last_name" value="{{ user.last_name|default:'' }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="s-email">Email</label>
+                    <input type="email" id="s-email" class="form-control" name="email" value="{{ user.email }}" required readonly>
+                    <div class="form-text">Contact support if you need to change this.</div>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="s-phone">Phone <span class="text-danger">*</span></label>
+                    <input type="text" id="s-phone" class="form-control" name="phone" value="{{ user.phone|default:'' }}" required>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="s-gender">Gender</label>
+                    <select class="form-select" id="s-gender" name="gender">
+                        <option value="4" {% if user.gender == 4 %}selected{% endif %}>Prefer not to say</option>
+                        <option value="1" {% if user.gender == 1 %}selected{% endif %}>Male</option>
+                        <option value="2" {% if user.gender == 2 %}selected{% endif %}>Female</option>
+                        <option value="3" {% if user.gender == 3 %}selected{% endif %}>Other</option>
+                    </select>
+                </div>
+                <div class="col-md-6">
+                    <label class="form-label" for="s-dob">Date of birth</label>
+                    <input type="date" id="s-dob" class="form-control" name="date_of_birth"
+                           value="{% if user.date_of_birth %}{{ user.date_of_birth|date:'Y-m-d' }}{% endif %}">
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="s-location">Location</label>
+                    <input type="text" id="s-location" class="form-control" name="location" value="{{ user.location|default:'' }}" placeholder="City, country">
+                </div>
+                <div class="col-12">
+                    <label class="form-label" for="s-bio">Bio</label>
+                    <textarea rows="4" id="s-bio" class="form-control" name="bio">{{ user.bio|default:'' }}</textarea>
                 </div>
             </div>
-        </form>
-    </div>
-</div>
+        </div>
+        <div class="ad-card__foot">
+            <button class="btn btn-primary" type="submit"><i class="isax isax-tick-circle"></i>Save profile</button>
+        </div>
+    </section>
+</form>
 
-<div class="card mb-0 mt-4">
-    <div class="card-body">
-        <h5 class="fs-18 mb-3">Delete Account</h5>
-        <h6 class="mb-1">Are you sure you want to delete your account?</h6>
-        <p class="mb-3">This action will permanently remove your account and all associated data from our system. This cannot be undone.</p>
-        <a href="javascript:void(0);" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#delete_account">Delete Account</a>
+<section class="ad-card" style="margin-top:var(--ad-gutter);border-color:var(--ad-neg-line)">
+    <div class="ad-card__head" style="border-bottom-color:var(--ad-neg-line)">
+        <div class="ad-card__title"><i class="isax isax-trash" style="color:var(--ad-neg)"></i>Delete account</div>
     </div>
-</div>
+    <div class="ad-card__body">
+        <p class="ad-sm ad-muted">
+            Deleting your account permanently removes your bookings, reviews and personal data.
+            This cannot be undone.
+        </p>
+    </div>
+    <div class="ad-card__foot">
+        <button type="button" class="btn btn-outline-danger" data-bs-toggle="modal" data-bs-target="#delete_account">
+            <i class="isax isax-trash"></i>Delete my account
+        </button>
+    </div>
+</section>
 
 {% elif active_tab == 'security' %}
-<!-- Security Tab -->
-<div class="card">
-    <div class="card-body">
-        <form method="post">
-            {% csrf_token %}
-            <div class="edit-profile-info mb-3">
-                <h5 class="mb-1">Change Password</h5>
-                <p>Update your password to keep your account secure</p>
-            </div>
-            <div class="row">
-                <div class="col-md-12">
-                    <div class="mb-3">
-                        <label class="form-label">Current Password <span class="text-danger">*</span></label>
-                        <input type="password" class="form-control" name="current_password" required>
-                    </div>
+<section class="ad-card" style="max-width:44rem">
+    <div class="ad-card__head">
+        <div class="ad-card__title"><i class="isax isax-lock-1"></i>Change password</div>
+    </div>
+    <form method="post">
+        {% csrf_token %}
+        <div class="ad-card__body">
+            <div class="row g-3">
+                <div class="col-12">
+                    <label class="form-label" for="sec-current">Current password <span class="text-danger">*</span></label>
+                    <input type="password" id="sec-current" class="form-control" name="current_password" autocomplete="current-password" required>
                 </div>
                 <div class="col-md-6">
-                    <div class="mb-3">
-                        <label class="form-label">New Password <span class="text-danger">*</span></label>
-                        <input type="password" class="form-control" name="new_password" required>
-                        <small class="text-muted">Must be at least 8 characters</small>
-                    </div>
+                    <label class="form-label" for="sec-new">New password <span class="text-danger">*</span></label>
+                    <input type="password" id="sec-new" class="form-control" name="new_password" autocomplete="new-password" required>
+                    <div class="form-text">At least 8 characters.</div>
                 </div>
                 <div class="col-md-6">
-                    <div class="mb-3">
-                        <label class="form-label">Confirm New Password <span class="text-danger">*</span></label>
-                        <input type="password" class="form-control" name="confirm_password" required>
-                    </div>
-                </div>
-                <div class="col-md-12">
-                    <button class="btn btn-secondary rounded-pill" type="submit">Change Password</button>
+                    <label class="form-label" for="sec-confirm">Confirm new password <span class="text-danger">*</span></label>
+                    <input type="password" id="sec-confirm" class="form-control" name="confirm_password" autocomplete="new-password" required>
                 </div>
             </div>
-        </form>
-    </div>
-</div>
-
-<div class="card mt-4" style="display: none;">
-    <div class="card-body">
-        <div class="edit-profile-info mb-3">
-            <h5 class="mb-1">Two-Factor Authentication</h5>
-            <p>Add an extra layer of security to your account</p>
         </div>
-        <div class="d-flex align-items-center justify-content-between">
-            <div>
-                <h6 class="mb-1">Enable Two-Factor Authentication</h6>
-                <p class="mb-0 text-muted">Secure your account with 2FA via SMS or email</p>
-            </div>
-            <div class="form-check form-switch">
-                <input class="form-check-input" type="checkbox" id="twoFactorSwitch" {% if user.two_factor_enabled %}checked{% endif %}>
-            </div>
+        <div class="ad-card__foot">
+            <button class="btn btn-primary" type="submit"><i class="isax isax-shield-tick"></i>Change password</button>
         </div>
-    </div>
-</div>
+    </form>
+</section>
 
 {% elif active_tab == 'notifications' %}
-<!-- Notifications Tab -->
-<div class="card" style="display: none;">
-    <div class="card-body">
-        <form method="post">
-            {% csrf_token %}
-            <div class="edit-profile-info mb-3">
-                <h5 class="mb-1">Notification Preferences</h5>
-                <p>Manage how you receive notifications</p>
+<form method="post">
+    {% csrf_token %}
+    <div class="ad-split">
+        <section class="ad-card">
+            <div class="ad-card__head">
+                <div class="ad-card__title"><i class="isax isax-notification-bing"></i>Email</div>
             </div>
-
-            <div class="mb-4">
-                <h6 class="mb-3">Email Notifications</h6>
+            <div class="ad-card__body">
                 <div class="form-check mb-3">
                     <input class="form-check-input" type="checkbox" name="email_session_reminders" id="emailSession" {% if user.email_session_reminders %}checked{% endif %}>
                     <label class="form-check-label" for="emailSession">
-                        <strong>Session Reminders</strong>
-                        <p class="mb-0 text-muted">Get notified about upcoming tutoring sessions</p>
+                        <span class="ad-strong">Session reminders</span><br>
+                        <span class="ad-xs ad-muted">Before an upcoming tutoring session.</span>
                     </label>
                 </div>
                 <div class="form-check mb-3">
                     <input class="form-check-input" type="checkbox" name="email_payment_updates" id="emailPayment" {% if user.email_payment_updates %}checked{% endif %}>
                     <label class="form-check-label" for="emailPayment">
-                        <strong>Payment Updates</strong>
-                        <p class="mb-0 text-muted">Receive notifications about payments and invoices</p>
+                        <span class="ad-strong">Payment updates</span><br>
+                        <span class="ad-xs ad-muted">Receipts, refunds and failed charges.</span>
                     </label>
                 </div>
                 <div class="form-check mb-3">
                     <input class="form-check-input" type="checkbox" name="email_new_messages" id="emailMessages" {% if user.email_new_messages %}checked{% endif %}>
                     <label class="form-check-label" for="emailMessages">
-                        <strong>New Messages</strong>
-                        <p class="mb-0 text-muted">Get notified when you receive new messages</p>
+                        <span class="ad-strong">New messages</span><br>
+                        <span class="ad-xs ad-muted">When somebody writes to you.</span>
                     </label>
                 </div>
-                <div class="form-check mb-3">
+                <div class="form-check">
                     <input class="form-check-input" type="checkbox" name="email_promotions" id="emailPromo" {% if user.email_promotions %}checked{% endif %}>
                     <label class="form-check-label" for="emailPromo">
-                        <strong>Promotions & Updates</strong>
-                        <p class="mb-0 text-muted">Receive news, offers, and platform updates</p>
+                        <span class="ad-strong">Offers and product news</span><br>
+                        <span class="ad-xs ad-muted">Occasional updates about Levchary.</span>
                     </label>
                 </div>
             </div>
+        </section>
 
-            <div class="mb-4">
-                <h6 class="mb-3">SMS Notifications</h6>
+        <section class="ad-card">
+            <div class="ad-card__head">
+                <div class="ad-card__title"><i class="isax isax-message-text"></i>SMS</div>
+            </div>
+            <div class="ad-card__body">
                 <div class="form-check mb-3">
                     <input class="form-check-input" type="checkbox" name="sms_session_reminders" id="smsSession" {% if user.sms_session_reminders %}checked{% endif %}>
                     <label class="form-check-label" for="smsSession">
-                        <strong>Session Reminders</strong>
-                        <p class="mb-0 text-muted">Get SMS reminders for upcoming sessions</p>
+                        <span class="ad-strong">Session reminders</span><br>
+                        <span class="ad-xs ad-muted">A text before each session.</span>
                     </label>
                 </div>
-                <div class="form-check mb-3">
+                <div class="form-check">
                     <input class="form-check-input" type="checkbox" name="sms_urgent_updates" id="smsUrgent" {% if user.sms_urgent_updates %}checked{% endif %}>
                     <label class="form-check-label" for="smsUrgent">
-                        <strong>Urgent Updates</strong>
-                        <p class="mb-0 text-muted">Receive SMS for urgent account or session updates</p>
+                        <span class="ad-strong">Urgent updates</span><br>
+                        <span class="ad-xs ad-muted">Cancellations and account security only.</span>
                     </label>
                 </div>
             </div>
-
-            <div>
-                <button class="btn btn-secondary rounded-pill" type="submit">Save Preferences</button>
+            <div class="ad-card__foot">
+                <button class="btn btn-primary" type="submit"><i class="isax isax-tick-circle"></i>Save preferences</button>
             </div>
-        </form>
+        </section>
     </div>
-</div>
+</form>
 {% endif %}
 
 {% include 'users/includes/account_delete.html' %}
 
-<style>
-    .settings-nav {
-        list-style: none;
-        padding: 0;
-        margin: 0;
-    }
-    
-    .settings-nav li {
-        display: inline-block;
-    }
-    
-    .settings-nav a {
-        display: inline-block;
-        padding: 12px 24px;
-        color: #6c757d;
-        text-decoration: none;
-        font-weight: 500;
-        border-radius: 6px;
-        transition: all 0.3s ease;
-        margin-right: 8px;
-    }
-    
-    .settings-nav a:hover {
-        color: #495057;
-        background: rgba(0, 0, 0, 0.05);
-    }
-    
-    .settings-nav a.active {
-        color: #667eea;
-        background: rgba(102, 126, 234, 0.1);
-        font-weight: 600;
-    }
-    
-    .profile-upload-group {
-        background: #f8f9fa;
-        padding: 20px;
-        border-radius: 8px;
-    }
-    
-    .image-upload input[type="file"] {
-        display: none;
-    }
-    
-    .image-uploads {
-        cursor: pointer;
-    }
-    
-    .edit-profile-info h5 {
-        font-size: 18px;
-        font-weight: 600;
-        color: #212529;
-    }
-    
-    .edit-profile-info p {
-        font-size: 14px;
-        color: #6c757d;
-        margin-bottom: 0;
-    }
-    
-    .form-check-label strong {
-        display: block;
-        color: #212529;
-        font-size: 15px;
-        font-weight: 600;
-        margin-bottom: 4px;
-    }
-    
-    .form-check-label p {
-        font-size: 13px;
-        color: #6c757d;
-        margin-bottom: 0;
-    }
-    
-    .form-check {
-        padding-left: 2.5rem;
-    }
-    
-    .form-check-input {
-        width: 1.25rem;
-        height: 1.25rem;
-        margin-top: 0.25rem;
-    }
-    
-    .form-switch .form-check-input {
-        width: 3rem;
-        height: 1.5rem;
-    }
-    
-    .avatar-xxxl {
-        width: 120px;
-        height: 120px;
-    }
-    
-    .avatar-rounded {
-        border-radius: 12px;
-        overflow: hidden;
-    }
-    
-    .avatar img {
-        width: 100%;
-        height: 100%;
-        object-fit: cover;
-    }
-    
-    .bg-light-900 {
-        background-color: #f8f9fa !important;
-    }
-    
-    .text-gray-9 {
-        color: #212529;
-    }
-    
-    .bg-gray-100 {
-        background-color: #f8f9fa;
-        color: #495057;
-    }
-    
-    .bg-gray-100:hover {
-        background-color: #e9ecef;
-        color: #495057;
-    }
-    
-    .custom-btn-close {
-        background: transparent;
-        border: none;
-        font-size: 24px;
-        color: #6c757d;
-        opacity: 1;
-        padding: 0;
-    }
-    
-    .custom-btn-close:hover {
-        color: #495057;
-    }
-    
-    .modal-header {
-        border-bottom: 1px solid #dee2e6;
-        padding: 1.5rem;
-    }
-    
-    .modal-footer {
-        border-top: 1px solid #dee2e6;
-        padding: 1.5rem;
-    }
-    
-    .modal-body {
-        padding: 1.5rem;
-    }
-    
-    @media (max-width: 768px) {
-        .settings-nav {
-            flex-direction: column;
-        }
-        
-        .settings-nav a {
-            display: block;
-            margin-right: 0;
-            margin-bottom: 8px;
-            text-align: center;
-        }
-        
-        .profile-upload-group .d-flex {
-            flex-direction: column;
-            text-align: center;
-        }
-        
-        .profile-upload-group .avatar {
-            margin: 0 auto 1rem auto;
-        }
-    }
-</style>
+{% endblock %}
 
+{% block extra_js %}
 <script>
-function deletePhoto() {
-    if (confirm('Are you sure you want to delete your profile photo?')) {
-        fetch('{% url "students:delete_profile_photo" %}', {
-            method: 'POST',
-            headers: {
-                'X-CSRFToken': '{{ csrf_token }}',
-                'Content-Type': 'application/json',
-            },
-        })
-        .then(response => response.json())
-        .then(data => {
-            if (data.success) {
-                location.reload();
-            } else {
-                alert('Error deleting photo: ' + (data.error || 'Unknown error'));
-            }
-        })
-        .catch(error => {
-            alert('Error deleting photo: ' + error.message);
-        });
+document.getElementById('profilePhotoInput')?.addEventListener('change', function (e) {
+    var file = e.target.files[0];
+    if (!file) return;
+
+    var allowed = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+    if (allowed.indexOf(file.type) === -1) {
+        window.alert('Choose a JPG, PNG, GIF or WebP image.');
+        this.value = '';
+        return;
     }
-}
-
-document.getElementById('twoFactorSwitch')?.addEventListener('change', function() {
-    const enabled = this.checked;
-    fetch('{% url "students:toggle_two_factor" %}', {
-        method: 'POST',
-        headers: {
-            'X-CSRFToken': '{{ csrf_token }}',
-            'Content-Type': 'application/json',
-        },
-        body: JSON.stringify({ enabled: enabled })
-    })
-    .then(response => response.json())
-    .then(data => {
-        if (data.success) {
-            alert(enabled ? '2FA has been enabled successfully!' : '2FA has been disabled.');
-        } else {
-            alert('Error: ' + (data.error || 'Unknown error'));
-            this.checked = !enabled; // Revert the switch
-        }
-    })
-    .catch(error => {
-        alert('Error: ' + error.message);
-        this.checked = !enabled; // Revert the switch
-    });
-});
-
-// Preview profile photo before upload with validation
-document.getElementById('profilePhotoInput')?.addEventListener('change', function(e) {
-    const file = e.target.files[0];
-    if (file) {
-        // Validate file type
-        const validTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
-        if (!validTypes.includes(file.type)) {
-            alert('Please select a valid image file (JPG, PNG, GIF, or WebP)');
-            this.value = '';
-            return;
-        }
-        
-        // Validate file size (max 5MB)
-        const maxSize = 5 * 1024 * 1024; // 5MB in bytes
-        if (file.size > maxSize) {
-            alert('Image size should not exceed 5MB');
-            this.value = '';
-            return;
-        }
-        
-        // Read and preview the image
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            const img = document.getElementById('studentProfilePhotoPreview');
-            if (img) {
-                img.src = e.target.result;
-                console.log('Student profile photo preview loaded successfully');
-            } else {
-                console.error('Could not find student profile image element');
-            }
-        };
-        reader.onerror = function() {
-            alert('Error reading file. Please try again.');
-            console.error('FileReader error:', reader.error);
-        };
-        reader.readAsDataURL(file);
+    if (file.size > 5 * 1024 * 1024) {
+        window.alert('Images must be smaller than 5 MB.');
+        this.value = '';
+        return;
     }
-});
 
+    var reader = new FileReader();
+    reader.onload = function (ev) {
+        var img = document.getElementById('studentProfilePhotoPreview');
+        if (img) img.src = ev.target.result;
+    };
+    reader.readAsDataURL(file);
+});
 </script>
-
 {% endblock %}

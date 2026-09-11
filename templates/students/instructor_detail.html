@@ -1,0 +1,217 @@
+{% extends 'students/base.html' %}
+{% load static humanize %}
+
+{% block title %}{{ instructor.get_full_name }} | Levchary{% endblock %}
+{% block page_title %}{{ instructor.get_full_name }}{% endblock %}
+{% block page_subtitle %}{{ profile.specialization|default:"Instructor" }}{% if profile.experience_years %} &middot; {{ profile.experience_years }} year{{ profile.experience_years|pluralize }} teaching{% endif %}{% endblock %}
+
+{% block breadcrumb_items %}
+<li><a href="{% url 'students:instructors' %}">Instructors</a></li>
+<li class="is-current">{{ instructor.get_full_name }}</li>
+{% endblock %}
+
+{% block page_actions %}
+<div class="ad-pagehead__actions">
+    <a href="{% url 'students:instructors' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="isax isax-arrow-left-2"></i>All instructors
+    </a>
+</div>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<div class="ad-metrics ad-metrics--4">
+    <div class="ad-metric ad-metric--tone ad-tone-violet">
+        <span class="ad-metric__icon"><i class="isax isax-calendar-2"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ bookings_count|intcomma }}</div>
+            <div class="ad-metric__label">Sessions booked</div>
+            <div class="ad-metric__meta">all time</div>
+        </div>
+    </div>
+    <div class="ad-metric ad-metric--tone ad-tone-sky">
+        <span class="ad-metric__icon"><i class="isax isax-profile-2user"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ students_count|intcomma }}</div>
+            <div class="ad-metric__label">Students taught</div>
+            <div class="ad-metric__meta">distinct learners</div>
+        </div>
+    </div>
+    <div class="ad-metric ad-metric--tone ad-tone-mint">
+        <span class="ad-metric__icon"><i class="isax isax-book"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ sessions_count|intcomma }}</div>
+            <div class="ad-metric__label">Sessions on offer</div>
+            <div class="ad-metric__meta">available to book</div>
+        </div>
+    </div>
+    <div class="ad-metric ad-metric--tone ad-tone-amber">
+        <span class="ad-metric__icon"><i class="isax isax-star"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ profile.rating|floatformat:1 }}</div>
+            <div class="ad-metric__label">Average rating</div>
+            <div class="ad-metric__meta">{{ total_reviews }} review{{ total_reviews|pluralize }}</div>
+        </div>
+    </div>
+</div>
+
+<div class="ad-split">
+
+    <div class="ad-stack">
+        <section class="ad-card">
+            <div class="ad-card__head">
+                <div class="ad-card__title"><i class="isax isax-book"></i>Sessions on offer</div>
+                {% if sessions %}<span class="ad-card__hint">{{ sessions_count }} available</span>{% endif %}
+            </div>
+            {% if sessions %}
+            <div class="ad-card__body">
+                <div class="ad-grid">
+                    {% for session in sessions %}
+                    <article class="ad-scard ad-tone-{% cycle 'violet' 'rose' 'amber' 'mint' 'sky' %}">
+                        <div class="ad-scard__media">
+                            {% if session.get_cover_image %}
+                            <img src="{{ session.get_cover_image }}" alt="" loading="lazy">
+                            {% else %}
+                            <span class="ad-scard__glyph">{{ session.subject.name|default:session.title|slice:":1"|upper }}</span>
+                            {% endif %}
+                        </div>
+                        <div class="ad-scard__body">
+                            <div class="ad-scard__title">
+                                <a href="{% url 'students:session_detail' session.id %}">{{ session.title }}</a>
+                            </div>
+                            {% if session.subject %}
+                            <div class="ad-scard__tags">
+                                <span class="ad-badge ad-badge--plain">{{ session.subject.name }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="ad-scard__foot">
+                            <span class="ad-scard__price">
+                                {% if session.subject %}
+                                ${{ session.subject.online_hourly_student_fee|floatformat:0|intcomma }}<small> / hour</small>
+                                {% else %}<small class="ad-muted">On request</small>{% endif %}
+                            </span>
+                            <a href="{% url 'students:booking' session.id %}" class="btn btn-primary btn-sm">
+                                <i class="isax isax-calendar-add"></i>Book
+                            </a>
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+            </div>
+            {% else %}
+            <div class="ad-empty">
+                <i class="isax isax-book"></i>
+                <div class="ad-empty__title">Nothing on offer right now</div>
+                <p class="ad-empty__text">This instructor has no active sessions at the moment.</p>
+            </div>
+            {% endif %}
+        </section>
+
+        <section class="ad-card">
+            <div class="ad-card__head">
+                <div class="ad-card__title"><i class="isax isax-star"></i>What students say</div>
+                {% if total_reviews %}<span class="ad-card__hint">{{ total_reviews }} review{{ total_reviews|pluralize }}</span>{% endif %}
+            </div>
+            {% if reviews %}
+            <div class="ad-card__body">
+                {% for review in reviews %}
+                <div class="ad-feed__item">
+                    <img src="{{ review.student.get_avatar }}" class="ad-avatar" alt="">
+                    <div class="ad-feed__body">
+                        <div class="ad-feed__title">{{ review.student.get_full_name }}</div>
+                        <div class="ad-stars ad-xs">
+                            {% for i in "12345" %}<i class="{% if forloop.counter <= review.rating %}fas{% else %}far{% endif %} fa-star"></i>{% endfor %}
+                        </div>
+                        <p class="ad-sm mb-0">{{ review.comment }}</p>
+                        <div class="ad-xs ad-muted">{{ review.created_at|timesince }} ago</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="ad-empty">
+                <i class="isax isax-star"></i>
+                <div class="ad-empty__title">No reviews yet</div>
+                <p class="ad-empty__text">Be the first to book and leave feedback.</p>
+            </div>
+            {% endif %}
+        </section>
+    </div>
+
+    <div class="ad-stack">
+        <section class="ad-card">
+            <div class="ad-card__head">
+                <div class="ad-card__title"><i class="isax isax-teacher"></i>About</div>
+            </div>
+            <div class="ad-card__body">
+                <div class="ad-identity mb-3">
+                    <img src="{{ instructor.get_avatar }}" class="ad-avatar ad-avatar--xl" alt="">
+                    <div>
+                        <div class="ad-identity__name">
+                            {{ instructor.get_full_name }}
+                            {% if instructor.is_verified %}<i class="isax isax-verify text-primary" title="Verified"></i>{% endif %}
+                        </div>
+                        <div class="ad-identity__meta">Teaching since {{ instructor.created_at|date:"M Y" }}</div>
+                    </div>
+                </div>
+
+                {% if profile.bio %}
+                <p class="ad-sm">{{ profile.bio|linebreaksbr }}</p>
+                <hr>
+                {% endif %}
+
+                <div class="ad-deflist">
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Specialisation</div>
+                        <div class="ad-deflist__value">{{ profile.specialization|default:"Not provided" }}</div>
+                    </div>
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Experience</div>
+                        <div class="ad-deflist__value">{{ profile.experience_years }} year{{ profile.experience_years|pluralize }}</div>
+                    </div>
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Languages</div>
+                        <div class="ad-deflist__value">
+                            {% if languages_list %}{{ languages_list|join:", " }}{% else %}Not provided{% endif %}
+                        </div>
+                    </div>
+                    {% if my_bookings_count %}
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Your bookings</div>
+                        <div class="ad-deflist__value">
+                            <a href="{% url 'students:sessions' %}">{{ my_bookings_count }} with this instructor</a>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+
+                {% if profile.education %}
+                <hr>
+                <div class="ad-fact__label">Education</div>
+                <p class="ad-sm">{{ profile.education|linebreaksbr }}</p>
+                {% endif %}
+            </div>
+        </section>
+
+        {% if availability_slots %}
+        <section class="ad-card">
+            <div class="ad-card__head">
+                <div class="ad-card__title"><i class="isax isax-clock"></i>Usual availability</div>
+            </div>
+            <div class="ad-card__body">
+                <div class="ad-deflist">
+                    {% for slot in availability_slots %}
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">{{ slot.get_day_of_week_display }}</div>
+                        <div class="ad-deflist__value">{{ slot.start_time|time:"g:i A" }} &ndash; {{ slot.end_time|time:"g:i A" }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

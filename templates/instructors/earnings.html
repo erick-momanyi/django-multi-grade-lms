@@ -2,390 +2,205 @@
 {% load static humanize %}
 
 {% block title %}Earnings | Levchary{% endblock %}
-
 {% block page_title %}Earnings{% endblock %}
+{% block page_subtitle %}What you have earned, by month and by booking{% endblock %}
 
 {% block breadcrumb_items %}
-<li class="breadcrumb-item"><a href="{% url 'main:home' %}">Home</a></li>
-<li class="breadcrumb-item active" aria-current="page">Earnings</li>
+<li class="is-current">Earnings</li>
 {% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'plugins/daterangepicker/daterangepicker.css' %}">
-<style>
-    .earnings-icon {
-        width: 60px;
-        height: 60px;
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        font-size: 28px;
-        color: white;
-    }
+{% endblock %}
 
-    .table-card {
-        background: #fff;
-        border-radius: 12px;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-        overflow: hidden;
-    }
-
-    .table-card-header {
-        padding: 20px 24px;
-        border-bottom: 2px solid #f1f1f1;
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        flex-wrap: wrap;
-        gap: 1rem;
-    }
-
-    .table-card-header h5 {
-        font-size: 18px;
-        font-weight: 600;
-        color: #212529;
-        margin: 0;
-    }
-
-    .table {
-        margin: 0;
-        font-size: 14px;
-    }
-
-    .table thead th {
-        background: #f8f9fa;
-        border-bottom: 2px solid #e9ecef;
-        font-weight: 600;
-        color: #495057;
-        font-size: 12px;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        padding: 16px 24px;
-        white-space: nowrap;
-    }
-
-    .table tbody td {
-        padding: 16px 24px;
-        vertical-align: middle;
-        border-bottom: 1px solid #f1f1f1;
-    }
-
-    .table tbody tr:hover {
-        background: #f8f9fa;
-    }
-
-    .text-positive {
-        color: #28a745 !important;
-    }
-
-    .text-negative {
-        color: #dc3545 !important;
-    }
-
-    .instructor-share-note {
-        background: #e7f3ff;
-        border-left: 4px solid #2196F3;
-        padding: 0.75rem 1rem;
-        border-radius: 4px;
-        margin-bottom: 1.5rem;
-        font-size: 0.9rem;
-    }
-
-    .earnings-amount {
-        font-size: 16px;
-        font-weight: 700;
-        color: #198754;
-    }
-
-    @media (max-width: 768px) {
-        .table thead th,
-        .table tbody td {
-            padding: 12px;
-            font-size: 12px;
-        }
-    }
-</style>
+{% block page_actions %}
+<div class="ad-pagehead__actions">
+    <a href="{% url 'instructors:payout' %}" class="btn btn-primary btn-sm">
+        <i class="isax isax-wallet-money"></i>Request a payout
+    </a>
+</div>
 {% endblock %}
 
 {% block dashboard_content %}
 
-<div class="page-title d-flex align-items-center justify-content-between mb-4">
-    <h5>Earnings</h5>
-</div>
-
-<div class="row mb-4">
-    <div class="col-xl-4 col-md-6">
-        <div class="card bg-light">
-            <div class="card-body">
-                <div class="d-flex align-items-center">
-                    <span class="earnings-icon bg-success">
-                        <i class="isax isax-dollar-circle4"></i>
-                    </span>
-                    <div class="ms-3">
-                        <h6 class="mb-1">Total Earnings</h6>
-                        <h5 class="fw-bold text-success mb-1">${{ total_earnings|floatformat:2|intcomma }}</h5>
-                        <p class="mb-0 small text-muted">All time revenue</p>
-                    </div>
-                </div>
-            </div>
+<div class="ad-metrics ad-metrics--3">
+    <div class="ad-metric ad-metric--tone ad-tone-mint">
+        <span class="ad-metric__icon"><i class="isax isax-dollar-circle"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">${{ total_earnings|floatformat:2|intcomma }}</div>
+            <div class="ad-metric__label">Total earnings</div>
+            <div class="ad-metric__meta">all time</div>
         </div>
     </div>
-    <div class="col-xl-4 col-md-6">
-        <div class="card bg-light">
-            <div class="card-body">
-                <div class="d-flex align-items-center">
-                    <span class="earnings-icon bg-secondary">
-                        <i class="isax isax-star5"></i>
-                    </span>
-                    <div class="ms-3">
-                        <h6 class="mb-1">Average Rating</h6>
-                        <h5 class="fw-bold text-secondary mb-1">{{ rating|floatformat:1 }}</h5>
-                        <p class="mb-0 small text-muted">Instructor rating</p>
-                    </div>
-                </div>
-            </div>
+    <div class="ad-metric ad-metric--tone ad-tone-amber">
+        <span class="ad-metric__icon"><i class="isax isax-star"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ rating|floatformat:1 }}</div>
+            <div class="ad-metric__label">Average rating</div>
+            <div class="ad-metric__meta">out of 5</div>
         </div>
     </div>
-    <div class="col-xl-4 col-md-6">
-        <div class="card bg-light">
-            <div class="card-body">
-                <div class="d-flex align-items-center">
-                    <span class="earnings-icon bg-info">
-                        <i class="isax isax-profile-tick5"></i>
-                    </span>
-                    <div class="ms-3">
-                        <h6 class="mb-1">Students Taught</h6>
-                        <h5 class="fw-bold text-info mb-1">{{ total_students }}</h5>
-                        <p class="mb-0 small text-muted">Total students</p>
-                    </div>
-                </div>
-            </div>
+    <div class="ad-metric ad-metric--tone ad-tone-sky">
+        <span class="ad-metric__icon"><i class="isax isax-profile-2user"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ total_students|intcomma }}</div>
+            <div class="ad-metric__label">Students taught</div>
+            <div class="ad-metric__meta">distinct learners</div>
         </div>
     </div>
 </div>
 
-<div class="card mb-4">
-    <div class="card-header d-flex flex-wrap gap-2 align-items-center justify-content-between">
-        <h5>Earnings by Month</h5>
-        <div class="icon-form mb-0">
-            <span class="form-icon"><i class="isax isax-calendar-1 fs-16"></i></span>
-            <input type="text" class="form-control yearpicker" id="yearPicker" placeholder="{{ selected_year }}" value="{{ selected_year }}">
-        </div>
-    </div>
-    <div class="card-body">
-        <div id="earnings_chart"></div>
-    </div>
-</div>
+<div class="ad-stack">
 
-<div class="table-card mb-0">
-    <div class="table-card-header">
-        <h5>All Earnings</h5>
-        <div class="icon-form mb-0">
-            <span class="form-icon"><i class="isax isax-calendar-1 fs-16"></i></span>
-            <input type="text" class="form-control bookingrange" id="dateRangePicker" placeholder="Select date range">
+    <section class="ad-card">
+        <div class="ad-card__head">
+            <div class="ad-card__title"><i class="isax isax-chart-2"></i>Earnings by month</div>
+            <div class="ad-search" style="min-width:9rem">
+                <i class="isax isax-calendar-2"></i>
+                <input type="text" class="form-control yearpicker" id="yearPicker"
+                       placeholder="{{ selected_year }}" value="{{ selected_year }}">
+            </div>
         </div>
-    </div>
-    <div class="card-body">
+        <div class="ad-card__body">
+            <div id="earnings_chart" class="ad-chart"></div>
+        </div>
+    </section>
+
+    <section class="ad-card">
+        <div class="ad-card__head">
+            <div class="ad-card__title"><i class="isax isax-receipt"></i>Earnings by booking</div>
+            <div class="ad-search" style="min-width:15rem">
+                <i class="isax isax-calendar-2"></i>
+                <input type="text" class="form-control bookingrange" id="dateRangePicker" placeholder="Select a date range">
+            </div>
+        </div>
+
         {% if all_bookings %}
-        <div class="instructor-share-note">
-            <i class="isax isax-info-circle"></i>
-            <strong>Note:</strong> Your earnings are calculated based on the instructor fee rate set for each subject and session type.
-        </div>
-        
-        <div class="table-responsive">
-            <table class="table table-hover">
-                <thead>
-                    <tr>
-                        <th>Booking ID</th>
-                        <th>Session</th>
-                        <th>Student</th>
-                        <th>Date</th>
-                        <th>Type</th>
-                        <th>Students</th>
-                        <th>Your Earnings</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for booking in all_bookings %}
-                    <tr>
-                        <td>
-                            <a href="{% url 'instructors:booking_detail' booking.booking_id %}" class="text-primary fw-medium">
-                                {{ booking.booking_id }}
-                            </a>
-                        </td>
-                        <td>
-                            <div class="text-truncate" style="max-width: 200px;" title="{{ booking.session.title }}">
-                                <strong>{{ booking.session.title }}</strong>
-                            </div>
-                            <div class="text-muted small">{{ booking.session.subject.name }}</div>
-                        </td>
-                        <td>
-                            {{ booking.student.get_full_name }}
-                        </td>
-                        <td>
-                            <div>{{ booking.scheduled_date|date:"d M Y" }}</div>
-                            <div class="text-muted small">{{ booking.scheduled_time|time:"g:i A" }}</div>
-                        </td>
-                        <td>
-                            <span class="badge bg-{% if booking.session_type == 'virtual' %}info{% else %}warning{% endif %}">
-                                {{ booking.get_session_type_display }}
-                            </span>
-                        </td>
-                        <td>
-                            <span class="badge bg-{% if booking.num_students > 1 %}success{% else %}primary{% endif %}">
-                                {{ booking.num_students }}
-                            </span>
-                        </td>
-                        <td>
-                            <span class="earnings-amount">${{ booking.instructor_earnings|floatformat:2 }}</span>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+        <div class="ad-card__body" style="padding-bottom:0">
+            <div class="ad-notice" style="margin-bottom:0">
+                <i class="isax isax-info-circle"></i>
+                <div class="ad-notice__body">
+                    <div class="ad-notice__text">
+                        Earnings are calculated from the instructor rate set for each subject and session type.
+                    </div>
+                </div>
+            </div>
         </div>
 
+        <table class="ad-table" style="margin-top:1.125rem">
+            <thead>
+                <tr>
+                    <th>Session</th>
+                    <th class="ad-col-lg ad-hide-sm">Student</th>
+                    <th class="ad-col-md ad-hide-sm">Date</th>
+                    <th class="ad-col-sm ad-hide-sm">Delivery</th>
+                    <th class="ad-col-xs is-right">Students</th>
+                    <th class="ad-col-sm is-right">You earned</th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for booking in all_bookings %}
+                <tr>
+                    <td>
+                        <div class="ad-cellstack">
+                            <div class="ad-cell-primary">
+                                <a href="{% url 'instructors:booking_detail' booking.booking_id %}">{{ booking.session.title }}</a>
+                            </div>
+                            <div class="ad-cell-secondary">
+                                {{ booking.booking_id }}{% if booking.session.subject %} &middot; {{ booking.session.subject.name }}{% endif %}
+                            </div>
+                        </div>
+                    </td>
+                    <td class="ad-hide-sm">
+                        <div class="ad-person">
+                            <img src="{{ booking.student.get_avatar }}" class="ad-avatar ad-avatar--sm" alt="">
+                            <span class="ad-person__name">{{ booking.student.get_full_name }}</span>
+                        </div>
+                    </td>
+                    <td class="ad-hide-sm">
+                        <div class="ad-cell-primary">{{ booking.scheduled_date|date:"M d, Y" }}</div>
+                        <div class="ad-cell-secondary">{{ booking.scheduled_time|time:"g:i A" }}</div>
+                    </td>
+                    <td class="ad-hide-sm">
+                        <span class="ad-badge ad-badge--plain">{{ booking.get_session_type_display }}</span>
+                    </td>
+                    <td class="is-right"><span class="ad-cell-primary">{{ booking.num_students }}</span></td>
+                    <td class="is-right"><span class="ad-money ad-money--pos">${{ booking.instructor_earnings|floatformat:2|intcomma }}</span></td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
         {% else %}
-        <div class="text-center py-5">
-            <i class="isax isax-wallet-add fs-1 text-muted mb-3 d-block"></i>
-            <h6 class="fw-bold">No Earnings Yet</h6>
-            <p class="text-muted">Complete sessions to start earning.</p>
+        <div class="ad-empty">
+            <i class="isax isax-wallet-add"></i>
+            <div class="ad-empty__title">No earnings yet</div>
+            <p class="ad-empty__text">Complete a session and your earnings will be itemised here.</p>
         </div>
         {% endif %}
-    </div>
+    </section>
+
 </div>
 
 {% endblock %}
 
 {% block extra_js %}
+<script src="{% static 'js/moment.min.js' %}"></script>
 <script src="{% static 'plugins/daterangepicker/daterangepicker.js' %}"></script>
 <script src="{% static 'plugins/apexchart/apexcharts.min.js' %}"></script>
-
 <script>
-$(document).ready(function() {
+(function () {
     var monthlyData = {{ monthly_data|safe }};
-    
-    if (monthlyData && monthlyData.length > 0) {
-        var options = {
-            series: [{
-                name: 'Earnings',
-                data: monthlyData.map(item => item.earnings)
-            }],
+    var host = document.querySelector('#earnings_chart');
+
+    if (host && monthlyData && monthlyData.length) {
+        new ApexCharts(host, window.adChartTheme.base({
+            series: [{ name: 'Earnings', data: monthlyData.map(function (d) { return d.earnings; }) }],
             chart: {
                 type: 'bar',
-                height: 350,
-                toolbar: {
-                    show: false
-                }
+                height: 320,
+                fontFamily: 'Inter, sans-serif',
+                toolbar: { show: false },
+                animations: { enabled: false },
+                background: 'transparent'
             },
-            plotOptions: {
-                bar: {
-                    borderRadius: 4,
-                    dataLabels: {
-                        position: 'top',
-                    },
-                }
-            },
-            dataLabels: {
-                enabled: true,
-                formatter: function (val) {
-                    return "$" + val.toFixed(2);
-                },
-                offsetY: -20,
-                style: {
-                    fontSize: '12px',
-                    colors: ["#304758"]
-                }
-            },
+            plotOptions: { bar: { columnWidth: window.adChartTheme.columnWidth(monthlyData.length), borderRadius: 2 } },
             xaxis: {
-                categories: monthlyData.map(item => item.month),
-                position: 'bottom',
-                axisBorder: {
-                    show: false
-                },
-                axisTicks: {
-                    show: false
-                },
+                categories: monthlyData.map(function (d) { return d.month; }),
+                axisBorder: { color: '#e3e6ea' },
+                axisTicks: { color: '#e3e6ea' },
+                labels: { style: { colors: '#61686f', fontSize: '11px' } }
             },
             yaxis: {
-                axisBorder: {
-                    show: false
-                },
-                axisTicks: {
-                    show: false,
-                },
                 labels: {
-                    show: true,
-                    formatter: function (val) {
-                        return "$" + val.toFixed(0);
-                    }
+                    style: { colors: '#61686f', fontSize: '11px' },
+                    formatter: function (v) { return '$' + Math.round(v).toLocaleString(); }
                 }
             },
-            colors: ['#4CAF50'],
-            title: {
-                text: 'Monthly Earnings',
-                floating: true,
-                offsetY: 0,
-                align: 'center',
-                style: {
-                    color: '#444'
-                }
+            legend: { show: false },
+            tooltip: {
+                theme: 'light',
+                y: { formatter: function (v) { return '$' + Number(v).toFixed(2); } }
             }
-        };
-
-        var chart = new ApexCharts(document.querySelector("#earnings_chart"), options);
-        chart.render();
-    } else {
-        $('#earnings_chart').html('<div class="text-center py-5"><p class="text-muted">No earnings data available yet.</p></div>');
+        })).render();
     }
-    
-    $('#dateRangePicker').daterangepicker({
-        opens: 'left',
-        autoUpdateInput: false,
-        locale: {
-            format: 'DD MMM YYYY',
-            cancelLabel: 'Clear'
-        }
-    });
 
-    $('#dateRangePicker').on('apply.daterangepicker', function(ev, picker) {
-        $(this).val(picker.startDate.format('DD MMM YYYY') + ' - ' + picker.endDate.format('DD MMM YYYY'));
-        
-        var startDate = picker.startDate.format('YYYY-MM-DD');
-        var endDate = picker.endDate.format('YYYY-MM-DD');
-        
-        $('tbody tr').each(function() {
-            var dateText = $(this).find('td:nth-child(4) > div:first').text().trim();
-            var dateParts = dateText.split(' ');
-            var months = {
-                'Jan': '01', 'Feb': '02', 'Mar': '03', 'Apr': '04', 'May': '05', 'Jun': '06',
-                'Jul': '07', 'Aug': '08', 'Sep': '09', 'Oct': '10', 'Nov': '11', 'Dec': '12'
-            };
-            
-            if (dateParts.length === 3) {
-                var rowDate = dateParts[2] + '-' + months[dateParts[1]] + '-' + dateParts[0].padStart(2, '0');
-                
-                if (rowDate >= startDate && rowDate <= endDate) {
-                    $(this).show();
-                } else {
-                    $(this).hide();
-                }
-            }
+    if (window.jQuery && jQuery.fn.daterangepicker) {
+        jQuery('.bookingrange').daterangepicker({
+            opens: 'left',
+            locale: { format: 'DD/MM/YYYY' }
+        }, function (start, end) {
+            window.location.href = '?start_date=' + start.format('YYYY-MM-DD') +
+                                   '&end_date=' + end.format('YYYY-MM-DD');
         });
-    });
+    }
 
-    $('#dateRangePicker').on('cancel.daterangepicker', function(ev, picker) {
-        $(this).val('');
-        $('tbody tr').show();
-    });
-
-    $('#yearPicker').on('change', function() {
-        var year = $(this).val();
-        if (year) {
-            window.location.href = '?year=' + year;
-        }
-    });
-});
+    var yearPicker = document.getElementById('yearPicker');
+    if (yearPicker) {
+        yearPicker.addEventListener('change', function () {
+            var year = this.value.trim();
+            if (/^\d{4}$/.test(year)) window.location.href = '?year=' + year;
+        });
+    }
+})();
 </script>
 {% endblock %}

@@ -1,518 +1,190 @@
 {% extends 'students/base.html' %}
-{% load static %}
+{% load static humanize %}
 
-{% block title %}My Profile | Levchary{% endblock %}
-
-{% block page_title %}My Profile{% endblock %}
+{% block title %}My profile | Levchary{% endblock %}
+{% block page_title %}My profile{% endblock %}
+{% block page_subtitle %}What we hold on your account{% endblock %}
 
 {% block breadcrumb_items %}
-<li class="breadcrumb-item"><a href="{% url 'students:dashboard' %}">Dashboard</a></li>
-<li class="breadcrumb-item active" aria-current="page">My Profile</li>
+<li class="is-current">My profile</li>
 {% endblock %}
 
-{% block extra_css %}
-<style>
-    .profile-header {
-        background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-        border-radius: 12px;
-        padding: 2rem;
-        margin-bottom: 2rem;
-        color: white;
-        position: relative;
-        overflow: hidden;
-    }
-    
-    .profile-header::before {
-        content: '';
-        position: absolute;
-        top: 0;
-        right: 0;
-        width: 300px;
-        height: 300px;
-        background: rgba(255, 255, 255, 0.1);
-        border-radius: 50%;
-        transform: translate(30%, -30%);
-    }
-    
-    .profile-avatar-wrapper {
-        position: relative;
-        z-index: 1;
-    }
-    
-    .profile-avatar {
-        width: 120px;
-        height: 120px;
-        border-radius: 16px;
-        border: 4px solid rgba(255, 255, 255, 0.3);
-        object-fit: cover;
-        box-shadow: 0 8px 16px rgba(0, 0, 0, 0.2);
-    }
-    
-    .profile-name {
-        font-size: 28px;
-        font-weight: 700;
-        margin-bottom: 0.5rem;
-        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-    }
-    
-    .profile-role {
-        font-size: 16px;
-        opacity: 0.95;
-        display: inline-block;
-        background: rgba(255, 255, 255, 0.2);
-        padding: 6px 16px;
-        border-radius: 20px;
-        font-weight: 500;
-    }
-    
-    .profile-stats {
-        display: flex;
-        gap: 2rem;
-        margin-top: 1.5rem;
-    }
-    
-    .stat-item {
-        text-align: center;
-    }
-    
-    .stat-value {
-        font-size: 24px;
-        font-weight: 700;
-        display: block;
-        margin-bottom: 4px;
-    }
-    
-    .stat-label {
-        font-size: 13px;
-        opacity: 0.9;
-    }
-    
-    .edit-profile-btn {
-        position: absolute;
-        top: 2rem;
-        right: 2rem;
-        background: rgba(255, 255, 255, 0.2);
-        color: white;
-        width: 40px;
-        height: 40px;
-        border-radius: 10px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-        transition: all 0.3s ease;
-        z-index: 1;
-        text-decoration: none;
-        backdrop-filter: blur(10px);
-    }
-    
-    .edit-profile-btn:hover {
-        background: rgba(255, 255, 255, 0.3);
-        color: white;
-        transform: scale(1.05);
-    }
-    
-    .info-card {
-        background: white;
-        border-radius: 12px;
-        padding: 1.5rem;
-        margin-bottom: 1.5rem;
-        border: 1px solid #e5e7eb;
-        transition: all 0.3s ease;
-    }
-    
-    .info-card:hover {
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.08);
-        transform: translateY(-2px);
-    }
-    
-    .info-card-title {
-        font-size: 18px;
-        font-weight: 600;
-        color: #111827;
-        margin-bottom: 1.5rem;
-        padding-bottom: 1rem;
-        border-bottom: 2px solid #f3f4f6;
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
-    
-    .info-card-title i {
-        font-size: 22px;
-        color: #667eea;
-    }
-    
-    .info-item {
-        margin-bottom: 1.5rem;
-    }
-    
-    .info-item:last-child {
-        margin-bottom: 0;
-    }
-    
-    .info-label {
-        font-size: 13px;
-        font-weight: 600;
-        color: #6b7280;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        margin-bottom: 0.5rem;
-        display: block;
-    }
-    
-    .info-value {
-        font-size: 15px;
-        color: #111827;
-        font-weight: 500;
-        display: block;
-    }
-    
-    .info-value.empty {
-        color: #9ca3af;
-        font-style: italic;
-    }
-    
-    .badge-status {
-        display: inline-flex;
-        align-items: center;
-        gap: 6px;
-        padding: 6px 12px;
-        border-radius: 20px;
-        font-size: 13px;
-        font-weight: 600;
-    }
-    
-    .badge-verified {
-        background: #d1fae5;
-        color: #065f46;
-    }
-    
-    .badge-unverified {
-        background: #fee2e2;
-        color: #991b1b;
-    }
-    
-    .badge-active {
-        background: #dbeafe;
-        color: #1e40af;
-    }
-    
-    .bio-section {
-        background: #f9fafb;
-        padding: 1.5rem;
-        border-radius: 10px;
-        border-left: 4px solid #667eea;
-    }
-    
-    .bio-text {
-        font-size: 15px;
-        color: #4b5563;
-        line-height: 1.7;
-        margin: 0;
-    }
-    
-    .action-buttons {
-        display: flex;
-        gap: 1rem;
-        flex-wrap: wrap;
-    }
-    
-    .btn-action {
-        display: inline-flex;
-        align-items: center;
-        gap: 0.5rem;
-        padding: 0.75rem 1.5rem;
-        border-radius: 10px;
-        font-weight: 600;
-        font-size: 14px;
-        transition: all 0.3s ease;
-        border: none;
-        cursor: pointer;
-        text-decoration: none;
-    }
-    
-    .btn-primary-action {
-        background: #667eea;
-        color: white;
-    }
-    
-    .btn-primary-action:hover {
-        background: #5568d3;
-        color: white;
-        transform: translateY(-2px);
-        box-shadow: 0 4px 12px rgba(102, 126, 234, 0.4);
-    }
-    
-    .btn-secondary-action {
-        background: #f3f4f6;
-        color: #374151;
-    }
-    
-    .btn-secondary-action:hover {
-        background: #e5e7eb;
-        color: #374151;
-    }
-    
-    @media (max-width: 768px) {
-        .profile-header {
-            padding: 1.5rem;
-        }
-        
-        .profile-avatar {
-            width: 90px;
-            height: 90px;
-        }
-        
-        .profile-name {
-            font-size: 22px;
-        }
-        
-        .profile-stats {
-            gap: 1rem;
-        }
-        
-        .stat-value {
-            font-size: 20px;
-        }
-        
-        .edit-profile-btn {
-            top: 1rem;
-            right: 1rem;
-        }
-        
-        .action-buttons {
-            flex-direction: column;
-        }
-        
-        .btn-action {
-            width: 100%;
-            justify-content: center;
-        }
-    }
-</style>
+{% block page_actions %}
+<div class="ad-pagehead__actions">
+    <a href="{% url 'students:settings_security' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="isax isax-lock-1"></i>Security
+    </a>
+    <a href="{% url 'students:settings' %}" class="btn btn-primary btn-sm">
+        <i class="isax isax-edit-2"></i>Edit profile
+    </a>
+</div>
 {% endblock %}
 
 {% block dashboard_content %}
 
-<div class="page-title d-flex align-items-center justify-content-between mb-3">
-    <h5 class="fw-bold">My Profile</h5>
-    <a href="{% url 'students:settings' %}" class="edit-profile-icon">
-        <i class="isax isax-edit-2"></i>
-    </a>
-</div>
-
-<!-- Personal Information -->
-<div class="info-card">
-    <h6 class="info-card-title">
-        <i class="isax isax-user"></i>
-        Personal Information
-    </h6>
-    
-    <div class="row">
-        <div class="col-md-4">
-            <div class="info-item">
-                <span class="info-label">First Name</span>
-                <span class="info-value {% if not user.first_name %}empty{% endif %}">
-                    {{ user.first_name|default:"Not provided" }}
-                </span>
-            </div>
+<div class="ad-metrics ad-metrics--3">
+    <div class="ad-metric ad-metric--tone ad-tone-violet">
+        <span class="ad-metric__icon"><i class="isax isax-calendar-2"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ total_bookings|intcomma }}</div>
+            <div class="ad-metric__label">Total bookings</div>
+            <div class="ad-metric__meta">all time</div>
         </div>
-        
-        <div class="col-md-4">
-            <div class="info-item">
-                <span class="info-label">Last Name</span>
-                <span class="info-value {% if not user.last_name %}empty{% endif %}">
-                    {{ user.last_name|default:"Not provided" }}
-                </span>
-            </div>
+    </div>
+    <div class="ad-metric ad-metric--tone ad-tone-mint">
+        <span class="ad-metric__icon"><i class="isax isax-verify"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ completed_sessions|intcomma }}</div>
+            <div class="ad-metric__label">Sessions completed</div>
+            <div class="ad-metric__meta">attended in full</div>
         </div>
-        
-        <div class="col-md-4">
-            <div class="info-item">
-                <span class="info-label">Username</span>
-                <span class="info-value">{{ user.username }}</span>
-            </div>
-        </div>
-        
-        <div class="col-md-4">
-            <div class="info-item">
-                <span class="info-label">Gender</span>
-                <span class="info-value {% if user.gender == 4 %}empty{% endif %}">
-                    {{ user.get_gender_display_text }}
-                </span>
-            </div>
-        </div>
-        
-        <div class="col-md-4">
-            <div class="info-item">
-                <span class="info-label">Date of Birth</span>
-                <span class="info-value {% if not user.date_of_birth %}empty{% endif %}">
-                    {{ user.date_of_birth|date:"F d, Y"|default:"Not provided" }}
-                </span>
-            </div>
-        </div>
-        
-        <div class="col-md-4">
-            <div class="info-item">
-                <span class="info-label">Location</span>
-                <span class="info-value {% if not user.location %}empty{% endif %}">
-                    {{ user.location|default:"Not provided" }}
-                </span>
-            </div>
+    </div>
+    <div class="ad-metric ad-metric--tone ad-tone-amber">
+        <span class="ad-metric__icon"><i class="isax isax-wallet-money"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">${{ total_spent|floatformat:0|intcomma }}</div>
+            <div class="ad-metric__label">Total spent</div>
+            <div class="ad-metric__meta">across all bookings</div>
         </div>
     </div>
 </div>
 
-<!-- Contact Information -->
-<div class="info-card">
-    <h6 class="info-card-title">
-        <i class="isax isax-call"></i>
-        Contact Information
-    </h6>
-    
-    <div class="row">
-        <div class="col-md-6">
-            <div class="info-item">
-                <span class="info-label">Email Address</span>
-                <span class="info-value">
-                    {{ user.email }}
-                    {% comment %} {% if user.is_verified %}
-                        <span class="badge-status badge-verified ms-2">
-                            <i class="isax isax-verify"></i>
-                            Verified
-                        </span>
-                    {% else %}
-                        <span class="badge-status badge-unverified ms-2">
-                            <i class="isax isax-close-circle"></i>
-                            Unverified
-                        </span>
-                    {% endif %} {% endcomment %}
-                </span>
-            </div>
-        </div>
-        
-        <div class="col-md-6">
-            <div class="info-item">
-                <span class="info-label">Phone Number</span>
-                <span class="info-value {% if not user.phone %}empty{% endif %}">
-                    {{ user.phone|default:"Not provided" }}
-                </span>
-            </div>
-        </div>
-    </div>
-</div>
+<div class="ad-split">
 
-<!-- Account Information -->
-<div class="info-card">
-    <h6 class="info-card-title">
-        <i class="isax isax-shield-tick"></i>
-        Account Information
-    </h6>
-    
-    <div class="row">
-        <div class="col-md-4">
-            <div class="info-item">
-                <span class="info-label">Registration Date</span>
-                <span class="info-value">{{ user.created_at|date:"F d, Y" }}</span>
+    <div class="ad-stack">
+        <section class="ad-card">
+            <div class="ad-card__head">
+                <div class="ad-card__title"><i class="isax isax-user"></i>Personal details</div>
+                <a href="{% url 'students:settings' %}" class="ad-linkmore">Edit<i class="isax isax-arrow-right-3"></i></a>
             </div>
-        </div>
-        
-        <div class="col-md-4">
-            <div class="info-item">
-                <span class="info-label">Last Updated</span>
-                <span class="info-value">{{ user.updated_at|date:"F d, Y" }}</span>
-            </div>
-        </div>
-        
-        <div class="col-md-4">
-            <div class="info-item">
-                <span class="info-label">Account Status</span>
-                <span class="info-value">
-                    {% if user.is_active %}
-                        <span class="badge-status badge-active">
-                            <i class="isax isax-tick-circle"></i>
-                            Active
-                        </span>
-                    {% else %}
-                        <span class="badge-status badge-unverified">
-                            <i class="isax isax-close-circle"></i>
-                            Inactive
-                        </span>
+            <div class="ad-card__body">
+                <div class="ad-deflist">
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">First name</div>
+                        <div class="ad-deflist__value">{{ user.first_name|default:"Not provided" }}</div>
+                    </div>
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Last name</div>
+                        <div class="ad-deflist__value">{{ user.last_name|default:"Not provided" }}</div>
+                    </div>
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Gender</div>
+                        <div class="ad-deflist__value">{{ user.get_gender_display_text }}</div>
+                    </div>
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Date of birth</div>
+                        <div class="ad-deflist__value">
+                            {% if user.date_of_birth %}
+                                {{ user.date_of_birth|date:"F d, Y" }}{% if age %} <span class="ad-muted">({{ age }} years old)</span>{% endif %}
+                            {% else %}Not provided{% endif %}
+                        </div>
+                    </div>
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Location</div>
+                        <div class="ad-deflist__value">{{ user.location|default:"Not provided" }}</div>
+                    </div>
+                    {% if user.student_profile.grade_level %}
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Grade level</div>
+                        <div class="ad-deflist__value">{{ user.student_profile.get_grade_level_display }}</div>
+                    </div>
                     {% endif %}
-                </span>
+                </div>
             </div>
-        </div>
-        
-        <div class="col-md-4" style="display: none;">
-            <div class="info-item">
-                <span class="info-label">Two-Factor Auth</span>
-                <span class="info-value">
-                    {% if user.two_factor_enabled %}
-                        <span class="badge-status badge-verified">
-                            <i class="isax isax-shield-tick"></i>
-                            Enabled
-                        </span>
-                    {% else %}
-                        <span class="badge-status badge-unverified">
-                            <i class="isax isax-shield-cross"></i>
-                            Disabled
-                        </span>
-                    {% endif %}
-                </span>
-            </div>
-        </div>
-        
-        <div class="col-md-4" style="display: none;">
-            <div class="info-item">
-                <span class="info-label">Subscription</span>
-                <span class="info-value">
-                    {% if user.is_subscribed %}
-                        <span class="badge-status badge-verified">
-                            <i class="isax isax-crown-1"></i>
-                            Premium
-                        </span>
-                    {% else %}
-                        <span class="badge-status" style="background: #f3f4f6; color: #6b7280;">
-                            <i class="isax isax-user"></i>
-                            Free
-                        </span>
-                    {% endif %}
-                </span>
-            </div>
-        </div>
-    </div>
-</div>
+        </section>
 
-<!-- Bio Section -->
-{% if user.bio %}
-<div class="info-card">
-    <h6 class="info-card-title">
-        <i class="isax isax-document-text"></i>
-        About Me
-    </h6>
-    
-    <div class="bio-section">
-        <p class="bio-text">{{ user.bio }}</p>
-    </div>
-</div>
-{% endif %}
+        <section class="ad-card">
+            <div class="ad-card__head">
+                <div class="ad-card__title"><i class="isax isax-call"></i>Contact</div>
+            </div>
+            <div class="ad-card__body">
+                <div class="ad-deflist">
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Email</div>
+                        <div class="ad-deflist__value">{{ user.email }}</div>
+                    </div>
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Phone</div>
+                        <div class="ad-deflist__value">{{ user.phone|default:"Not provided" }}</div>
+                    </div>
+                    {% if user.student_profile.parent %}
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Guardian</div>
+                        <div class="ad-deflist__value">
+                            {{ user.student_profile.parent.get_full_name }}<br>
+                            <span class="ad-muted">{{ user.student_profile.parent.email }}</span>
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+            </div>
+        </section>
 
-<!-- Action Buttons -->
-<div class="info-card">
-    <div class="action-buttons">
-        <a href="{% url 'students:settings' %}" class="btn-action btn-primary-action">
-            <i class="isax isax-edit-2"></i>
-            Edit Profile
-        </a>
-        <a href="{% url 'students:settings_security' %}" class="btn-action btn-secondary-action">
-            <i class="isax isax-lock"></i>
-            Security Settings
-        </a>
-        {% comment %} <a href="{% url 'students:settings_notifications' %}" class="btn-action btn-secondary-action">
-            <i class="isax isax-notification"></i>
-            Notifications
-        </a> {% endcomment %}
+        {% if user.bio %}
+        <section class="ad-card">
+            <div class="ad-card__head">
+                <div class="ad-card__title"><i class="isax isax-document-text"></i>About me</div>
+            </div>
+            <div class="ad-card__body">
+                <p class="ad-sm">{{ user.bio|linebreaksbr }}</p>
+            </div>
+        </section>
+        {% endif %}
     </div>
+
+    <section class="ad-card">
+        <div class="ad-card__head">
+            <div class="ad-card__title"><i class="isax isax-shield-tick"></i>Account</div>
+        </div>
+        <div class="ad-card__body">
+            <div class="ad-identity mb-3">
+                <img src="{{ user.get_avatar }}" class="ad-avatar ad-avatar--xl" alt="">
+                <div>
+                    <div class="ad-identity__name">
+                        {{ user.get_full_name }}
+                        {% if user.is_verified %}<i class="isax isax-verify text-primary" title="Verified"></i>{% endif %}
+                    </div>
+                    <div class="ad-identity__meta">Student since {{ user.created_at|date:"M Y" }}</div>
+                </div>
+            </div>
+            <div class="ad-deflist">
+                <div class="ad-deflist__row">
+                    <div class="ad-deflist__label">Status</div>
+                    <div class="ad-deflist__value">
+                        {% if user.is_active %}<span class="ad-badge ad-badge--pos">Active</span>
+                        {% else %}<span class="ad-badge">Inactive</span>{% endif %}
+                    </div>
+                </div>
+                <div class="ad-deflist__row">
+                    <div class="ad-deflist__label">Email verified</div>
+                    <div class="ad-deflist__value">
+                        {% if user.is_verified %}<span class="ad-badge ad-badge--pos">Yes</span>
+                        {% else %}<span class="ad-badge ad-badge--warn">No</span>{% endif %}
+                    </div>
+                </div>
+                <div class="ad-deflist__row">
+                    <div class="ad-deflist__label">Registered</div>
+                    <div class="ad-deflist__value">{{ user.created_at|date:"F d, Y" }}</div>
+                </div>
+                <div class="ad-deflist__row">
+                    <div class="ad-deflist__label">Last updated</div>
+                    <div class="ad-deflist__value">{{ user.updated_at|date:"F d, Y" }}</div>
+                </div>
+                <div class="ad-deflist__row">
+                    <div class="ad-deflist__label">Last login</div>
+                    <div class="ad-deflist__value">{{ user.last_login|date:"M d, Y g:i A"|default:"Never" }}</div>
+                </div>
+            </div>
+        </div>
+        <div class="ad-card__foot">
+            <a href="{% url 'students:settings' %}" class="btn btn-primary btn-sm">
+                <i class="isax isax-edit-2"></i>Edit profile
+            </a>
+            <a href="{% url 'students:settings_security' %}" class="btn btn-outline-secondary btn-sm">
+                <i class="isax isax-lock-1"></i>Security
+            </a>
+        </div>
+    </section>
 </div>
 
 {% endblock %}

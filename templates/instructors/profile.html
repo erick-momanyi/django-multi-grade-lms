@@ -1,196 +1,220 @@
 {% extends 'instructors/base.html' %}
 {% load static humanize %}
 
-{% block title %}My Profile | Levchary{% endblock %}
-
-{% block page_title %}My Profile{% endblock %}
+{% block title %}My profile | Levchary{% endblock %}
+{% block page_title %}My profile{% endblock %}
+{% block page_subtitle %}How you appear to students, and what we hold on file{% endblock %}
 
 {% block breadcrumb_items %}
-<li class="breadcrumb-item"><a href="{% url 'main:home' %}">Home</a></li>
-<li class="breadcrumb-item active" aria-current="page">My Profile</li>
+<li class="is-current">My profile</li>
+{% endblock %}
+
+{% block page_actions %}
+<div class="ad-pagehead__actions">
+    <a href="{% url 'instructors:settings_security' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="isax isax-lock-1"></i>Security
+    </a>
+    <a href="{% url 'instructors:settings' %}" class="btn btn-primary btn-sm">
+        <i class="isax isax-edit-2"></i>Edit profile
+    </a>
+</div>
 {% endblock %}
 
 {% block dashboard_content %}
 
-<div class="page-title d-flex align-items-center justify-content-between mb-3">
-    <h5 class="fw-bold">My Profile</h5>
-    <a href="{% url 'instructors:settings' %}" class="edit-profile-icon">
-        <i class="isax isax-edit-2"></i>
-    </a>
+<div class="ad-metrics ad-metrics--4">
+    <div class="ad-metric ad-metric--tone ad-tone-violet">
+        <span class="ad-metric__icon"><i class="isax isax-book"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ stats.total_sessions|intcomma }}</div>
+            <div class="ad-metric__label">Total sessions</div>
+            <div class="ad-metric__meta">listings created</div>
+        </div>
+    </div>
+    <div class="ad-metric ad-metric--tone ad-tone-mint">
+        <span class="ad-metric__icon"><i class="isax isax-tick-circle"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ stats.completed_bookings|intcomma }}</div>
+            <div class="ad-metric__label">Completed bookings</div>
+            <div class="ad-metric__meta">sessions delivered</div>
+        </div>
+    </div>
+    <div class="ad-metric ad-metric--tone ad-tone-sky">
+        <span class="ad-metric__icon"><i class="isax isax-profile-2user"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ stats.total_students|intcomma }}</div>
+            <div class="ad-metric__label">Students taught</div>
+            <div class="ad-metric__meta">distinct learners</div>
+        </div>
+    </div>
+    <div class="ad-metric ad-metric--tone ad-tone-amber">
+        <span class="ad-metric__icon"><i class="isax isax-dollar-circle"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">${{ stats.total_earnings|floatformat:0|intcomma }}</div>
+            <div class="ad-metric__label">Total earnings</div>
+            <div class="ad-metric__meta">lifetime</div>
+        </div>
+    </div>
 </div>
 
-<div class="card">
-    <div class="card-body">
-        <h5 class="fs-18 pb-3 border-bottom mb-3">Basic Information</h5>
-        <div class="row">
-            <div class="col-md-4">
-                <div class="mb-3">
-                    <h6>First Name</h6>
-                    <span>{{ user.first_name|default:"Not provided" }}</span>
-                </div>
+<div class="ad-split">
+
+    <div class="ad-stack">
+        <section class="ad-card">
+            <div class="ad-card__head">
+                <div class="ad-card__title"><i class="isax isax-user"></i>Basic information</div>
+                <a href="{% url 'instructors:settings' %}" class="ad-linkmore">Edit<i class="isax isax-arrow-right-3"></i></a>
             </div>
-            <div class="col-md-4">
-                <div class="mb-3">
-                    <h6>Last Name</h6>
-                    <span>{{ user.last_name|default:"Not provided" }}</span>
+            <div class="ad-card__body">
+                <div class="ad-deflist">
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">First name</div>
+                        <div class="ad-deflist__value">{{ user.first_name|default:"Not provided" }}</div>
+                    </div>
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Last name</div>
+                        <div class="ad-deflist__value">{{ user.last_name|default:"Not provided" }}</div>
+                    </div>
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Email</div>
+                        <div class="ad-deflist__value">{{ user.email }}</div>
+                    </div>
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Phone</div>
+                        <div class="ad-deflist__value">{{ user.phone|default:"Not provided" }}</div>
+                    </div>
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Gender</div>
+                        <div class="ad-deflist__value">{{ user.get_gender_display_text }}</div>
+                    </div>
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Date of birth</div>
+                        <div class="ad-deflist__value">{{ user.date_of_birth|date:"F d, Y"|default:"Not provided" }}</div>
+                    </div>
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Location</div>
+                        <div class="ad-deflist__value">{{ user.location|default:"Not provided" }}</div>
+                    </div>
                 </div>
+
+                {% if user.bio %}
+                <hr>
+                <div class="ad-fact__label">Bio</div>
+                <p class="ad-sm">{{ user.bio|linebreaksbr }}</p>
+                {% endif %}
             </div>
-            <div class="col-md-4">
-                <div class="mb-3">
-                    <h6>Registration Date</h6>
-                    <span>{{ user.created_at|date:"d M Y, h:i A" }}</span>
+        </section>
+
+        {% if instructor_profile %}
+        <section class="ad-card">
+            <div class="ad-card__head">
+                <div class="ad-card__title"><i class="isax isax-teacher"></i>Teaching profile</div>
+            </div>
+            <div class="ad-card__body">
+                <div class="ad-deflist">
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Specialization</div>
+                        <div class="ad-deflist__value">{{ instructor_profile.specialization|default:"Not provided" }}</div>
+                    </div>
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Experience</div>
+                        <div class="ad-deflist__value">{{ instructor_profile.experience_years }} year{{ instructor_profile.experience_years|pluralize }}</div>
+                    </div>
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Rating</div>
+                        <div class="ad-deflist__value">
+                            <span class="ad-stars">
+                                {% for i in "12345" %}<i class="{% if forloop.counter <= instructor_profile.rating %}fas{% else %}far{% endif %} fa-star"></i>{% endfor %}
+                            </span>
+                            {{ instructor_profile.rating|floatformat:1 }}
+                            <span class="ad-muted">({{ instructor_profile.total_reviews }} review{{ instructor_profile.total_reviews|pluralize }})</span>
+                        </div>
+                    </div>
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Sessions delivered</div>
+                        <div class="ad-deflist__value">{{ instructor_profile.total_sessions }}</div>
+                    </div>
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Languages</div>
+                        <div class="ad-deflist__value">
+                            {% if instructor_profile.get_languages_list %}{{ instructor_profile.get_languages_list|join:", " }}
+                            {% else %}Not provided{% endif %}
+                        </div>
+                    </div>
                 </div>
+
+                {% if instructor_profile.education %}
+                <hr>
+                <div class="ad-fact__label">Education</div>
+                <p class="ad-sm">{{ instructor_profile.education|linebreaksbr }}</p>
+                {% endif %}
+
+                {% if instructor_profile.certifications %}
+                <hr>
+                <div class="ad-fact__label">Certifications</div>
+                <p class="ad-sm">{{ instructor_profile.certifications|linebreaksbr }}</p>
+                {% endif %}
             </div>
-            <div class="col-md-4">
-                <div class="mb-3">
-                    <h6>Phone Number</h6>
-                    <span>{{ user.phone|default:"Not provided" }}</span>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="mb-3">
-                    <h6>Email</h6>
-                    <span>{{ user.email }}</span>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="mb-3">
-                    <h6>Gender</h6>
-                    <span>{{ user.get_gender_display_text }}</span>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="mb-3">
-                    <h6>Date of Birth</h6>
-                    <span>{{ user.date_of_birth|date:"d M Y"|default:"Not provided" }}</span>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="mb-3">
-                    <h6>Location</h6>
-                    <span>{{ user.location|default:"Not provided" }}</span>
-                </div>
-            </div>
-            <div class="col-md-12">
+        </section>
+        {% endif %}
+    </div>
+
+    <section class="ad-card">
+        <div class="ad-card__head">
+            <div class="ad-card__title"><i class="isax isax-shield-tick"></i>Account</div>
+        </div>
+        <div class="ad-card__body">
+            <div class="ad-identity mb-3">
+                <img src="{{ user.get_avatar }}" class="ad-avatar ad-avatar--xl" alt="">
                 <div>
-                    <h6>Bio</h6>
-                    <span>{{ user.bio|default:"No bio provided yet." }}</span>
+                    <div class="ad-identity__name">
+                        {{ user.get_full_name }}
+                        {% if user.is_verified %}<i class="isax isax-verify text-primary" title="Verified"></i>{% endif %}
+                    </div>
+                    <div class="ad-identity__meta">Instructor since {{ user.created_at|date:"M Y" }}</div>
                 </div>
             </div>
-        </div>								
-    </div>
-</div>
-
-{% if instructor_profile %}
-<div class="card">
-    <div class="card-body">
-        <h5 class="fs-18 pb-3 border-bottom mb-3">Instructor Information</h5>
-        <div class="row">
-            <div class="col-md-4">
-                <div class="mb-3">
-                    <h6>Specialization</h6>
-                    <span>{{ instructor_profile.specialization|default:"Not provided" }}</span>
+            <div class="ad-deflist">
+                <div class="ad-deflist__row">
+                    <div class="ad-deflist__label">Approval</div>
+                    <div class="ad-deflist__value">
+                        {% if instructor_profile.is_approved %}<span class="ad-badge ad-badge--pos">Approved</span>
+                        {% else %}<span class="ad-badge ad-badge--warn">Pending approval</span>{% endif %}
+                    </div>
                 </div>
-            </div>
-            <div class="col-md-4">
-                <div class="mb-3">
-                    <h6>Experience</h6>
-                    <span>{{ instructor_profile.experience_years }} year{{ instructor_profile.experience_years|pluralize }}</span>
+                <div class="ad-deflist__row">
+                    <div class="ad-deflist__label">Payout account</div>
+                    <div class="ad-deflist__value">
+                        {% if instructor_profile.has_stripe_connected %}<span class="ad-badge ad-badge--pos">Connected</span>
+                        {% else %}<span class="ad-badge ad-badge--warn">Not connected</span>{% endif %}
+                    </div>
                 </div>
-            </div>
-            <div class="col-md-4">
-                <div class="mb-3">
-                    <h6>Rating</h6>
-                    <span>
-                        <i class="fas fa-star text-warning"></i>
-                        {{ instructor_profile.rating }} ({{ instructor_profile.total_reviews }} review{{ instructor_profile.total_reviews|pluralize }})
-                    </span>
+                <div class="ad-deflist__row">
+                    <div class="ad-deflist__label">Email verified</div>
+                    <div class="ad-deflist__value">
+                        {% if user.is_verified %}<span class="ad-badge ad-badge--pos">Yes</span>
+                        {% else %}<span class="ad-badge ad-badge--warn">No</span>{% endif %}
+                    </div>
                 </div>
-            </div>
-            <div class="col-md-4">
-                <div class="mb-3">
-                    <h6>Total Sessions</h6>
-                    <span>{{ instructor_profile.total_sessions }}</span>
+                <div class="ad-deflist__row">
+                    <div class="ad-deflist__label">Registered</div>
+                    <div class="ad-deflist__value">{{ user.created_at|date:"F d, Y" }}</div>
                 </div>
-            </div>
-            <div class="col-md-4">
-                <div class="mb-3">
-                    <h6>Status</h6>
-                    <span class="badge bg-{% if instructor_profile.is_approved %}success{% else %}warning{% endif %}">
-                        {% if instructor_profile.is_approved %}Approved{% else %}Pending Approval{% endif %}
-                    </span>
-                </div>
-            </div>
-            <div class="col-md-4">
-                <div class="mb-3">
-                    <h6>Languages</h6>
-                    <span>
-                        {% if instructor_profile.get_languages_list %}
-                            {{ instructor_profile.get_languages_list|join:", " }}
-                        {% else %}
-                            Not provided
-                        {% endif %}
-                    </span>
+                <div class="ad-deflist__row">
+                    <div class="ad-deflist__label">Last login</div>
+                    <div class="ad-deflist__value">{{ user.last_login|date:"M d, Y g:i A"|default:"Never" }}</div>
                 </div>
             </div>
         </div>
-    </div>
-</div>
-
-{% if instructor_profile.education %}
-<div class="card">
-    <div class="card-body">
-        <h5 class="fs-18 pb-3 border-bottom mb-3">Education</h5>
-        <div class="education-flow">
-            {{ instructor_profile.education|linebreaks }}
+        <div class="ad-card__foot">
+            <a href="{% url 'instructors:settings' %}" class="btn btn-primary btn-sm">
+                <i class="isax isax-edit-2"></i>Edit profile
+            </a>
+            <a href="{% url 'instructors:settings_availability' %}" class="btn btn-outline-secondary btn-sm">
+                <i class="isax isax-clock"></i>Availability
+            </a>
         </div>
-    </div>
-</div>
-{% endif %}
-
-{% if instructor_profile.certifications %}
-<div class="card">
-    <div class="card-body">
-        <h5 class="fs-18 pb-3 border-bottom mb-3">Certifications</h5>
-        <div>
-            {{ instructor_profile.certifications|linebreaks }}
-        </div>
-    </div>
-</div>
-{% endif %}
-
-{% endif %}
-
-<div class="card mb-0">
-    <div class="card-body">
-        <h5 class="fs-18 pb-3 border-bottom mb-3">Statistics</h5>
-        <div class="row">
-            <div class="col-md-3">
-                <div class="text-center p-3 border rounded">
-                    <h4 class="text-primary mb-1">{{ stats.total_sessions }}</h4>
-                    <p class="mb-0 text-muted">Total Sessions</p>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="text-center p-3 border rounded">
-                    <h4 class="text-success mb-1">{{ stats.completed_bookings }}</h4>
-                    <p class="mb-0 text-muted">Completed Bookings</p>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="text-center p-3 border rounded">
-                    <h4 class="text-info mb-1">{{ stats.total_students }}</h4>
-                    <p class="mb-0 text-muted">Total Students</p>
-                </div>
-            </div>
-            <div class="col-md-3">
-                <div class="text-center p-3 border rounded">
-                    <h4 class="text-warning mb-1">${{ stats.total_earnings|floatformat:0|intcomma }}</h4>
-                    <p class="mb-0 text-muted">Total Earnings</p>
-                </div>
-            </div>
-        </div>
-    </div>
+    </section>
 </div>
 
 {% endblock %}

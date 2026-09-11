@@ -1,0 +1,245 @@
+{% extends 'students/base.html' %}
+{% load static humanize %}
+
+{% block title %}{{ session.title }} | Levchary{% endblock %}
+{% block page_title %}{{ session.title }}{% endblock %}
+{% block page_subtitle %}
+    {% if session.subject %}{{ session.subject.name }} &middot; {% endif %}with {{ session.instructor.get_full_name }}
+{% endblock %}
+
+{% block breadcrumb_items %}
+<li><a href="{% url 'students:browse' %}">Find a session</a></li>
+<li class="is-current">{{ session.title|truncatechars:40 }}</li>
+{% endblock %}
+
+{% block page_actions %}
+<div class="ad-pagehead__actions">
+    <a href="{% url 'students:browse' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="isax isax-arrow-left-2"></i>All sessions
+    </a>
+    {% if session.can_book_status %}
+    <a href="{% url 'students:booking' session.id %}" class="btn btn-primary btn-sm">
+        <i class="isax isax-calendar-add"></i>Book this session
+    </a>
+    {% endif %}
+</div>
+{% endblock %}
+
+{% block dashboard_content %}
+
+{% if user_has_booked %}
+<div class="ad-notice">
+    <i class="isax isax-tick-circle"></i>
+    <div class="ad-notice__body">
+        <div class="ad-notice__title">You already have this session booked</div>
+        <div class="ad-notice__text">You can still book another slot if you need one.</div>
+    </div>
+    <a href="{% url 'students:sessions' %}" class="btn btn-outline-secondary btn-sm">My sessions</a>
+</div>
+{% elif not session.can_book_status %}
+<div class="ad-notice ad-notice--attention">
+    <i class="isax isax-info-circle"></i>
+    <div class="ad-notice__body">
+        <div class="ad-notice__title">Not bookable right now</div>
+        <div class="ad-notice__text">{{ session.can_book_message }}</div>
+    </div>
+</div>
+{% endif %}
+
+<div class="ad-split">
+
+    <div class="ad-stack">
+        <section class="ad-card">
+            {% if session.get_cover_image %}
+            <img src="{{ session.get_cover_image }}" alt=""
+                 style="width:100%;aspect-ratio:16/6;object-fit:cover;display:block">
+            {% endif %}
+            <div class="ad-card__head">
+                <div class="ad-card__title"><i class="isax isax-document-text"></i>About this session</div>
+                <div class="ad-scard__tags">
+                    {% for type in session_types_list %}
+                    <span class="ad-badge ad-badge--plain">{{ type|title }}</span>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="ad-card__body">
+                <p class="ad-sm">{{ session.description|linebreaksbr }}</p>
+            </div>
+        </section>
+
+        <section class="ad-card">
+            <div class="ad-card__head">
+                <div class="ad-card__title"><i class="isax isax-star"></i>What students say</div>
+                {% if total_reviews %}
+                <span class="ad-card__hint">{{ total_reviews }} review{{ total_reviews|pluralize }}</span>
+                {% endif %}
+            </div>
+            {% if reviews %}
+            <div class="ad-card__body">
+                {% for review in reviews %}
+                <div class="ad-feed__item">
+                    <img src="{{ review.student.get_avatar }}" class="ad-avatar" alt="">
+                    <div class="ad-feed__body">
+                        <div class="ad-feed__title">{{ review.student.get_full_name }}</div>
+                        <div class="ad-stars ad-xs">
+                            {% for i in "12345" %}<i class="{% if forloop.counter <= review.rating %}fas{% else %}far{% endif %} fa-star"></i>{% endfor %}
+                        </div>
+                        <p class="ad-sm mb-0">{{ review.comment }}</p>
+                        <div class="ad-xs ad-muted">{{ review.created_at|timesince }} ago</div>
+                    </div>
+                </div>
+                {% endfor %}
+            </div>
+            {% else %}
+            <div class="ad-empty">
+                <i class="isax isax-star"></i>
+                <div class="ad-empty__title">No reviews yet</div>
+                <p class="ad-empty__text">Be the first to book and review this instructor.</p>
+            </div>
+            {% endif %}
+        </section>
+
+        {% if other_sessions %}
+        <section class="ad-card">
+            <div class="ad-card__head">
+                <div class="ad-card__title"><i class="isax isax-book"></i>More from this instructor</div>
+            </div>
+            <div class="ad-card__body">
+                <div class="ad-grid">
+                    {% for other in other_sessions %}
+                    <article class="ad-scard ad-tone-{% cycle 'violet' 'rose' 'amber' 'mint' %}">
+                        <div class="ad-scard__body">
+                            <div class="ad-scard__title">
+                                <a href="{% url 'students:session_detail' other.id %}">{{ other.title }}</a>
+                            </div>
+                            {% if other.subject %}
+                            <div class="ad-scard__tags">
+                                <span class="ad-badge ad-badge--plain">{{ other.subject.name }}</span>
+                            </div>
+                            {% endif %}
+                        </div>
+                    </article>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+        {% endif %}
+    </div>
+
+    <div class="ad-stack">
+        <section class="ad-card">
+            <div class="ad-card__head">
+                <div class="ad-card__title"><i class="isax isax-wallet-money"></i>Pricing</div>
+            </div>
+            <div class="ad-card__body">
+                {% if session.subject %}
+                <div class="ad-deflist">
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Online</div>
+                        <div class="ad-deflist__value">${{ session.subject.online_hourly_student_fee|floatformat:2|intcomma }} / hour</div>
+                    </div>
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">In person</div>
+                        <div class="ad-deflist__value">${{ session.subject.in_person_hourly_student_fee|floatformat:2|intcomma }} / hour</div>
+                    </div>
+                    {% if has_group_discount %}
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Group discount</div>
+                        <div class="ad-deflist__value">
+                            ${{ session.subject.group_discount_per_student|floatformat:2 }} off per extra student
+                        </div>
+                    </div>
+                    {% endif %}
+                </div>
+                {% else %}
+                <p class="ad-sm ad-muted mb-0">Pricing is confirmed once an admin attaches a subject.</p>
+                {% endif %}
+            </div>
+            {% if session.can_book_status %}
+            <div class="ad-card__foot">
+                <a href="{% url 'students:booking' session.id %}" class="btn btn-primary btn-sm">
+                    <i class="isax isax-calendar-add"></i>Book this session
+                </a>
+            </div>
+            {% endif %}
+        </section>
+
+        <section class="ad-card">
+            <div class="ad-card__head">
+                <div class="ad-card__title"><i class="isax isax-teacher"></i>Your instructor</div>
+            </div>
+            <div class="ad-card__body">
+                <div class="ad-identity mb-3">
+                    <img src="{{ session.instructor.get_avatar }}" class="ad-avatar ad-avatar--xl" alt="">
+                    <div>
+                        <div class="ad-identity__name">{{ session.instructor.get_full_name }}</div>
+                        {% if instructor_profile %}
+                        <div class="ad-identity__meta">
+                            <span class="ad-stars ad-xs"><i class="fas fa-star"></i></span>
+                            {{ instructor_profile.rating|floatformat:1 }}
+                            &middot; {{ instructor_profile.total_reviews }} review{{ instructor_profile.total_reviews|pluralize }}
+                        </div>
+                        {% endif %}
+                    </div>
+                </div>
+                {% if instructor_profile %}
+                <div class="ad-deflist">
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Specialisation</div>
+                        <div class="ad-deflist__value">{{ instructor_profile.specialization|default:"Not provided" }}</div>
+                    </div>
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Experience</div>
+                        <div class="ad-deflist__value">{{ instructor_profile.experience_years }} year{{ instructor_profile.experience_years|pluralize }}</div>
+                    </div>
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">Sessions delivered</div>
+                        <div class="ad-deflist__value">{{ stats.total_bookings|default:0|intcomma }}</div>
+                    </div>
+                </div>
+                {% endif %}
+            </div>
+        </section>
+
+        {% if availability_slots %}
+        <section class="ad-card">
+            <div class="ad-card__head">
+                <div class="ad-card__title"><i class="isax isax-clock"></i>Usual availability</div>
+            </div>
+            <div class="ad-card__body">
+                <div class="ad-deflist">
+                    {% for slot in availability_slots %}
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">{{ slot.get_day_of_week_display }}</div>
+                        <div class="ad-deflist__value">{{ slot.start_time|time:"g:i A" }} &ndash; {{ slot.end_time|time:"g:i A" }}</div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+        {% endif %}
+
+        {% if my_bookings %}
+        <section class="ad-card">
+            <div class="ad-card__head">
+                <div class="ad-card__title"><i class="isax isax-calendar-2"></i>Your bookings here</div>
+            </div>
+            <div class="ad-card__body">
+                <div class="ad-deflist">
+                    {% for booking in my_bookings %}
+                    <div class="ad-deflist__row">
+                        <div class="ad-deflist__label">{{ booking.scheduled_date|date:"M d, Y" }}</div>
+                        <div class="ad-deflist__value">
+                            <a href="{% url 'students:booking_detail' booking.booking_id %}">{{ booking.booking_id }}</a>
+                            &middot; {{ booking.get_status_display }}
+                        </div>
+                    </div>
+                    {% endfor %}
+                </div>
+            </div>
+        </section>
+        {% endif %}
+    </div>
+</div>
+
+{% endblock %}

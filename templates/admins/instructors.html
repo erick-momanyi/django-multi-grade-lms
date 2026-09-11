@@ -1,350 +1,268 @@
 {% extends 'admins/base.html' %}
 {% load static humanize %}
 
-{% block title %}Manage Instructors | Levchary{% endblock %}
-
-{% block page_title %}Manage Instructors{% endblock %}
+{% block title %}Instructors | Levchary Admin{% endblock %}
+{% block page_title %}Instructors{% endblock %}
+{% block page_subtitle %}Approvals, performance and earnings{% endblock %}
 
 {% block breadcrumb_items %}
-<li class="breadcrumb-item"><a href="{% url 'admins:dashboard' %}">Dashboard</a></li>
-<li class="breadcrumb-item active" aria-current="page">Instructors</li>
+<li class="is-current">Instructors</li>
 {% endblock %}
 
-{% block extra_css %}
-<style>
-    .stats-card {
-        background: #fff;
-        border-radius: 8px;
-        padding: 1.25rem;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-        border-left: 3px solid #e9ecef;
-        height: 100%;
-        transition: all 0.3s ease;
-    }
-
-    .stats-card:hover {
-        box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-        transform: translateY(-2px);
-    }
-
-    .stats-card.primary { border-left-color: #FF6B35; }
-    .stats-card.success { border-left-color: #28a745; }
-    .stats-card.warning { border-left-color: #ffc107; }
-
-    .stats-value {
-        font-size: 1.75rem;
-        font-weight: 700;
-        color: #212529;
-        margin: 0.25rem 0;
-    }
-
-    .stats-label {
-        font-size: 0.875rem;
-        color: #6c757d;
-        font-weight: 500;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-    }
-
-    .filter-card {
-        background: #fff;
-        border-radius: 8px;
-        padding: 1.5rem;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-        margin-bottom: 1.5rem;
-    }
-
-    .instructor-card {
-        background: #fff;
-        border-radius: 8px;
-        padding: 1.25rem;
-        box-shadow: 0 2px 8px rgba(0,0,0,0.08);
-        margin-bottom: 1rem;
-        transition: all 0.3s ease;
-        border: 1px solid #f1f1f1;
-    }
-
-    .instructor-card:hover {
-        box-shadow: 0 4px 12px rgba(0,0,0,0.12);
-        transform: translateY(-2px);
-        border-color: #FF6B35;
-    }
-
-    .instructor-avatar {
-        width: 60px;
-        height: 60px;
-        border-radius: 50%;
-        object-fit: cover;
-        border: 2px solid #f1f1f1;
-    }
-
-    .status-badge {
-        padding: 0.35rem 0.75rem;
-        border-radius: 20px;
-        font-size: 0.75rem;
-        font-weight: 600;
-    }
-
-    .search-box {
-        position: relative;
-    }
-
-    .search-box input {
-        padding-left: 2.5rem;
-    }
-
-    .search-box i {
-        position: absolute;
-        left: 1rem;
-        top: 50%;
-        transform: translateY(-50%);
-        color: #6c757d;
-    }
-
-    .instructor-stats {
-        display: flex;
-        gap: 1.5rem;
-        flex-wrap: wrap;
-    }
-
-    .instructor-stat-item {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-    }
-
-    .instructor-stat-item i {
-        color: #6c757d;
-        font-size: 1rem;
-    }
-
-    .instructor-stat-item span {
-        font-size: 0.875rem;
-        color: #495057;
-    }
-
-    .pagination {
-        margin-top: 1.5rem;
-    }
-
-    .dropdown-menu {
-        box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-        border: none;
-    }
-
-    .dropdown-item {
-        padding: 0.5rem 1rem;
-        font-size: 0.875rem;
-    }
-
-    .dropdown-item i {
-        width: 20px;
-    }
-
-    @media (max-width: 991px) {
-        .instructor-stats {
-            margin-top: 1rem;
-        }
-
-        .instructor-card .text-end {
-            text-align: left !important;
-            margin-top: 1rem;
-        }
-    }
-</style>
+{% block page_actions %}
+<div class="ad-pagehead__actions">
+    <a href="{% url 'admins:instructor_documents' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="isax isax-document-text"></i>Review documents
+    </a>
+</div>
 {% endblock %}
 
 {% block dashboard_content %}
 
-<div class="row g-3 mb-4">
-    <div class="col-xl-4 col-lg-4 col-md-6">
-        <div class="stats-card primary">
-            <div class="stats-label">Total Instructors</div>
-            <div class="stats-value">{{ stats.total }}</div>
+<div class="ad-metrics ad-metrics--3">
+    <div class="ad-metric ad-metric--tone ad-tone-violet">
+        <span class="ad-metric__icon"><i class="isax isax-teacher"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ stats.total|intcomma }}</div>
+            <div class="ad-metric__label">Registered</div>
+            <div class="ad-metric__meta">instructor profiles</div>
         </div>
     </div>
-    <div class="col-xl-4 col-lg-4 col-md-6">
-        <div class="stats-card success">
-            <div class="stats-label">Approved</div>
-            <div class="stats-value">{{ stats.approved }}</div>
+    <div class="ad-metric ad-metric--tone ad-tone-mint">
+        <span class="ad-metric__icon"><i class="isax isax-tick-circle"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ stats.approved|intcomma }}</div>
+            <div class="ad-metric__label">Approved</div>
+            <div class="ad-metric__meta">able to take bookings</div>
         </div>
     </div>
-    <div class="col-xl-4 col-lg-4 col-md-6">
-        <div class="stats-card warning">
-            <div class="stats-label">Pending Approval</div>
-            <div class="stats-value">{{ stats.pending }}</div>
+    <div class="ad-metric ad-metric--tone ad-tone-amber">
+        <span class="ad-metric__icon"><i class="isax isax-clock"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ stats.pending|intcomma }}</div>
+            <div class="ad-metric__label">Pending approval</div>
+            <div class="ad-metric__meta">waiting on review</div>
         </div>
     </div>
 </div>
 
-<div class="filter-card">
-    <form method="get" action="{% url 'admins:instructors' %}">
-        <div class="row g-3 align-items-end">
-            <div class="col-lg-6">
-                <label class="form-label">Search</label>
-                <div class="search-box">
-                    <i class="isax isax-search-normal-1"></i>
-                    <input type="text" name="search" class="form-control" placeholder="Search by name, email, or specialization..." value="{{ search_query }}">
-                </div>
-            </div>
-            <div class="col-lg-3">
-                <label class="form-label">Status</label>
-                <select name="status" class="form-select">
-                    <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All Status</option>
-                    <option value="approved" {% if status_filter == 'approved' %}selected{% endif %}>Approved</option>
-                    <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
-                </select>
-            </div>
-            <div class="col-lg-3">
-                <button type="submit" class="btn btn-primary w-100">
-                    <i class="isax isax-filter-search me-1"></i>Apply Filters
-                </button>
+<form method="get" action="{% url 'admins:instructors' %}" class="ad-filters">
+    <div class="ad-filters__grid">
+        <div class="ad-filters__field ad-filters__field--wide">
+            <label class="form-label" for="f-search">Search</label>
+            <div class="ad-search">
+                <i class="isax isax-search-normal-1"></i>
+                <input type="text" id="f-search" name="search" class="form-control"
+                       placeholder="Name, email or specialization" value="{{ search_query }}">
             </div>
         </div>
-    </form>
-</div>
+        <div class="ad-filters__field">
+            <label class="form-label" for="f-status">Status</label>
+            <select name="status" id="f-status" class="form-select">
+                <option value="all" {% if status_filter == 'all' %}selected{% endif %}>All</option>
+                <option value="approved" {% if status_filter == 'approved' %}selected{% endif %}>Approved</option>
+                <option value="pending" {% if status_filter == 'pending' %}selected{% endif %}>Pending</option>
+            </select>
+        </div>
+        <div class="ad-filters__actions">
+            <button type="submit" class="btn btn-primary"><i class="isax isax-filter-search"></i>Filter</button>
+            <a href="{% url 'admins:instructors' %}" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </div>
+</form>
 
-{% if instructors %}
-    {% for instructor in instructors %}
-    <div class="instructor-card">
-        <div class="row align-items-center">
-            <div class="col-lg-5">
-                <div class="d-flex align-items-center">
-                    <img src="{{ instructor.user.get_avatar }}" alt="{{ instructor.user.get_full_name }}" class="instructor-avatar me-3">
-                    <div class="flex-grow-1">
-                        <h6 class="mb-1">
-                            <a href="{% url 'admins:instructor_detail' instructor.id %}" class="text-dark text-decoration-none">
+<section class="ad-card">
+    <div class="ad-card__head">
+        <div class="ad-card__title"><i class="isax isax-teacher"></i>Instructor roster</div>
+        {% if instructors %}
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-ad-expand-all="#instructorsTable">Expand all</button>
+        {% endif %}
+    </div>
+
+    {% if instructors %}
+    <table class="ad-table ad-table--expandable" id="instructorsTable">
+        <thead>
+            <tr>
+                <th>Instructor</th>
+                <th class="ad-col-md ad-hide-sm">Activity</th>
+                <th class="ad-col-sm ad-hide-sm">Rating</th>
+                <th class="ad-col-sm is-right">Earnings</th>
+                <th class="ad-col-sm">Status</th>
+                <th class="ad-col-actions ad-hide-xs"><span class="visually-hidden">Actions</span></th>
+                <th class="ad-col-chevron"><span class="visually-hidden">Details</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for instructor in instructors %}
+            <tr class="ad-row">
+                <td>
+                    <div class="ad-person">
+                        <img src="{{ instructor.user.get_avatar }}" class="ad-avatar ad-avatar--lg" alt="">
+                        <div class="ad-cellstack">
+                            <div class="ad-person__name">
                                 {{ instructor.user.get_full_name }}
-                            </a>
-                            {% if instructor.user.is_verified %}
-                                <i class="isax isax-verify text-primary" title="Verified"></i>
-                            {% endif %}
-                        </h6>
-                        <p class="text-muted mb-1 small">{{ instructor.user.email }}</p>
-                        {% if instructor.specialization %}
-                        <p class="text-muted mb-1 small"><i class="isax isax-briefcase me-1"></i>{{ instructor.specialization }}</p>
-                        {% endif %}
-                        <div class="d-flex align-items-center gap-2 mt-2">
-                            {% if instructor.is_approved %}
-                                <span class="status-badge bg-success text-white">Approved</span>
-                            {% else %}
-                                <span class="status-badge bg-warning text-dark">Pending</span>
-                            {% endif %}
-                            <span class="text-muted small">Joined {{ instructor.created_at|date:"M d, Y" }}</span>
+                                {% if instructor.user.is_verified %}<i class="isax isax-verify text-primary" title="Verified"></i>{% endif %}
+                            </div>
+                            <div class="ad-person__meta">
+                                {{ instructor.user.email }}{% if instructor.specialization %} &middot; {{ instructor.specialization }}{% endif %}
+                            </div>
                         </div>
                     </div>
-                </div>
-            </div>
-            <div class="col-lg-5">
-                <div class="instructor-stats">
-                    <div class="instructor-stat-item">
-                        <i class="isax isax-book"></i>
-                        <span><strong>{{ instructor.active_sessions }}</strong> Sessions</span>
+                </td>
+                <td class="ad-hide-sm">
+                    <div class="ad-cellstack">
+                        <div class="ad-cell-primary">{{ instructor.active_sessions }} session{{ instructor.active_sessions|pluralize }}</div>
+                        <div class="ad-cell-secondary">{{ instructor.total_bookings }} completed booking{{ instructor.total_bookings|pluralize }}</div>
                     </div>
-                    <div class="instructor-stat-item">
-                        <i class="isax isax-calendar-tick"></i>
-                        <span><strong>{{ instructor.total_bookings }}</strong> Bookings</span>
+                </td>
+                <td class="ad-hide-sm">
+                    <div class="ad-cellstack">
+                        <div class="ad-cell-primary">{{ instructor.rating|floatformat:1 }}</div>
+                        <div class="ad-cell-secondary">{{ instructor.total_reviews }} review{{ instructor.total_reviews|pluralize }}</div>
                     </div>
-                    <div class="instructor-stat-item">
-                        <i class="isax isax-star"></i>
-                        <span><strong>{{ instructor.rating|floatformat:1 }}</strong> ({{ instructor.total_reviews }})</span>
+                </td>
+                <td class="is-right">
+                    <div class="ad-money">${{ instructor.total_earnings|default:0|floatformat:0|intcomma }}</div>
+                    <div class="ad-cell-secondary">lifetime</div>
+                </td>
+                <td>
+                    {% if instructor.is_approved %}
+                    <span class="ad-badge ad-badge--pos">Approved</span>
+                    {% else %}
+                    <span class="ad-badge ad-badge--warn">Pending</span>
+                    {% endif %}
+                </td>
+                <td class="ad-hide-xs is-center">
+                    <div class="dropdown">
+                        <button class="ad-iconbtn" type="button" data-bs-toggle="dropdown" aria-label="Instructor actions">
+                            <i class="fas fa-ellipsis-vertical"></i>
+                        </button>
+                        <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <a class="dropdown-item" href="{% url 'admins:instructor_detail' instructor.id %}">
+                                    <i class="isax isax-eye"></i>View profile
+                                </a>
+                            </li>
+                            <li>
+                                {% if instructor.is_approved %}
+                                <form method="post" action="{% url 'admins:instructor_suspend' instructor.id %}"
+                                      data-ad-confirm="Suspend {{ instructor.user.get_full_name }}?">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item text-warning">
+                                        <i class="isax isax-close-circle"></i>Suspend
+                                    </button>
+                                </form>
+                                {% else %}
+                                <form method="post" action="{% url 'admins:instructor_approve' instructor.id %}">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item text-success">
+                                        <i class="isax isax-tick-circle"></i>Approve
+                                    </button>
+                                </form>
+                                {% endif %}
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li>
+                                <form method="post" action="{% url 'admins:instructor_delete' instructor.id %}"
+                                      data-ad-confirm="Delete {{ instructor.user.get_full_name }}? This cannot be undone.">
+                                    {% csrf_token %}
+                                    <button type="submit" class="dropdown-item text-danger">
+                                        <i class="isax isax-trash"></i>Delete
+                                    </button>
+                                </form>
+                            </li>
+                        </ul>
                     </div>
-                    <div class="instructor-stat-item">
-                        <i class="isax isax-dollar-circle"></i>
-                        <span><strong>${{ instructor.total_earnings|floatformat:0|intcomma }}</strong></span>
-                    </div>
-                </div>
-            </div>
-            <div class="col-lg-2 text-end">
-                <div class="dropdown">
-                    <button class="btn btn-sm btn-outline-secondary dropdown-toggle rounded-pill" type="button" data-bs-toggle="dropdown">
-                        Actions
-                    </button>
-                    <ul class="dropdown-menu dropdown-menu-end">
-                        <li>
-                            <a class="dropdown-item" href="{% url 'admins:instructor_detail' instructor.id %}">
-                                <i class="isax isax-eye me-2"></i>View Details
+                </td>
+                <td class="is-center"><span class="ad-chevron"><i class="isax isax-arrow-down-1"></i></span></td>
+            </tr>
+            <tr class="ad-rowdetail" hidden>
+                <td colspan="7">
+                    <div class="ad-rowdetail__inner">
+                        <div class="ad-facts">
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Specialization</div>
+                                <div class="ad-fact__value">{{ instructor.specialization|default:"Not set" }}</div>
+                            </div>
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Experience</div>
+                                <div class="ad-fact__value">{{ instructor.experience_years }} year{{ instructor.experience_years|pluralize }}</div>
+                            </div>
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Languages</div>
+                                <div class="ad-fact__value">{{ instructor.languages|default:"Not set" }}</div>
+                            </div>
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Joined</div>
+                                <div class="ad-fact__value">{{ instructor.created_at|date:"M d, Y" }}</div>
+                            </div>
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Rating</div>
+                                <div class="ad-fact__value">{{ instructor.rating|floatformat:2 }} from {{ instructor.total_reviews }} review{{ instructor.total_reviews|pluralize }}</div>
+                            </div>
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Sessions delivered</div>
+                                <div class="ad-fact__value">{{ instructor.total_sessions }}</div>
+                            </div>
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Payout account</div>
+                                <div class="ad-fact__value">{% if instructor.stripe_account_id %}Connected{% else %}Not connected{% endif %}</div>
+                            </div>
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Contact</div>
+                                <div class="ad-fact__value">{{ instructor.user.email }}{% if instructor.user.phone %}<br><span class="ad-muted">{{ instructor.user.phone }}</span>{% endif %}</div>
+                            </div>
+                            {% if instructor.bio %}
+                            <div class="ad-fact" style="grid-column:1/-1">
+                                <div class="ad-fact__label">Bio</div>
+                                <div class="ad-fact__value">{{ instructor.bio|truncatewords:60 }}</div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="ad-rowdetail__actions">
+                            <a href="{% url 'admins:instructor_detail' instructor.id %}" class="btn btn-primary btn-sm">
+                                <i class="isax isax-eye"></i>Open profile
                             </a>
-                        </li>
-                        {% if not instructor.is_approved %}
-                        <li>
-                            <form method="post" action="{% url 'admins:instructor_approve' instructor.id %}" class="d-inline">
+                            {% if instructor.is_approved %}
+                            <form method="post" action="{% url 'admins:instructor_suspend' instructor.id %}"
+                                  data-ad-confirm="Suspend {{ instructor.user.get_full_name }}?">
                                 {% csrf_token %}
-                                <button type="submit" class="dropdown-item text-success">
-                                    <i class="isax isax-tick-circle me-2"></i>Approve
-                                </button>
+                                <button type="submit" class="btn btn-outline-secondary btn-sm"><i class="isax isax-close-circle"></i>Suspend</button>
                             </form>
-                        </li>
-                        {% else %}
-                        <li>
-                            <form method="post" action="{% url 'admins:instructor_suspend' instructor.id %}" class="d-inline">
+                            {% else %}
+                            <form method="post" action="{% url 'admins:instructor_approve' instructor.id %}">
                                 {% csrf_token %}
-                                <button type="submit" class="dropdown-item text-warning" onclick="return confirm('Are you sure you want to suspend this instructor?')">
-                                    <i class="isax isax-close-circle me-2"></i>Suspend
-                                </button>
+                                <button type="submit" class="btn btn-outline-success btn-sm"><i class="isax isax-tick-circle"></i>Approve</button>
                             </form>
-                        </li>
-                        {% endif %}
-                        <li><hr class="dropdown-divider"></li>
-                        <li>
-                            <form method="post" action="{% url 'admins:instructor_delete' instructor.id %}" class="d-inline">
-                                {% csrf_token %}
-                                <button type="submit" class="dropdown-item text-danger" onclick="return confirm('Are you sure you want to delete this instructor? This action cannot be undone.')">
-                                    <i class="isax isax-trash me-2"></i>Delete
-                                </button>
-                            </form>
-                        </li>
-                    </ul>
-                </div>
-            </div>
-        </div>
-    </div>
-    {% endfor %}
-
-    {% if instructors.has_other_pages %}
-    <nav aria-label="Page navigation">
-        <ul class="pagination justify-content-center">
-            {% if instructors.has_previous %}
-            <li class="page-item">
-                <a class="page-link" href="?page={{ instructors.previous_page_number }}&status={{ status_filter }}&search={{ search_query }}">
-                    <i class="isax isax-arrow-left-2 me-1"></i>Previous
-                </a>
-            </li>
-            {% endif %}
-
-            {% for num in instructors.paginator.page_range %}
-                {% if instructors.number == num %}
-                <li class="page-item active"><a class="page-link" href="#">{{ num }}</a></li>
-                {% elif num > instructors.number|add:'-3' and num < instructors.number|add:'3' %}
-                <li class="page-item"><a class="page-link" href="?page={{ num }}&status={{ status_filter }}&search={{ search_query }}">{{ num }}</a></li>
-                {% endif %}
+                            {% endif %}
+                        </div>
+                    </div>
+                </td>
+            </tr>
             {% endfor %}
+        </tbody>
+    </table>
 
-            {% if instructors.has_next %}
-            <li class="page-item">
-                <a class="page-link" href="?page={{ instructors.next_page_number }}&status={{ status_filter }}&search={{ search_query }}">
-                    Next<i class="isax isax-arrow-right-3 ms-1"></i>
-                </a>
-            </li>
+    {% include 'dashboards/pager.html' with page=instructors noun="instructors" %}
+
+    {% else %}
+    <div class="ad-empty">
+        <i class="isax isax-teacher"></i>
+        <div class="ad-empty__title">No instructors found</div>
+        <p class="ad-empty__text">
+            {% if search_query or status_filter != 'all' %}
+                Nothing matches these filters.
+            {% else %}
+                No instructors have registered yet.
             {% endif %}
-        </ul>
-    </nav>
-    {% endif %}
-
-{% else %}
-    <div class="card">
-        <div class="card-body text-center py-5">
-            <i class="isax isax-teacher fs-1 text-muted mb-3 d-block"></i>
-            <h5 class="text-muted">No instructors found</h5>
-            <p class="text-muted mb-0">
-                {% if search_query or status_filter != 'all' %}
-                    Try adjusting your filters or search query.
-                {% else %}
-                    No instructors have registered yet.
-                {% endif %}
-            </p>
+        </p>
+        {% if search_query or status_filter != 'all' %}
+        <div class="ad-empty__actions">
+            <a href="{% url 'admins:instructors' %}" class="btn btn-outline-secondary btn-sm">Clear filters</a>
         </div>
+        {% endif %}
     </div>
-{% endif %}
+    {% endif %}
+</section>
 
 {% endblock %}

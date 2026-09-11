@@ -1,5 +1,6 @@
-from django.http import HttpResponse, JsonResponse
+from django.http import Http404, HttpResponse, JsonResponse
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 from django.contrib.auth.decorators import login_required
 from apps.users.decorators import student_required
 from django.core.paginator import Paginator
@@ -17,10 +18,14 @@ from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.core.files.storage import default_storage
 
-from apps.instructors.models import Session, Booking, Availability, Review
+from apps.instructors.models import Session, Booking, Availability, Review, InstructorProfile
 from apps.admins.models import PlatformSettings, DiscountCoupon, Announcement, AnnouncementRead
 from apps.users.models import AccountDeletionLog, SupportTicket
 from apps.students.utils import send_booking_confirmation_email, send_instructor_notification_email
+from apps.dashboard_calendar import build_month, month_bounds, requested_month
+from apps.session_search import search_sessions
+from apps.instructor_directory import instructor_directory
+from apps.calendar_links import build_ics, ics_filename, provider_links
 
 stripe.api_key = settings.STRIPE_SECRET_KEY
 
@@ -58,6 +63,25 @@ def dashboard(request):
         status__in=['confirmed', 'completed']
     ).select_related('session', 'session__instructor', 'session__subject').order_by('-created_at')[:5]
     
+    # Calendar: the days this month the student has a session
+    cal_year, cal_month = requested_month(request)
+    _m_start, _m_end = month_bounds(cal_year, cal_month)
+    _counts = {}
+    for _b in all_bookings.filter(
+        scheduled_date__gte=_m_start, scheduled_date__lt=_m_end
+    ).exclude(status='cancelled').only('scheduled_date'):
+        _counts[_b.scheduled_date] = _counts.get(_b.scheduled_date, 0) + 1
+
+    dashboard_calendar = build_month(cal_year, cal_month, _counts)
+    agenda = [{
+        'date': _b.scheduled_date,
+        'title': _b.session.title,
+        'tag': _b.session.subject.name if _b.session.subject else _b.get_session_type_display(),
+        'tone': ['violet', 'rose', 'amber', 'mint', 'sky'][_i % 5],
+        'meta': _b.scheduled_time.strftime('%I:%M %p').lstrip('0'),
+        'url': reverse('students:booking_detail', args=[_b.booking_id]),
+    } for _i, _b in enumerate(upcoming_sessions[:5])]
+
     context = {
         'total_bookings': total_bookings,
         'upcoming_bookings': upcoming_bookings_count,
@@ -66,6 +90,8 @@ def dashboard(request):
         'upcoming_sessions': upcoming_sessions,
         'recent_bookings': recent_bookings,
         'recent_payments': recent_payments,
+        'dashboard_calendar': dashboard_calendar,
+        'agenda': agenda,
     }
     
     return render(request, 'students/dashboard.html', context)
@@ -118,7 +144,19 @@ def sessions(request):
     completed_count = all_bookings_qs.filter(status='completed').count()
     cancelled_count = all_bookings_qs.filter(status='cancelled').count()
     
-    if status_filter == 'upcoming':
+    # A day picked from the calendar. Parsed as well as kept as a string, so
+    # the calendar can mark the chosen cell.
+    date_filter = request.GET.get('date') or ''
+    try:
+        selected_date = datetime.strptime(date_filter, '%Y-%m-%d').date() if date_filter else None
+    except ValueError:
+        date_filter, selected_date = '', None
+
+    if date_filter:
+        bookings = all_bookings_qs.filter(
+            scheduled_date=date_filter
+        ).order_by('scheduled_time')
+    elif status_filter == 'upcoming':
         bookings = all_bookings_qs.filter(
             status__in=['pending', 'confirmed'],
             scheduled_date__gte=today
@@ -137,7 +175,32 @@ def sessions(request):
     paginator = Paginator(bookings, 8)
     page_number = request.GET.get('page')
     bookings_page = paginator.get_page(page_number)
-    
+
+    # The next few sessions, surfaced above the table so they are not buried
+    # somewhere on page three of everything ever booked.
+    upcoming = list(
+        all_bookings_qs.filter(
+            status__in=['pending', 'confirmed'],
+            scheduled_date__gte=today,
+        ).order_by('scheduled_date', 'scheduled_time')[:3]
+    )
+    tones = ['violet', 'rose', 'amber', 'mint', 'sky']
+    for index, item in enumerate(upcoming):
+        item.tone = tones[index % len(tones)]
+        item.days_away = (item.scheduled_date - today).days
+
+    # Month grid: every day this student has something on, so a date can be
+    # clicked to filter the list below without leaving the page.
+    cal_year, cal_month = requested_month(request)
+    month_start, month_end = month_bounds(cal_year, cal_month)
+    counts = {}
+    # values_list rather than .only(): this queryset carries select_related, and
+    # deferring a field that is also traversed is an error.
+    for scheduled in all_bookings_qs.filter(
+        scheduled_date__gte=month_start, scheduled_date__lt=month_end
+    ).exclude(status='cancelled').values_list('scheduled_date', flat=True):
+        counts[scheduled] = counts.get(scheduled, 0) + 1
+
     context = {
         'bookings': bookings_page,
         'all_count': all_count,
@@ -145,9 +208,177 @@ def sessions(request):
         'completed_count': completed_count,
         'cancelled_count': cancelled_count,
         'status_filter': status_filter,
+        'upcoming': upcoming,
+        'date_filter': date_filter,
+        'selected_date': selected_date,
+        'dashboard_calendar': build_month(cal_year, cal_month, counts),
     }
-    
+
     return render(request, 'students/sessions.html', context)
+
+@login_required
+@student_required
+def browse(request):
+    """The session catalogue, rendered inside the student console."""
+    context = search_sessions(request)
+    context['booked_session_ids'] = set(
+        Booking.objects.filter(
+            student=request.user, status__in=['pending', 'confirmed']
+        ).values_list('session_id', flat=True)
+    )
+    return render(request, 'students/browse.html', context)
+
+
+@login_required
+@student_required
+def instructors(request):
+    """The instructor directory, read from inside the student console."""
+    context = instructor_directory(request)
+    return render(request, 'students/instructors.html', context)
+
+
+@login_required
+@student_required
+def instructor_detail(request, instructor_id):
+    """One instructor and what they teach, inside the console."""
+    profile = get_object_or_404(
+        InstructorProfile.objects.select_related('user'),
+        user_id=instructor_id,
+        is_approved=True,
+        user__is_active=True,
+    )
+    instructor = profile.user
+
+    sessions = Session.objects.filter(
+        instructor=instructor, status='active'
+    ).select_related('subject').order_by('-created_at')
+
+    booked = Booking.objects.filter(
+        session__instructor=instructor, status__in=['confirmed', 'completed']
+    )
+
+    reviews = Review.objects.filter(
+        instructor=instructor, is_approved=True
+    ).select_related('student').order_by('-created_at')[:8]
+
+    context = {
+        'profile': profile,
+        'instructor': instructor,
+        'sessions': sessions,
+        'languages_list': profile.get_languages_list(),
+        'bookings_count': booked.count(),
+        'students_count': booked.values('student').distinct().count(),
+        'sessions_count': sessions.count(),
+        'reviews': reviews,
+        'total_reviews': Review.objects.filter(
+            instructor=instructor, is_approved=True).count(),
+        'availability_slots': Availability.objects.filter(
+            instructor=instructor, is_available=True
+        ).order_by('day_of_week', 'start_time'),
+        'my_bookings_count': Booking.objects.filter(
+            student=request.user, session__instructor=instructor
+        ).count(),
+    }
+    return render(request, 'students/instructor_detail.html', context)
+
+
+
+@login_required
+@student_required
+def session_detail(request, session_id):
+    """A single session, read inside the console rather than on the public site."""
+    session = get_object_or_404(
+        Session.objects.select_related(
+            'instructor', 'instructor__instructor_profile', 'subject'
+        ),
+        id=session_id,
+        status='active',
+    )
+
+    try:
+        instructor_profile = session.instructor.instructor_profile
+    except AttributeError:
+        instructor_profile = None
+
+    session.can_book_status, session.can_book_message = session.can_book()
+
+    reviews = Review.objects.filter(
+        instructor=session.instructor, is_approved=True
+    ).select_related('student').order_by('-created_at')[:6]
+
+    other_sessions = Session.objects.filter(
+        instructor=session.instructor, status='active'
+    ).exclude(id=session.id).select_related('subject').order_by('-created_at')[:4]
+
+    stats = Booking.objects.filter(
+        session=session, status__in=['confirmed', 'completed']
+    ).aggregate(total_bookings=Count('id'), total_students=Sum('num_students'))
+
+    availability = Availability.objects.filter(
+        instructor=session.instructor, is_available=True
+    ).order_by('day_of_week', 'start_time')
+
+    my_bookings = Booking.objects.filter(
+        session=session, student=request.user
+    ).order_by('-scheduled_date', '-scheduled_time')
+
+    context = {
+        'session': session,
+        'instructor_profile': instructor_profile,
+        'session_types_list': session.get_session_types(),
+        'reviews': reviews,
+        'total_reviews': Review.objects.filter(
+            instructor=session.instructor, is_approved=True
+        ).count(),
+        'other_sessions': other_sessions,
+        'stats': stats,
+        'availability_slots': availability,
+        'my_bookings': my_bookings,
+        'user_has_booked': my_bookings.filter(status__in=['pending', 'confirmed']).exists(),
+        'has_group_discount': bool(
+            session.subject and session.subject.group_discount_per_student > 0
+        ),
+    }
+    return render(request, 'students/session_detail.html', context)
+
+
+@login_required
+def booking_ics(request, booking_id):
+    """Serve one booking as a calendar file.
+
+    Any participant may fetch it: the student who booked, anyone listed on the
+    booking, or the instructor teaching it.
+    """
+    booking = get_object_or_404(
+        Booking.objects.select_related('session', 'session__instructor', 'session__subject'),
+        booking_id=booking_id,
+    )
+
+    allowed = {booking.student_id, booking.session.instructor_id}
+    emails = {booking.student_email}
+    for extra in (booking.additional_students_info or {}).get('students', []):
+        if extra.get('email'):
+            emails.add(extra['email'])
+
+    if request.user.id not in allowed and request.user.email not in emails:
+        raise Http404
+
+    booking_url = request.build_absolute_uri(
+        reverse('students:booking_detail', args=[booking.booking_id])
+    )
+    method = 'CANCEL' if booking.status == 'cancelled' else 'PUBLISH'
+    body = build_ics(
+        booking,
+        booking_url=booking_url,
+        organiser_email=settings.EMAIL_HOST_USER,
+        method=method,
+    )
+
+    response = HttpResponse(body, content_type='text/calendar; charset=utf-8')
+    response['Content-Disposition'] = 'attachment; filename="%s"' % ics_filename(booking)
+    return response
+
+
 
 
 @student_required
@@ -568,8 +799,16 @@ def booking(request, session_id):
     
     has_group_discount = session.subject.group_discount_per_student > 0 if session.subject else False
     
+    # So the checkout page can show what is actually being bought
+    instructor_profile = getattr(session.instructor, 'instructor_profile', None)
+    students_enrolled = Booking.objects.filter(
+        session=session, status__in=['confirmed', 'completed']
+    ).aggregate(total=Sum('num_students'))['total'] or 0
+
     context = {
         'session': session,
+        'instructor_profile': instructor_profile,
+        'students_enrolled': students_enrolled,
         'num_students': num_students,
         'session_type': session_type,
         'session_types_list': session_types_list,
@@ -779,6 +1018,7 @@ def complete_booking(request):
         additional_students = data.get('additional_students', [])
         coupon_code = data.get('coupon_code', '')
         notes = data.get('notes', '')
+        add_to_calendar = bool(data.get('add_to_calendar', False))
         first_name = data.get('first_name', '')
         last_name = data.get('last_name', '')
         email = data.get('email', '')
@@ -846,6 +1086,7 @@ def complete_booking(request):
             scheduled_time=booking_datetime.time(),
             end_time=end_datetime.time(),
             notes=notes,
+            add_to_calendar=add_to_calendar,
             payment_status='completed',
             payment_method='card',
             stripe_payment_intent_id=payment_intent_id,
@@ -937,13 +1178,22 @@ def booking_detail(request, booking_id):
     
     pricing = booking.get_pricing_breakdown()
     
+    # Add-to-calendar targets, for anyone who skipped the invite at checkout
+    _booking_url = request.build_absolute_uri(
+        reverse('students:booking_detail', args=[booking.booking_id])
+    )
+    _ics_url = request.build_absolute_uri(
+        reverse('students:booking_ics', args=[booking.booking_id])
+    )
+
     context = {
         'booking': booking,
         'review': review,
         'pricing': pricing,
         'can_review': booking.status == 'completed' and not review,
+        'calendar_links': provider_links(booking, _booking_url, _ics_url),
     }
-    
+
     return render(request, 'students/booking_detail.html', context)
 
 @student_required

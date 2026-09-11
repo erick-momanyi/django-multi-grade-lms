@@ -1,12 +1,16 @@
 from django.shortcuts import render, redirect, get_object_or_404
+from django.urls import reverse
 from django.contrib import messages
-from django.db.models import Q, Count, Sum, Avg
+from django.db.models import Q, Count, Sum, Avg, OuterRef, Subquery, IntegerField
+from django.db.models.functions import Coalesce
 from django.core.paginator import Paginator
 from django.views.decorators.http import require_http_methods
 from .models import ContactMessage, FAQ, NewsletterSubscriber, LegalContent
 from apps.instructors.models import Session, InstructorProfile, Review, Booking, Availability, Education, Experience
 from apps.users.models import Favorite
 from apps.admins.models import Subject
+from apps.session_search import search_sessions
+from apps.instructor_directory import instructor_directory
 
 
 def home(request):
@@ -127,79 +131,15 @@ def privacy(request):
 
 
 def instructors(request):
-    instructors_list = InstructorProfile.objects.filter(
-        user__is_active=True,
-        is_approved=True
-    ).select_related('user').annotate(
-        sessions_count=Count('user__instructor_sessions', filter=Q(user__instructor_sessions__status='active')),
-        students_count=Count('user__instructor_sessions__bookings__student', distinct=True, filter=Q(user__instructor_sessions__bookings__status__in=['confirmed', 'completed']))
-    )
-    
-    search_query = request.GET.get('search', '').strip()
-    if search_query:
-        instructors_list = instructors_list.filter(
-            Q(user__first_name__icontains=search_query) |
-            Q(user__last_name__icontains=search_query) |
-            Q(specialization__icontains=search_query) |
-            Q(bio__icontains=search_query)
+    # Signed-in students read the directory inside their console, the same
+    # handover the session catalogue does.
+    if _goes_to_console(request.user):
+        query = request.GET.urlencode()
+        return redirect(
+            f"{reverse('students:instructors')}?{query}" if query else 'students:instructors'
         )
-    
-    experience = request.GET.get('experience', '')
-    if experience == '5+':
-        instructors_list = instructors_list.filter(experience_years__gte=5)
-    elif experience == '3-5':
-        instructors_list = instructors_list.filter(experience_years__gte=3, experience_years__lt=5)
-    elif experience == '1-3':
-        instructors_list = instructors_list.filter(experience_years__gte=1, experience_years__lt=3)
-    elif experience == '0-1':
-        instructors_list = instructors_list.filter(experience_years__lt=1)
-    
-    min_rating = request.GET.get('min_rating', '')
-    if min_rating:
-        try:
-            min_rating_float = float(min_rating)
-            instructors_list = instructors_list.filter(rating__gte=min_rating_float)
-        except ValueError:
-            pass
-    
-    available_now = request.GET.get('available_now', '')
-    if available_now:
-        instructors_list = instructors_list.filter(
-            user__instructor_sessions__status='active'
-        ).distinct()
-    
-    sort_by = request.GET.get('sort', 'popular')
-    if sort_by == 'rating':
-        instructors_list = instructors_list.order_by('-rating', '-total_reviews')
-    elif sort_by == 'reviews':
-        instructors_list = instructors_list.order_by('-total_reviews', '-rating')
-    elif sort_by == 'students':
-        instructors_list = instructors_list.order_by('-students_count', '-rating')
-    elif sort_by == 'experience':
-        instructors_list = instructors_list.order_by('-experience_years', '-rating')
-    elif sort_by == 'name':
-        instructors_list = instructors_list.order_by('user__first_name', 'user__last_name')
-    else:
-        instructors_list = instructors_list.order_by('-students_count', '-rating', '-total_reviews')
-    
-    paginator = Paginator(instructors_list, 12)
-    page_number = request.GET.get('page', 1)
-    instructors_page = paginator.get_page(page_number)
-    
-    for instructor in instructors_page:
-        instructor.languages_list = instructor.get_languages_list()
-    
-    context = {
-        'instructors': instructors_page,
-        'total_count': paginator.count,
-        'search_query': search_query,
-        'experience': experience,
-        'min_rating': min_rating,
-        'available_now': available_now,
-        'sort_by': sort_by,
-    }
-    
-    return render(request, 'main/instructors.html', context)
+
+    return render(request, 'main/instructors.html', instructor_directory(request))
 
 
 def instructor_detail(request, instructor_id):
@@ -265,101 +205,33 @@ def instructor_detail(request, instructor_id):
     return render(request, 'main/instructor_detail.html', context)
 
 
+def _goes_to_console(user):
+    """True for a signed-in student whose console will actually let them in."""
+    return bool(
+        user.is_authenticated
+        and user.role == 'student'
+        and getattr(user, 'is_verified', False)
+    )
+
+
 def sessions_list(request):
-    sessions = Session.objects.filter(
-        status='active'
-    ).select_related('instructor', 'instructor__instructor_profile', 'subject').order_by('-created_at')
-    
-    search_query = request.GET.get('search', '').strip()
-    if search_query:
-        sessions = sessions.filter(
-            Q(title__icontains=search_query) |
-            Q(description__icontains=search_query) |
-            Q(instructor__first_name__icontains=search_query) |
-            Q(instructor__last_name__icontains=search_query) |
-            Q(subject__name__icontains=search_query)
-        )
-    
-    selected_subjects = request.GET.getlist('subjects')
-    if selected_subjects:
-        sessions = sessions.filter(subject__id__in=selected_subjects)
-    
-    selected_instructors = request.GET.getlist('instructors')
-    if selected_instructors:
-        sessions = sessions.filter(instructor_id__in=selected_instructors)
-    
-    session_type = request.GET.get('session_type', '')
-    if session_type in ['online', 'in_person']:
-        sessions = sessions.filter(available_session_types__icontains=session_type)
-    
-    min_rating = request.GET.get('min_rating', '')
-    if min_rating:
-        try:
-            min_rating_float = float(min_rating)
-            sessions = sessions.filter(instructor__instructor_profile__rating__gte=min_rating_float)
-        except ValueError:
-            pass
-    
-    has_group_discount = request.GET.get('has_group_discount', '')
-    if has_group_discount:
-        sessions = sessions.filter(subject__group_discount_per_student__gt=0)
-    
-    sort_by = request.GET.get('sort', 'newest')
-    if sort_by == 'newest':
-        sessions = sessions.order_by('-created_at')
-    elif sort_by == 'popular':
-        sessions = sessions.annotate(
-            total_bookings=Count('bookings', filter=Q(bookings__status__in=['confirmed', 'completed']))
-        ).order_by('-total_bookings', '-created_at')
-    elif sort_by == 'rating':
-        sessions = sessions.order_by('-instructor__instructor_profile__rating', '-created_at')
-    elif sort_by == 'title':
-        sessions = sessions.order_by('title')
-    
-    available_subjects = Subject.objects.filter(is_active=True).order_by('name')
-    
-    available_instructors = InstructorProfile.objects.filter(
-        is_approved=True,
-        user__instructor_sessions__status='active'
-    ).distinct().select_related('user').order_by('user__first_name', 'user__last_name')
-    
-    paginator = Paginator(sessions, 12)
-    page_number = request.GET.get('page', 1)
-    page_obj = paginator.get_page(page_number)
-    
-    for session in page_obj:
-        try:
-            session.instructor_profile = session.instructor.instructor_profile
-        except InstructorProfile.DoesNotExist:
-            session.instructor_profile = None
-        
-        session.can_book_status, session.can_book_message = session.can_book()
-        
-        session.total_students_enrolled = Booking.objects.filter(
-            session=session,
-            status__in=['confirmed', 'completed']
-        ).aggregate(total=Sum('num_students'))['total'] or 0
-        
-        session.session_types_list = session.get_session_types()
-    
-    context = {
-        'sessions': page_obj,
-        'available_instructors': available_instructors,
-        'available_subjects': available_subjects,
-        'search_query': search_query,
-        'selected_subjects': [int(s) for s in selected_subjects if s.isdigit()],
-        'selected_instructors': selected_instructors,
-        'session_type': session_type,
-        'min_rating': min_rating,
-        'has_group_discount': has_group_discount,
-        'sort_by': sort_by,
-        'total_count': paginator.count,
-    }
-    
-    return render(request, 'main/sessions_list.html', context)
+    # Signed-in students browse and book from inside their own console, so the
+    # public catalogue hands them over rather than showing a second, different
+    # version of the same list. Unverified accounts stay here: the console would
+    # only bounce them to the verify-email page.
+    if _goes_to_console(request.user):
+        query = request.GET.urlencode()
+        return redirect(f"{reverse('students:browse')}?{query}" if query else 'students:browse')
+
+    return render(request, 'main/sessions_list.html', search_sessions(request))
 
 
 def session_detail(request, session_id):
+    # Same handover as the catalogue: a signed-in student reads the session in
+    # their console, where the Book button leads straight into checkout.
+    if _goes_to_console(request.user):
+        return redirect('students:session_detail', session_id=session_id)
+
     session = get_object_or_404(
         Session.objects.select_related('instructor', 'instructor__instructor_profile', 'subject'),
         id=session_id

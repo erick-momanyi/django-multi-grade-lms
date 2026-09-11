@@ -1,100 +1,24 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Verify Your Email</title>
-    <style>
-        body {
-            font-family: Arial, sans-serif;
-            line-height: 1.6;
-            color: #333;
-            margin: 0;
-            padding: 0;
-            background-color: #f4f4f4;
-        }
-        .container {
-            max-width: 600px;
-            margin: 20px auto;
-            background: #ffffff;
-            border-radius: 8px;
-            overflow: hidden;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-        }
-        .header {
-            background: linear-gradient(135deg, #FF6B35 0%, #e55a2b 100%);
-            color: white;
-            padding: 30px;
-            text-align: center;
-        }
-        .header h1 {
-            margin: 0;
-            font-size: 24px;
-        }
-        .content {
-            padding: 40px 30px;
-        }
-        .content h2 {
-            color: #FF6B35;
-            margin-top: 0;
-        }
-        .button {
-            display: inline-block;
-            padding: 14px 30px;
-            background: #FF6B35;
-            color: white !important;
-            text-decoration: none;
-            border-radius: 6px;
-            font-weight: 600;
-            margin: 20px 0;
-        }
-        .footer {
-            background: #f8f9fa;
-            padding: 20px 30px;
-            text-align: center;
-            font-size: 12px;
-            color: #6c757d;
-        }
-        .divider {
-            height: 1px;
-            background: #e5e7eb;
-            margin: 20px 0;
-        }
-    </style>
-</head>
-<body>
-    <div class="container">
-        <div class="header">
-            <h1>Welcome to Levchary!</h1>
-        </div>
-        <div class="content">
-            <h2>Hi {{ user.get_full_name }},</h2>
-            <p>Thank you for signing up for Levchary! We're excited to have you on board.</p>
-            <p>To complete your registration and start using all features, please verify your email address by clicking the button below:</p>
-            
-            <div style="text-align: center;">
-                <a href="{{ verification_url }}" class="button">Verify Email Address</a>
-            </div>
-            
-            <div class="divider"></div>
-            
-            <p style="font-size: 14px; color: #6c757d;">
-                If the button doesn't work, copy and paste this link into your browser:<br>
-                <a href="{{ verification_url }}" style="color: #FF6B35; word-break: break-all;">{{ verification_url }}</a>
-            </p>
-            
-            <p style="font-size: 14px; color: #6c757d; margin-top: 20px;">
-                <strong>Note:</strong> This verification link will expire in 24 hours for security reasons.
-            </p>
-            
-            <p style="font-size: 14px; color: #6c757d;">
-                If you didn't create an account with Levchary, please ignore this email.
-            </p>
-        </div>
-        <div class="footer">
-            <p>© 2025 Levchary. All rights reserved.</p>
-            <p>This is an automated email. Please do not reply to this message.</p>
-        </div>
-    </div>
-</body>
-</html>
+{% extends 'emails/base_email.html' %}
+
+{% block heading %}Verify your email{% endblock %}
+
+{% block preheader %}Confirm your address to finish setting up your Levchary account.{% endblock %}
+
+{% block heading_text %}Confirm your email address{% endblock %}
+
+{% block intro %}
+<p style="margin:0;">
+    Hi {{ user.get_full_name|default:user.email }}, your Levchary account is created. Confirm this
+    address and you are ready to go.
+</p>
+{% endblock %}
+
+{% block cta %}
+{% include 'emails/_button.html' with url=verification_url label="Verify my email" fallback=1 %}
+{% endblock %}
+
+{% block outro %}
+<p style="margin:22px 0 0; font-family:Arial,Helvetica,sans-serif; font-size:13px; line-height:1.6; color:#8b9199;">
+    The link expires in 24 hours. If you did not sign up for Levchary, you can ignore this message.
+</p>
+{% endblock %}

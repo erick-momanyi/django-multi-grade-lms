@@ -1,0 +1,15 @@
+{% autoescape off %}CONFIRM YOUR EMAIL ADDRESS
+
+Hi {{ user.get_full_name|default:user.email }}, your Levchary account is created.
+Confirm this address and you are ready to go.
+
+Verify your email here:
+  {{ verification_url }}
+
+The link expires in 24 hours. If you did not sign up for Levchary, you can
+ignore this message.
+
+--
+This is an automated message, so replies are not monitored.
+(c) {% now "Y" %} Levchary. All rights reserved.
+{% endautoescape %}

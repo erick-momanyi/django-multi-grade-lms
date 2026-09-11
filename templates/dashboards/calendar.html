@@ -1,0 +1,74 @@
+{% comment %}
+Month calendar for the dashboards.
+    calendar   - dict from apps.dashboard_calendar.build_month (required)
+    day_url    - dotted view name a marked day links to (optional)
+    day_param  - query parameter carrying the date, defaults to "date"
+    day_self   - link days to the current page instead of day_url, so the date
+                 filter applies in place and the chosen month is not lost
+Month navigation preserves the rest of the querystring.
+{% endcomment %}
+
+<div class="ad-cal">
+    <div class="ad-cal__head">
+        <span class="ad-cal__month">{{ calendar.label }}</span>
+        <span class="ad-cal__nav">
+            <a href="{% querystring cal_year=calendar.prev.year cal_month=calendar.prev.month %}"
+               aria-label="Previous month" title="Previous month">
+                <i class="isax isax-arrow-left-2"></i>
+            </a>
+            {% if not calendar.is_current_month %}
+            <a href="{% querystring cal_year=None cal_month=None %}" aria-label="This month" title="This month">
+                <i class="isax isax-calendar-1"></i>
+            </a>
+            {% endif %}
+            <a href="{% querystring cal_year=calendar.next.year cal_month=calendar.next.month %}"
+               aria-label="Next month" title="Next month">
+                <i class="isax isax-arrow-right-3"></i>
+            </a>
+        </span>
+    </div>
+
+    <div class="ad-cal__grid" role="grid" aria-label="{{ calendar.label }}">
+        {% for label in calendar.weekday_labels %}
+        <div class="ad-cal__wd" role="columnheader">{{ label }}</div>
+        {% endfor %}
+
+        {% for week in calendar.weeks %}
+            {% for cell in week %}
+                {% if cell.count and day_self %}
+                <a href="{% querystring date=cell.date|date:'Y-m-d' page=None %}"
+                   class="ad-cal__day has-events ad-tone-{{ cell.tone }}{% if cell.is_today %} is-today{% endif %}{% if not cell.in_month %} is-outside{% endif %}{% if selected_date == cell.date %} is-picked{% endif %}"
+                   title="{{ cell.count }} session{{ cell.count|pluralize }} on {{ cell.date|date:'M d, Y' }}">
+                    {{ cell.day }}
+                    {% if cell.count > 1 %}<span class="ad-cal__dot"></span>{% endif %}
+                </a>
+                {% elif cell.count and day_url %}
+                <a href="{% url day_url %}?{{ day_param|default:'date' }}={{ cell.date|date:'Y-m-d' }}"
+                   class="ad-cal__day has-events ad-tone-{{ cell.tone }}{% if cell.is_today %} is-today{% endif %}{% if not cell.in_month %} is-outside{% endif %}"
+                   title="{{ cell.count }} session{{ cell.count|pluralize }} on {{ cell.date|date:'M d, Y' }}">
+                    {{ cell.day }}
+                    {% if cell.count > 1 %}<span class="ad-cal__dot"></span>{% endif %}
+                </a>
+                {% elif cell.count %}
+                <span class="ad-cal__day has-events ad-tone-{{ cell.tone }}{% if cell.is_today %} is-today{% endif %}{% if not cell.in_month %} is-outside{% endif %}"
+                      style="background: var(--tone-solid); color:#fff; font-weight:600"
+                      title="{{ cell.count }} session{{ cell.count|pluralize }} on {{ cell.date|date:'M d, Y' }}">
+                    {{ cell.day }}
+                    {% if cell.count > 1 %}<span class="ad-cal__dot"></span>{% endif %}
+                </span>
+                {% else %}
+                <span class="ad-cal__day{% if cell.is_today %} is-today{% endif %}{% if not cell.in_month %} is-outside{% endif %}">{{ cell.day }}</span>
+                {% endif %}
+            {% endfor %}
+        {% endfor %}
+    </div>
+
+    <div class="ad-cal__legend">
+        <span><i class="ad-cal__swatch ad-cal__swatch--today"></i>Today</span>
+        {% if calendar.marked_count %}
+        <span><i class="ad-cal__swatch"></i>{{ calendar.marked_count }} day{{ calendar.marked_count|pluralize }} with sessions</span>
+        {% else %}
+        <span>Nothing scheduled this month</span>
+        {% endif %}
+    </div>
+</div>

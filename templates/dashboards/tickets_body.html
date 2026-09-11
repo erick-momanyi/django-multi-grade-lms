@@ -1,0 +1,255 @@
+{% comment %}
+Shared support-ticket list for the student and instructor consoles.
+    delete_url - dotted view name for ticket deletion, e.g. "students:delete_ticket"
+Expects: tickets (page), total_tickets, opened_tickets, closed_tickets,
+         category_filter, priority_filter, status_filter
+{% endcomment %}
+
+<div class="ad-metrics ad-metrics--3">
+    <div class="ad-metric ad-metric--tone ad-tone-violet">
+        <span class="ad-metric__icon"><i class="isax isax-message-question"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ total_tickets }}</div>
+            <div class="ad-metric__label">All tickets</div>
+            <div class="ad-metric__meta">raised by you</div>
+        </div>
+    </div>
+    <div class="ad-metric ad-metric--tone ad-tone-amber">
+        <span class="ad-metric__icon"><i class="isax isax-clock"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ opened_tickets }}</div>
+            <div class="ad-metric__label">Open</div>
+            <div class="ad-metric__meta">awaiting a reply</div>
+        </div>
+    </div>
+    <div class="ad-metric ad-metric--tone ad-tone-mint">
+        <span class="ad-metric__icon"><i class="isax isax-tick-circle"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ closed_tickets }}</div>
+            <div class="ad-metric__label">Closed</div>
+            <div class="ad-metric__meta">resolved</div>
+        </div>
+    </div>
+</div>
+
+<form method="get" class="ad-filters">
+    <div class="ad-filters__grid">
+        <div class="ad-filters__field">
+            <label class="form-label" for="f-category">Category</label>
+            <select name="category" id="f-category" class="form-select">
+                <option value="">All categories</option>
+                <option value="technical" {% if category_filter == 'technical' %}selected{% endif %}>Technical</option>
+                <option value="payment" {% if category_filter == 'payment' %}selected{% endif %}>Payment</option>
+                <option value="session" {% if category_filter == 'session' %}selected{% endif %}>Session</option>
+                <option value="account" {% if category_filter == 'account' %}selected{% endif %}>Account</option>
+                <option value="other" {% if category_filter == 'other' %}selected{% endif %}>Other</option>
+            </select>
+        </div>
+        <div class="ad-filters__field">
+            <label class="form-label" for="f-priority">Priority</label>
+            <select name="priority" id="f-priority" class="form-select">
+                <option value="">All priorities</option>
+                <option value="high" {% if priority_filter == 'high' %}selected{% endif %}>High</option>
+                <option value="medium" {% if priority_filter == 'medium' %}selected{% endif %}>Medium</option>
+                <option value="low" {% if priority_filter == 'low' %}selected{% endif %}>Low</option>
+            </select>
+        </div>
+        <div class="ad-filters__field">
+            <label class="form-label" for="f-status">Status</label>
+            <select name="status" id="f-status" class="form-select">
+                <option value="">All statuses</option>
+                <option value="opened" {% if status_filter == 'opened' %}selected{% endif %}>Opened</option>
+                <option value="inprogress" {% if status_filter == 'inprogress' %}selected{% endif %}>In progress</option>
+                <option value="closed" {% if status_filter == 'closed' %}selected{% endif %}>Closed</option>
+            </select>
+        </div>
+        <div class="ad-filters__actions">
+            <button type="submit" class="btn btn-primary"><i class="isax isax-filter-search"></i>Filter</button>
+            <a href="{{ request.path }}" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </div>
+</form>
+
+<section class="ad-card">
+    <div class="ad-card__head">
+        <div class="ad-card__title"><i class="isax isax-message-question"></i>My tickets</div>
+        {% if tickets %}
+        <button type="button" class="btn btn-outline-secondary btn-sm" data-ad-expand-all="#ticketsTable">Expand all</button>
+        {% endif %}
+    </div>
+
+    {% if tickets %}
+    <table class="ad-table ad-table--expandable" id="ticketsTable">
+        <thead>
+            <tr>
+                <th>Ticket</th>
+                <th class="ad-col-md ad-hide-sm">Category</th>
+                <th class="ad-col-sm ad-hide-sm">Priority</th>
+                <th class="ad-col-md ad-hide-sm">Raised</th>
+                <th class="ad-col-md">Status</th>
+                <th class="ad-col-chevron"><span class="visually-hidden">Details</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for ticket in tickets %}
+            <tr class="ad-row">
+                <td>
+                    <div class="ad-cellstack">
+                        <div class="ad-cell-primary">{{ ticket.subject }}</div>
+                        <div class="ad-cell-secondary">#{{ ticket.ticket_id }}</div>
+                    </div>
+                </td>
+                <td class="ad-hide-sm">
+                    <span class="ad-badge ad-badge--plain">{{ ticket.get_category_display }}</span>
+                </td>
+                <td class="ad-hide-sm">
+                    {% if ticket.priority == 'urgent' %}<span class="ad-badge ad-badge--neg">Urgent</span>
+                    {% elif ticket.priority == 'high' %}<span class="ad-badge ad-badge--warn">High</span>
+                    {% elif ticket.priority == 'medium' %}<span class="ad-badge ad-badge--info">Medium</span>
+                    {% else %}<span class="ad-badge">Low</span>{% endif %}
+                </td>
+                <td class="ad-hide-sm">
+                    <div class="ad-cell-primary">{{ ticket.created_at|date:"M d, Y" }}</div>
+                    <div class="ad-cell-secondary">{{ ticket.created_at|timesince }} ago</div>
+                </td>
+                <td>
+                    <div class="ad-statuses">
+                        {% if ticket.status == 'closed' %}<span class="ad-badge ad-badge--pos">Closed</span>
+                        {% elif ticket.status == 'inprogress' %}<span class="ad-badge ad-badge--info">In progress</span>
+                        {% else %}<span class="ad-badge ad-badge--warn">Opened</span>{% endif %}
+                        {% if ticket.admin_response %}<span class="ad-cell-secondary">replied</span>{% endif %}
+                    </div>
+                </td>
+                <td class="is-center"><span class="ad-chevron"><i class="isax isax-arrow-down-1"></i></span></td>
+            </tr>
+            <tr class="ad-rowdetail" hidden>
+                <td colspan="6">
+                    <div class="ad-rowdetail__inner">
+                        <div class="ad-facts">
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Ticket</div>
+                                <div class="ad-fact__value">#{{ ticket.ticket_id }}</div>
+                            </div>
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Category</div>
+                                <div class="ad-fact__value">{{ ticket.get_category_display }}</div>
+                            </div>
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Raised</div>
+                                <div class="ad-fact__value">{{ ticket.created_at|date:"M d, Y g:i A" }}</div>
+                            </div>
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Last update</div>
+                                <div class="ad-fact__value">{{ ticket.updated_at|date:"M d, Y g:i A" }}</div>
+                            </div>
+                            {% if ticket.attachment %}
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Attachment</div>
+                                <div class="ad-fact__value"><a href="{{ ticket.attachment.url }}" target="_blank" rel="noopener">Download file</a></div>
+                            </div>
+                            {% endif %}
+                            <div class="ad-fact" style="grid-column:1/-1">
+                                <div class="ad-fact__label">What you wrote</div>
+                                <div class="ad-fact__value">{{ ticket.description|linebreaksbr }}</div>
+                            </div>
+                            {% if ticket.admin_response %}
+                            <div class="ad-fact" style="grid-column:1/-1">
+                                <div class="ad-fact__label">Support replied &mdash; {{ ticket.updated_at|date:"M d, Y g:i A" }}</div>
+                                <div class="ad-fact__value">{{ ticket.admin_response|linebreaksbr }}</div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="ad-rowdetail__actions">
+                            <form method="post" action="{% url delete_url ticket.ticket_id %}"
+                                  data-ad-confirm="Delete ticket #{{ ticket.ticket_id }}? This cannot be undone.">
+                                {% csrf_token %}
+                                <button type="submit" class="btn btn-outline-danger btn-sm">
+                                    <i class="isax isax-trash"></i>Delete ticket
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% include 'dashboards/pager.html' with page=tickets noun="tickets" %}
+
+    {% else %}
+    <div class="ad-empty">
+        <i class="isax isax-message-question"></i>
+        <div class="ad-empty__title">No tickets</div>
+        <p class="ad-empty__text">
+            {% if category_filter or priority_filter or status_filter %}
+                Nothing matches these filters.
+            {% else %}
+                If something goes wrong, raise a ticket and the team will pick it up.
+            {% endif %}
+        </p>
+        <div class="ad-empty__actions">
+            <button type="button" class="btn btn-primary btn-sm" data-bs-toggle="modal" data-bs-target="#add_ticket">
+                <i class="isax isax-add-circle"></i>New ticket
+            </button>
+        </div>
+    </div>
+    {% endif %}
+</section>
+
+<div class="modal fade" id="add_ticket" tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered modal-lg">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title">New support ticket</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <form method="post" enctype="multipart/form-data">
+                {% csrf_token %}
+                <div class="modal-body">
+                    <div class="mb-3">
+                        <label class="form-label" for="t-subject">Subject <span class="text-danger">*</span></label>
+                        <input type="text" id="t-subject" class="form-control" name="subject" required
+                               placeholder="A one-line summary of the problem">
+                    </div>
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label class="form-label" for="t-category">Category <span class="text-danger">*</span></label>
+                            <select class="form-select" id="t-category" name="category" required>
+                                <option value="">Choose a category</option>
+                                <option value="technical">Technical</option>
+                                <option value="payment">Payment</option>
+                                <option value="session">Session</option>
+                                <option value="account">Account</option>
+                                <option value="other">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label" for="t-priority">Priority <span class="text-danger">*</span></label>
+                            <select class="form-select" id="t-priority" name="priority" required>
+                                <option value="low">Low</option>
+                                <option value="medium" selected>Medium</option>
+                                <option value="high">High</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="t-description">Description <span class="text-danger">*</span></label>
+                        <textarea class="form-control" id="t-description" name="description" rows="5" required
+                                  placeholder="What happened, and what did you expect instead?"></textarea>
+                    </div>
+                    <div>
+                        <label class="form-label" for="t-attachment">Attachment</label>
+                        <input type="file" class="form-control" id="t-attachment" name="attachment"
+                               accept=".jpg,.jpeg,.png,.pdf,.doc,.docx,.txt">
+                        <div class="form-text">JPG, PNG, PDF, DOC, DOCX or TXT, up to 5&nbsp;MB.</div>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                    <button type="submit" class="btn btn-primary"><i class="isax isax-send-2"></i>Submit ticket</button>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,184 @@
+{% extends 'students/base.html' %}
+{% load static humanize %}
+
+{% block title %}Instructors | Levchary{% endblock %}
+{% block page_title %}Instructors{% endblock %}
+{% block page_subtitle %}Everyone teaching on Levchary, and what they have taught{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="is-current">Instructors</li>
+{% endblock %}
+
+{% block page_actions %}
+<div class="ad-pagehead__actions">
+    <a href="{% url 'students:browse' %}" class="btn btn-primary btn-sm">
+        <i class="isax isax-search-normal-1"></i>Find a session
+    </a>
+</div>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<form method="get" class="ad-filters">
+    <div class="ad-filters__grid">
+        <div class="ad-filters__field ad-filters__field--wide">
+            <label class="form-label" for="f-search">Search</label>
+            <div class="ad-search">
+                <i class="isax isax-search-normal-1"></i>
+                <input type="text" id="f-search" name="search" class="form-control"
+                       placeholder="Name or specialisation" value="{{ search_query }}">
+            </div>
+        </div>
+        <div class="ad-filters__field">
+            <label class="form-label" for="f-exp">Experience</label>
+            <select name="experience" id="f-exp" class="form-select">
+                <option value="">Any</option>
+                {% for value, label in experience_choices %}
+                <option value="{{ value }}" {% if experience == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="ad-filters__field">
+            <label class="form-label" for="f-rating">Minimum rating</label>
+            <select name="min_rating" id="f-rating" class="form-select">
+                <option value="">Any rating</option>
+                <option value="4.5" {% if min_rating == '4.5' %}selected{% endif %}>4.5 and up</option>
+                <option value="4" {% if min_rating == '4' %}selected{% endif %}>4.0 and up</option>
+                <option value="3" {% if min_rating == '3' %}selected{% endif %}>3.0 and up</option>
+            </select>
+        </div>
+        <div class="ad-filters__field">
+            <label class="form-label" for="f-sort">Sort by</label>
+            <select name="sort" id="f-sort" class="form-select">
+                {% for value, label in sort_choices %}
+                <option value="{{ value }}" {% if sort_by == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="ad-filters__actions">
+            <button type="submit" class="btn btn-primary"><i class="isax isax-filter-search"></i>Filter</button>
+            <a href="{% url 'students:instructors' %}" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </div>
+</form>
+
+<section class="ad-card">
+    <div class="ad-card__head">
+        <div class="ad-card__title">
+            <i class="isax isax-teacher"></i>
+            {{ total_count|intcomma }} instructor{{ total_count|pluralize }}
+        </div>
+        {% if has_filters %}
+        <a href="{% url 'students:instructors' %}" class="ad-linkmore">Clear filters<i class="isax isax-close-circle"></i></a>
+        {% endif %}
+    </div>
+
+    {% if instructors %}
+    <table class="ad-table ad-table--expandable" id="instructorsTable">
+        <thead>
+            <tr>
+                <th>Instructor</th>
+                <th class="ad-col-md ad-hide-sm">Rating</th>
+                <th class="ad-col-sm is-right">Booked</th>
+                <th class="ad-col-sm is-right ad-hide-sm">Students</th>
+                <th class="ad-col-sm is-right">Sessions</th>
+                <th class="ad-col-chevron"><span class="visually-hidden">Details</span></th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for profile in instructors %}
+            <tr class="ad-row">
+                <td>
+                    <div class="ad-person">
+                        <img src="{{ profile.user.get_avatar }}" class="ad-avatar ad-avatar--lg" alt="">
+                        <div class="ad-cellstack">
+                            <div class="ad-person__name">
+                                <a href="{% url 'students:instructor_detail' profile.user.id %}">{{ profile.user.get_full_name }}</a>
+                            </div>
+                            <div class="ad-person__meta">
+                                {{ profile.specialization|default:"Instructor" }}{% if profile.experience_years %} &middot; {{ profile.experience_years }} yr{{ profile.experience_years|pluralize }}{% endif %}
+                            </div>
+                        </div>
+                    </div>
+                </td>
+                <td class="ad-hide-sm">
+                    <div class="ad-stars">
+                        {% for i in "12345" %}<i class="{% if forloop.counter <= profile.rating %}fas{% else %}far{% endif %} fa-star"></i>{% endfor %}
+                    </div>
+                    <div class="ad-cell-secondary">{{ profile.rating|floatformat:1 }} &middot; {{ profile.total_reviews }} review{{ profile.total_reviews|pluralize }}</div>
+                </td>
+                <td class="is-right">
+                    <div class="ad-cell-primary">{{ profile.bookings_count|intcomma }}</div>
+                    <div class="ad-cell-secondary">sessions booked</div>
+                </td>
+                <td class="is-right ad-hide-sm">
+                    <div class="ad-cell-primary">{{ profile.students_count|intcomma }}</div>
+                    <div class="ad-cell-secondary">taught</div>
+                </td>
+                <td class="is-right">
+                    <div class="ad-cell-primary">{{ profile.sessions_count|intcomma }}</div>
+                    <div class="ad-cell-secondary">on offer</div>
+                </td>
+                <td class="is-center"><span class="ad-chevron"><i class="isax isax-arrow-down-1"></i></span></td>
+            </tr>
+            <tr class="ad-rowdetail" hidden>
+                <td colspan="6">
+                    <div class="ad-rowdetail__inner">
+                        <div class="ad-facts">
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Specialisation</div>
+                                <div class="ad-fact__value">{{ profile.specialization|default:"Not provided" }}</div>
+                            </div>
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Experience</div>
+                                <div class="ad-fact__value">{{ profile.experience_years }} year{{ profile.experience_years|pluralize }}</div>
+                            </div>
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Languages</div>
+                                <div class="ad-fact__value">
+                                    {% if profile.languages_list %}{{ profile.languages_list|join:", " }}{% else %}Not provided{% endif %}
+                                </div>
+                            </div>
+                            <div class="ad-fact">
+                                <div class="ad-fact__label">Sessions booked</div>
+                                <div class="ad-fact__value">{{ profile.bookings_count|intcomma }} with {{ profile.students_count|intcomma }} student{{ profile.students_count|pluralize }}</div>
+                            </div>
+                            {% if profile.bio %}
+                            <div class="ad-fact" style="grid-column:1/-1">
+                                <div class="ad-fact__label">About</div>
+                                <div class="ad-fact__value">{{ profile.bio|truncatewords:45 }}</div>
+                            </div>
+                            {% endif %}
+                        </div>
+                        <div class="ad-rowdetail__actions">
+                            <a href="{% url 'students:instructor_detail' profile.user.id %}" class="btn btn-primary btn-sm">
+                                <i class="isax isax-profile-2user"></i>View profile
+                            </a>
+                        </div>
+                    </div>
+                </td>
+            </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+
+    {% include 'dashboards/pager.html' with page=instructors noun="instructors" %}
+
+    {% else %}
+    <div class="ad-empty">
+        <i class="isax isax-teacher"></i>
+        <div class="ad-empty__title">No instructors match</div>
+        <p class="ad-empty__text">
+            {% if has_filters %}Try widening or clearing your filters.
+            {% else %}No instructors have been approved yet.{% endif %}
+        </p>
+        {% if has_filters %}
+        <div class="ad-empty__actions">
+            <a href="{% url 'students:instructors' %}" class="btn btn-primary btn-sm">Clear filters</a>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</section>
+
+{% endblock %}

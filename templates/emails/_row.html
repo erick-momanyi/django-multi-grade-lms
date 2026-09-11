@@ -1,0 +1,10 @@
+{% comment %}
+One label/value line inside a facts table.
+    label  left column
+    value  right column (pre-escaped text)
+    strong set truthy to emphasise the value, e.g. a total
+{% endcomment %}
+<tr>
+    <td style="padding:9px 0; border-top:1px solid #e7e7e7; font-family:Arial,Helvetica,sans-serif; font-size:14px; line-height:1.5; color:#5b6167; vertical-align:top; width:40%;">{{ label }}</td>
+    <td style="padding:9px 0; border-top:1px solid #e7e7e7; font-family:Arial,Helvetica,sans-serif; font-size:14px; line-height:1.5; color:{% if strong %}#07090c; font-weight:bold{% else %}#2c3137{% endif %}; vertical-align:top; text-align:right;">{{ value }}</td>
+</tr>

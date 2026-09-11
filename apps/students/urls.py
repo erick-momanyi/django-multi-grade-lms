@@ -8,6 +8,13 @@ urlpatterns = [
     path('profile/', views.profile, name='profile'),
     
     path('sessions/', views.sessions, name='sessions'),
+
+    # Browsing and booking, kept inside the console for signed-in students
+    path('find-sessions/', views.browse, name='browse'),
+    path('find-sessions/<int:session_id>/', views.session_detail, name='session_detail'),
+
+    path('instructors/', views.instructors, name='instructors'),
+    path('instructors/<int:instructor_id>/', views.instructor_detail, name='instructor_detail'),
     path('sessions/<int:session_id>/book/', views.booking, name='booking'),
     
     path('reviews/', views.reviews, name='reviews'),
@@ -29,6 +36,7 @@ urlpatterns = [
     path('booking/complete/', views.complete_booking, name='complete_booking'),
     path('booking/success/<str:booking_id>/', views.booking_success, name='booking_success'),
     path('booking/<str:booking_id>/', views.booking_detail, name='booking_detail'),
+    path('booking/<str:booking_id>/calendar.ics', views.booking_ics, name='booking_ics'),
     path('get-booked-sessions/', views.get_booked_sessions, name='get_booked_sessions'),
     
     path('debug-availability/<int:session_id>/', views.debug_availability, name='debug_availability'),

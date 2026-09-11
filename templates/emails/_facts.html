@@ -1,0 +1,12 @@
+{% comment %}
+Opens a label/value block. Pair with emails/_facts_end.html and put
+emails/_row.html rows between them.
+
+    title  optional small caps heading above the block
+{% endcomment %}
+{% if title %}
+<p style="margin:24px 0 8px; font-family:Arial,Helvetica,sans-serif; font-size:11px; font-weight:bold; letter-spacing:0.08em; text-transform:uppercase; color:#8b9199;">{{ title }}</p>
+{% else %}
+<div style="height:20px; line-height:20px; font-size:0;">&nbsp;</div>
+{% endif %}
+<table role="presentation" cellpadding="0" cellspacing="0" border="0" width="100%" style="width:100%; border-collapse:collapse;">

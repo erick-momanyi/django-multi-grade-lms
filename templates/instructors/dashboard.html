@@ -2,175 +2,186 @@
 {% load static humanize %}
 
 {% block title %}Dashboard | Levchary{% endblock %}
-
 {% block page_title %}Dashboard{% endblock %}
+{% block page_subtitle %}Your teaching activity and earnings{% endblock %}
 
 {% block breadcrumb_items %}
-<li class="breadcrumb-item"><a href="{% url 'main:home' %}">Home</a></li>
-<li class="breadcrumb-item active" aria-current="page">Dashboard</li>
+<li class="is-current">Overview</li>
 {% endblock %}
 
 {% block extra_css %}
 <link rel="stylesheet" href="{% static 'plugins/daterangepicker/daterangepicker.css' %}">
 {% endblock %}
 
+{% block page_actions %}
+<div class="ad-pagehead__actions">
+    <a href="{% url 'instructors:bookings' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="isax isax-calendar-2"></i>Bookings
+    </a>
+    <a href="{% url 'instructors:add_session' %}" class="btn btn-primary btn-sm">
+        <i class="isax isax-add"></i>New session
+    </a>
+</div>
+{% endblock %}
+
 {% block dashboard_content %}
 
-<div class="row">
-    <div class="col-md-6 col-xl-4">
-        <div class="card">
-            <div class="card-body">
-                <div class="d-flex align-items-center">
-                    <span class="icon-box bg-primary-transparent me-2 me-xxl-3 flex-shrink-0">
-                        <i class="isax isax-user-octagon fs-24 text-primary"></i>
-                    </span>
-                    <div>
-                        <span class="d-block">Enrolled Students</span>
-                        <h4 class="fs-24 mt-1">{{ stats.enrolled_students }}</h4>
-                    </div>
-                </div>
-            </div>
+<div class="ad-metrics ad-metrics--3">
+    <div class="ad-metric ad-metric--tone ad-tone-mint">
+        <span class="ad-metric__icon"><i class="isax isax-dollar-circle"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">${{ stats.total_earnings|floatformat:0|intcomma }}</div>
+            <div class="ad-metric__label">Your earnings</div>
+            <div class="ad-metric__meta">lifetime, after platform fees</div>
         </div>
     </div>
-    <div class="col-md-6 col-xl-4">
-        <div class="card">
-            <div class="card-body">
-                <div class="d-flex align-items-center">
-                    <span class="icon-box bg-secondary-transparent me-2 me-xxl-3 flex-shrink-0">
-                        <i class="isax isax-book fs-24 text-secondary"></i>
-                    </span>
-                    <div>
-                        <span class="d-block">Active Sessions</span>
-                        <h4 class="fs-24 mt-1">{{ stats.active_sessions }}</h4>
-                    </div>
-                </div>
-            </div>
+    <div class="ad-metric ad-metric--tone ad-tone-violet">
+        <span class="ad-metric__icon"><i class="isax isax-tick-circle"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ stats.completed_sessions|intcomma }}</div>
+            <div class="ad-metric__label">Completed bookings</div>
+            <div class="ad-metric__meta">sessions delivered</div>
         </div>
     </div>
-    <div class="col-md-6 col-xl-4">
-        <div class="card">
-            <div class="card-body">
-                <div class="d-flex align-items-center">
-                    <span class="icon-box bg-success-transparent me-2 me-xxl-3 flex-shrink-0">
-                        <i class="isax isax-tick-circle fs-24 text-success"></i>
-                    </span>
-                    <div>
-                        <span class="d-block">Completed Bookings</span>
-                        <h4 class="fs-24 mt-1">{{ stats.completed_sessions }}</h4>
-                    </div>
-                </div>
-            </div>
+    <div class="ad-metric ad-metric--tone ad-tone-sky">
+        <span class="ad-metric__icon"><i class="isax isax-profile-2user"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ stats.total_students|intcomma }}</div>
+            <div class="ad-metric__label">Unique students</div>
+            <div class="ad-metric__meta">distinct learners</div>
         </div>
     </div>
-    <div class="col-md-6 col-xl-4">
-        <div class="card">
-            <div class="card-body">
-                <div class="d-flex align-items-center">
-                    <span class="icon-box bg-info-transparent me-2 me-xxl-3 flex-shrink-0">
-                        <i class="isax isax-profile-2user fs-24 text-info"></i>
-                    </span>
-                    <div>
-                        <span class="d-block">Unique Students</span>
-                        <h4 class="fs-24 mt-1">{{ stats.total_students }}</h4>
-                    </div>
-                </div>
-            </div>
+    <div class="ad-metric ad-metric--tone ad-tone-amber">
+        <span class="ad-metric__icon"><i class="isax isax-user-octagon"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ stats.enrolled_students|intcomma }}</div>
+            <div class="ad-metric__label">Enrolled students</div>
+            <div class="ad-metric__meta">across all bookings</div>
         </div>
     </div>
-    <div class="col-md-6 col-xl-4">
-        <div class="card">
-            <div class="card-body">
-                <div class="d-flex align-items-center">
-                    <span class="icon-box bg-blue-transparent me-2 me-xxl-3 flex-shrink-0">
-                        <i class="isax isax-book-1 fs-24 text-primary"></i>
-                    </span>
-                    <div>
-                        <span class="d-block">Total Sessions</span>
-                        <h4 class="fs-24 mt-1">{{ stats.total_sessions }}</h4>
-                    </div>
-                </div>
-            </div>
+    <div class="ad-metric ad-metric--tone ad-tone-rose">
+        <span class="ad-metric__icon"><i class="isax isax-book"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ stats.active_sessions|intcomma }}</div>
+            <div class="ad-metric__label">Active sessions</div>
+            <div class="ad-metric__meta">bookable now</div>
         </div>
     </div>
-    <div class="col-md-6 col-xl-4">
-        <div class="card">
-            <div class="card-body">
-                <div class="d-flex align-items-center">
-                    <span class="icon-box bg-purple-transparent me-2 me-xxl-3 flex-shrink-0">
-                        <i class="isax isax-dollar-circle fs-24 text-purple"></i>
-                    </span>
-                    <div>
-                        <span class="d-block">Your Earnings</span>
-                        <h4 class="fs-24 mt-1">${{ stats.total_earnings|floatformat:0|intcomma }}</h4>
-                    </div>
-                </div>
-            </div>
+    <div class="ad-metric ad-metric--tone ad-tone-violet">
+        <span class="ad-metric__icon"><i class="isax isax-book-1"></i></span>
+        <div class="ad-metric__body">
+            <div class="ad-metric__value">{{ stats.total_sessions|intcomma }}</div>
+            <div class="ad-metric__label">Total sessions</div>
+            <div class="ad-metric__meta">listings created</div>
         </div>
     </div>
 </div>
 
-<div class="card">
-    <div class="card-body">
-        <div class="d-flex align-items-center flex-wrap gap-3 justify-content-between border-bottom mb-2 pb-3">
-            <h5 class="fw-bold">Earnings by Year ({{ current_year }})</h5> 
-            <div class="input-icon position-relative input-range-picker">
-                <span class="input-icon-addon">
-                    <i class="isax isax-calendar"></i>
-                </span>
-                <input type="text" class="form-control date-range bookingrange" placeholder="dd/mm/yyyy - dd/mm/yyyy" value="{{ start_date }} - {{ end_date }}">
+<div class="ad-split">
+<div class="ad-stack">
+
+    <section class="ad-card">
+        <div class="ad-card__head">
+            <div class="ad-card__title"><i class="isax isax-chart-2"></i>Earnings by month</div>
+            <div class="ad-inline">
+                <span class="ad-card__hint">{{ current_year }}</span>
+                <div class="ad-search" style="min-width:15rem">
+                    <i class="isax isax-calendar-2"></i>
+                    <input type="text" class="form-control date-range bookingrange"
+                           placeholder="dd/mm/yyyy - dd/mm/yyyy" value="{{ start_date }} - {{ end_date }}">
+                </div>
             </div>
         </div>
-        <div id="earnnings_chart"></div>
-    </div>
-</div>
+        <div class="ad-card__body">
+            <div id="earnnings_chart" class="ad-chart"></div>
+        </div>
+    </section>
 
-<h5 class="mb-3 fw-bold">Recently Created Sessions</h5>
-<div class="table-responsive custom-table">
-    <table class="table">
-        <thead class="thead-light">
-            <tr>
-                <th>Session</th>
-                <th>Enrolled</th>
-                <th>Status</th>
-            </tr>
-        </thead>
-        <tbody>
-            {% for session in recent_sessions %}
-            <tr>
-                <td>
-                    <div class="course-title d-flex align-items-center">
-                        <div class="avatar avatar-xl flex-shrink-0 me-2 bg-primary-transparent d-flex align-items-center justify-content-center">
-                            <i class="isax isax-book fs-24 text-primary"></i>
-                        </div>
-                        <div>
-                            <p class="fw-medium mb-0">
+    <section class="ad-card">
+        <div class="ad-card__head">
+            <div class="ad-card__title"><i class="isax isax-book"></i>Recently created sessions</div>
+            <a href="{% url 'instructors:sessions' %}" class="ad-linkmore">All sessions<i class="isax isax-arrow-right-3"></i></a>
+        </div>
+
+        {% if recent_sessions %}
+        <table class="ad-table">
+            <thead>
+                <tr>
+                    <th>Session</th>
+                    <th class="ad-col-md ad-hide-sm">Created</th>
+                    <th class="ad-col-sm is-right">Enrolled</th>
+                    <th class="ad-col-sm">Status</th>
+                    <th class="ad-col-actions"><span class="visually-hidden">Edit</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {% for session in recent_sessions %}
+                <tr>
+                    <td>
+                        <div class="ad-cellstack">
+                            <div class="ad-cell-primary">
                                 <a href="{% url 'instructors:edit_session' session.id %}">{{ session.title }}</a>
-                            </p>
+                            </div>
+                            <div class="ad-cell-secondary">
+                                {% if session.subject %}{{ session.subject.name }}{% else %}No subject assigned{% endif %}
+                            </div>
                         </div>
-                    </div>
-                </td>
-                <td>{{ session.enrolled_count }}</td>
-                <td>
-                    <span class="badge bg-{% if session.status == 'active' %}success{% elif session.status == 'inactive' %}warning{% else %}secondary{% endif %}">
-                        {{ session.get_status_display }}
-                    </span>
-                </td>
-            </tr>
-            {% empty %}
-            <tr>
-                <td colspan="3" class="text-center py-5">
-                    <div class="d-flex flex-column align-items-center">
-                        <i class="isax isax-book fs-1 text-muted mb-3"></i>
-                        <p class="text-muted mb-3">No sessions created yet</p>
-                        <a href="{% url 'instructors:add_session' %}" class="btn btn-secondary btn-sm">
-                            <i class="isax isax-add me-1"></i>Create Your First Session
+                    </td>
+                    <td class="ad-hide-sm">
+                        <div class="ad-cell-primary">{{ session.created_at|date:"M d, Y" }}</div>
+                        <div class="ad-cell-secondary">{{ session.created_at|timesince }} ago</div>
+                    </td>
+                    <td class="is-right"><span class="ad-cell-primary">{{ session.enrolled_count }}</span></td>
+                    <td>
+                        {% if session.status == 'active' %}<span class="ad-badge ad-badge--pos">Active</span>
+                        {% elif session.status == 'pending' %}<span class="ad-badge ad-badge--warn">Pending review</span>
+                        {% elif session.status == 'rejected' %}<span class="ad-badge ad-badge--neg">Rejected</span>
+                        {% else %}<span class="ad-badge">{{ session.get_status_display }}</span>{% endif %}
+                    </td>
+                    <td class="is-right">
+                        <a href="{% url 'instructors:edit_session' session.id %}"
+                           class="btn btn-outline-secondary btn-sm" title="Edit session" aria-label="Edit session">
+                            <i class="isax isax-edit-2"></i>
                         </a>
-                    </div>
-                </td>
-            </tr>
-            {% endfor %}
-        </tbody>
-    </table>
+                    </td>
+                </tr>
+                {% endfor %}
+            </tbody>
+        </table>
+        {% else %}
+        <div class="ad-empty">
+            <i class="isax isax-book"></i>
+            <div class="ad-empty__title">No sessions yet</div>
+            <p class="ad-empty__text">Create a session listing so students can start booking you.</p>
+            <div class="ad-empty__actions">
+                <a href="{% url 'instructors:add_session' %}" class="btn btn-primary btn-sm">
+                    <i class="isax isax-add"></i>Create your first session
+                </a>
+            </div>
+        </div>
+        {% endif %}
+    </section>
+
+</div>
+
+<div class="ad-stack">
+    <section class="ad-card">
+        <div class="ad-card__head">
+            <div class="ad-card__title"><i class="isax isax-calendar-1"></i>Teaching schedule</div>
+        </div>
+        <div class="ad-card__body">
+            {% include 'dashboards/calendar.html' with calendar=dashboard_calendar day_url='instructors:bookings' %}
+        </div>
+    </section>
+
+    <section class="ad-card">
+        <div class="ad-card__head">
+            <div class="ad-card__title"><i class="isax isax-clock"></i>Upcoming</div>
+            <a href="{% url 'instructors:bookings' %}" class="ad-linkmore">View all<i class="isax isax-arrow-right-3"></i></a>
+        </div>
+        {% include 'dashboards/agenda.html' with agenda=agenda empty_text="Bookings from students will appear here." %}
+    </section>
+</div>
 </div>
 
 {% endblock %}
@@ -178,103 +189,56 @@
 {% block extra_js %}
 <script src="{% static 'js/moment.min.js' %}"></script>
 <script src="{% static 'plugins/daterangepicker/daterangepicker.js' %}"></script>
-<script src="https://cdn.jsdelivr.net/npm/apexcharts"></script>
+<script src="{% static 'plugins/apexchart/apexcharts.min.js' %}"></script>
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-    const chartData = {{ chart_data|safe }};
-    
-    var options = {
-        series: [
-            {
-                name: 'Earnings (Bar)',
-                type: 'column',
-                data: chartData.earnings
-            },
-            {
-                name: 'Earnings (Line)',
-                type: 'line',
-                data: chartData.earnings
-            }
-        ],
-        chart: {
-            height: 350,
-            type: 'line',
-            stacked: false,
-            toolbar: {
-                show: false
-            }
-        },
-        stroke: {
-            width: [0, 2],
-            curve: 'smooth'
-        },
-        plotOptions: {
-            bar: {
-                columnWidth: '50%',
-                borderRadius: 4
-            }
-        },
-        fill: {
-            opacity: [0.85, 1],
-            gradient: {
-                inverseColors: false,
-                shade: 'light',
-                type: "vertical",
-                opacityFrom: 0.85,
-                opacityTo: 0.55,
-                stops: [0, 100, 100, 100]
-            }
-        },
-        labels: chartData.months,
-        markers: {
-            size: 0
-        },
-        xaxis: {
-            type: 'category'
-        },
-        yaxis: {
-            title: {
-                text: 'Earnings ($)',
-            },
-            labels: {
-                formatter: function (val) {
-                    return "$" + val.toFixed(0);
-                }
-            }
-        },
-        tooltip: {
-            shared: true,
-            intersect: false,
-            y: {
-                formatter: function (y) {
-                    if (typeof y !== "undefined") {
-                        return "$" + y.toFixed(2);
-                    }
-                    return y;
-                }
-            }
-        },
-        colors: ['#667eea', '#764ba2'],
-        legend: {
-            show: true,
-            position: 'top',
-            horizontalAlign: 'right'
-        }
-    };
+document.addEventListener('DOMContentLoaded', function () {
+    var chartData = {{ chart_data|safe }};
+    var host = document.querySelector('#earnnings_chart');
 
-    var chart = new ApexCharts(document.querySelector("#earnnings_chart"), options);
-    chart.render();
-    
-    $('.bookingrange').daterangepicker({
-        opens: 'left',
-        locale: {
-            format: 'DD/MM/YYYY'
-        },
-        startDate: moment('{{ start_date }}', 'DD/MM/YYYY'),
-        endDate: moment('{{ end_date }}', 'DD/MM/YYYY')
-    }, function(start, end, label) {
-        window.location.href = '?start_date=' + start.format('YYYY-MM-DD') + '&end_date=' + end.format('YYYY-MM-DD');
-    });
+    if (host && chartData && chartData.months) {
+        new ApexCharts(host, window.adChartTheme.base({
+            series: [{ name: 'Earnings', type: 'column', data: chartData.earnings }],
+            chart: {
+                height: 320,
+                type: 'bar',
+                fontFamily: 'Inter, sans-serif',
+                toolbar: { show: false },
+                animations: { enabled: false },
+                background: 'transparent'
+            },
+            plotOptions: { bar: { columnWidth: window.adChartTheme.columnWidth(chartData.months.length), borderRadius: 2 } },
+            xaxis: {
+                categories: chartData.months,
+                axisBorder: { color: '#e3e6ea' },
+                axisTicks: { color: '#e3e6ea' },
+                labels: { style: { colors: '#61686f', fontSize: '11px' } }
+            },
+            yaxis: {
+                title: { text: 'Earnings (USD)', style: { color: '#61686f', fontSize: '11px', fontWeight: 500 } },
+                labels: {
+                    style: { colors: '#61686f', fontSize: '11px' },
+                    formatter: function (v) { return '$' + Math.round(v).toLocaleString(); }
+                }
+            },
+            legend: { show: false },
+            tooltip: {
+                theme: 'light',
+                y: { formatter: function (v) { return '$' + Number(v).toFixed(2); } }
+            }
+        })).render();
+    }
+
+    if (window.jQuery && jQuery.fn.daterangepicker) {
+        jQuery('.bookingrange').daterangepicker({
+            opens: 'left',
+            locale: { format: 'DD/MM/YYYY' },
+            startDate: moment('{{ start_date }}', 'DD/MM/YYYY'),
+            endDate: moment('{{ end_date }}', 'DD/MM/YYYY')
+        }, function (start, end) {
+            window.location.href = '?start_date=' + start.format('YYYY-MM-DD') +
+                                   '&end_date=' + end.format('YYYY-MM-DD');
+        });
+    }
 });
 </script>
 {% endblock %}

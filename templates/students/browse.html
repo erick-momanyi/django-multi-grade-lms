@@ -1,0 +1,203 @@
+{% extends 'students/base.html' %}
+{% load static humanize %}
+
+{% block title %}Find a session | Levchary{% endblock %}
+{% block page_title %}Find a session{% endblock %}
+{% block page_subtitle %}Browse everything on offer and book without leaving your dashboard{% endblock %}
+
+{% block breadcrumb_items %}
+<li class="is-current">Find a session</li>
+{% endblock %}
+
+{% block page_actions %}
+<div class="ad-pagehead__actions">
+    <a href="{% url 'students:sessions' %}" class="btn btn-outline-secondary btn-sm">
+        <i class="isax isax-calendar-2"></i>My sessions
+    </a>
+</div>
+{% endblock %}
+
+{% block dashboard_content %}
+
+<form method="get" class="ad-filters">
+    <div class="ad-filters__grid">
+        <div class="ad-filters__field ad-filters__field--wide">
+            <label class="form-label" for="f-search">Search</label>
+            <div class="ad-search">
+                <i class="isax isax-search-normal-1"></i>
+                <input type="text" id="f-search" name="search" class="form-control"
+                       placeholder="Title, subject or instructor" value="{{ search_query }}">
+            </div>
+        </div>
+        <div class="ad-filters__field">
+            <label class="form-label" for="f-type">Delivery</label>
+            <select name="session_type" id="f-type" class="form-select">
+                <option value="">Any</option>
+                <option value="online" {% if session_type == 'online' %}selected{% endif %}>Online</option>
+                <option value="in_person" {% if session_type == 'in_person' %}selected{% endif %}>In person</option>
+            </select>
+        </div>
+        <div class="ad-filters__field">
+            <label class="form-label" for="f-rating">Minimum rating</label>
+            <select name="min_rating" id="f-rating" class="form-select">
+                <option value="">Any rating</option>
+                <option value="4.5" {% if min_rating == '4.5' %}selected{% endif %}>4.5 and up</option>
+                <option value="4" {% if min_rating == '4' %}selected{% endif %}>4.0 and up</option>
+                <option value="3" {% if min_rating == '3' %}selected{% endif %}>3.0 and up</option>
+            </select>
+        </div>
+        <div class="ad-filters__field">
+            <label class="form-label" for="f-sort">Sort by</label>
+            <select name="sort" id="f-sort" class="form-select">
+                {% for value, label in sort_choices %}
+                <option value="{{ value }}" {% if sort_by == value %}selected{% endif %}>{{ label }}</option>
+                {% endfor %}
+            </select>
+        </div>
+        <div class="ad-filters__actions">
+            <button type="submit" class="btn btn-primary"><i class="isax isax-filter-search"></i>Filter</button>
+            <a href="{% url 'students:browse' %}" class="btn btn-outline-secondary">Reset</a>
+        </div>
+    </div>
+
+    <details class="mt-2" {% if selected_subjects or selected_instructors or has_group_discount %}open{% endif %}>
+        <summary class="ad-sm ad-muted" style="cursor:pointer">More filters</summary>
+        <div class="ad-filters__grid mt-2">
+            <div class="ad-filters__field ad-filters__field--wide">
+                <label class="form-label">Subjects</label>
+                <div class="ad-checklist">
+                    {% for subject in available_subjects %}
+                    <label>
+                        <input type="checkbox" name="subjects" value="{{ subject.id }}"
+                               {% if subject.id in selected_subjects %}checked{% endif %}>
+                        {{ subject.name }}
+                    </label>
+                    {% empty %}
+                    <span class="ad-xs ad-muted">No subjects yet</span>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="ad-filters__field ad-filters__field--wide">
+                <label class="form-label">Instructors</label>
+                <div class="ad-checklist">
+                    {% for profile in available_instructors %}
+                    <label>
+                        <input type="checkbox" name="instructors" value="{{ profile.user.id }}"
+                               {% if profile.user.id|stringformat:"s" in selected_instructors %}checked{% endif %}>
+                        {{ profile.user.get_full_name }}
+                    </label>
+                    {% empty %}
+                    <span class="ad-xs ad-muted">No instructors yet</span>
+                    {% endfor %}
+                </div>
+            </div>
+            <div class="ad-filters__field">
+                <label class="form-label">Group pricing</label>
+                <label class="ad-sm" style="display:flex;gap:.375rem;align-items:center">
+                    <input type="checkbox" name="has_group_discount" value="1"
+                           {% if has_group_discount %}checked{% endif %}>
+                    Has a group discount
+                </label>
+            </div>
+        </div>
+    </details>
+</form>
+
+<section class="ad-card">
+    <div class="ad-card__head">
+        <div class="ad-card__title">
+            <i class="isax isax-book"></i>
+            {{ total_count|intcomma }} session{{ total_count|pluralize }} available
+        </div>
+        {% if has_filters %}
+        <a href="{% url 'students:browse' %}" class="ad-linkmore">Clear filters<i class="isax isax-close-circle"></i></a>
+        {% endif %}
+    </div>
+
+    {% if sessions %}
+    <div class="ad-card__body">
+        <div class="ad-grid">
+            {% for session in sessions %}
+            <article class="ad-scard ad-tone-{% cycle 'violet' 'rose' 'amber' 'mint' 'sky' %}">
+                <div class="ad-scard__media">
+                    {% if session.get_cover_image %}
+                    <img src="{{ session.get_cover_image }}" alt="" loading="lazy">
+                    {% else %}
+                    <span class="ad-scard__glyph">{{ session.subject.name|default:session.title|slice:":1"|upper }}</span>
+                    {% endif %}
+                    {% if session.id in booked_session_ids %}
+                    <span class="ad-scard__flag"><i class="isax isax-tick-circle"></i>Booked</span>
+                    {% elif not session.can_book_status %}
+                    <span class="ad-scard__flag">Unavailable</span>
+                    {% endif %}
+                </div>
+
+                <div class="ad-scard__body">
+                    <div class="ad-scard__title">
+                        <a href="{% url 'students:session_detail' session.id %}">{{ session.title }}</a>
+                    </div>
+
+                    <div class="ad-scard__meta">
+                        <img src="{{ session.instructor.get_avatar }}" class="ad-avatar" alt="">
+                        <span>{{ session.instructor.get_full_name }}</span>
+                        {% if session.instructor_profile %}
+                        <span class="ad-stars ad-xs">
+                            <i class="fas fa-star"></i>{{ session.instructor_profile.rating|floatformat:1 }}
+                        </span>
+                        {% endif %}
+                    </div>
+
+                    <div class="ad-scard__tags">
+                        {% if session.subject %}<span class="ad-badge ad-badge--plain">{{ session.subject.name }}</span>{% endif %}
+                        {% for type in session.session_types_list %}
+                        <span class="ad-badge ad-badge--plain">{{ type|title }}</span>
+                        {% endfor %}
+                        {% if session.total_students_enrolled %}
+                        <span class="ad-badge ad-badge--plain">{{ session.total_students_enrolled }} enrolled</span>
+                        {% endif %}
+                    </div>
+                </div>
+
+                <div class="ad-scard__foot">
+                    <span class="ad-scard__price">
+                        {% if session.subject %}
+                        ${{ session.subject.online_hourly_student_fee|floatformat:0|intcomma }}<small> / hour</small>
+                        {% else %}
+                        <small class="ad-muted">Price on request</small>
+                        {% endif %}
+                    </span>
+                    {% if session.can_book_status %}
+                    <a href="{% url 'students:booking' session.id %}" class="btn btn-primary btn-sm">
+                        <i class="isax isax-calendar-add"></i>Book
+                    </a>
+                    {% else %}
+                    <a href="{% url 'students:session_detail' session.id %}" class="btn btn-outline-secondary btn-sm">
+                        <i class="isax isax-eye"></i>View
+                    </a>
+                    {% endif %}
+                </div>
+            </article>
+            {% endfor %}
+        </div>
+    </div>
+
+    {% include 'dashboards/pager.html' with page=sessions noun="sessions" %}
+
+    {% else %}
+    <div class="ad-empty">
+        <i class="isax isax-search-normal-1"></i>
+        <div class="ad-empty__title">No sessions match</div>
+        <p class="ad-empty__text">
+            {% if has_filters %}Try widening or clearing your filters.
+            {% else %}There are no sessions on offer just yet. Check back soon.{% endif %}
+        </p>
+        {% if has_filters %}
+        <div class="ad-empty__actions">
+            <a href="{% url 'students:browse' %}" class="btn btn-primary btn-sm">Clear filters</a>
+        </div>
+        {% endif %}
+    </div>
+    {% endif %}
+</section>
+
+{% endblock %}

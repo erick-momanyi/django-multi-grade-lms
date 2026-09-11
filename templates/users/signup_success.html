@@ -5,437 +5,328 @@
     <meta charset="utf-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <meta name="description" content="Levchary - Learning Management System">
-    <meta name="keywords" content="LMS, e-learning, online courses">
-    <meta name="author" content="Levchary">
-    <meta name="robots" content="index, follow">
-    
-    <title>Welcome to Levchary | Verify Your Email</title>
+    <meta name="description" content="Verify your Levchary account">
+    <meta name="robots" content="noindex, nofollow">
+
+    <title>Verify your email | Levchary</title>
 
     <link rel="shortcut icon" href="{% static 'img/favicon.png' %}">
     <link rel="apple-touch-icon" href="{% static 'img/apple-icon.png' %}">
-    
+
     <link rel="stylesheet" href="{% static 'css/bootstrap.min.css' %}">
     <link rel="stylesheet" href="{% static 'plugins/fontawesome/css/fontawesome.min.css' %}">
     <link rel="stylesheet" href="{% static 'plugins/fontawesome/css/all.min.css' %}">
     <link rel="stylesheet" href="{% static 'css/iconsax.css' %}">
     <link rel="stylesheet" href="{% static 'css/style.css' %}">
-    
+    <link rel="stylesheet" href="{% static 'css/site.css' %}">
+
     <style>
-        .error-box {
-            max-width: initial;
+        /* One task, one column. Flat surfaces and hairline rules, matching the
+           console: no gradients, no card borders, nothing that moves on hover. */
+        body.sd-page {
+            background: var(--site-surface-2);
+            color: var(--site-body);
+            min-height: 100vh;
         }
-        .success-content {
-            max-width: 1000px;
-            margin: 0 auto;
-            text-align: center;
-        }
-        
-        .success-icon {
-            width: 120px;
-            height: 120px;
-            margin: 0 auto 30px;
-            background: linear-gradient(135deg, rgba(76, 175, 80, 0.15) 0%, rgba(76, 175, 80, 0.05) 100%);
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            animation: scaleIn 0.6s ease-out;
-            position: relative;
-        }
-        
-        .success-icon::before {
-            content: '';
-            position: absolute;
+
+        .sd-shell {
             width: 100%;
-            height: 100%;
+            max-width: 41rem;
+            margin: 0 auto;
+            padding: 2.5rem 1.25rem 3.5rem;
+        }
+
+        .sd-brand { display: block; margin-bottom: 2rem; }
+        .sd-brand img { height: 2rem; width: auto; }
+
+        .sd-panel {
+            background: var(--site-surface);
+            border-radius: var(--site-radius);
+            padding: 2.25rem;
+        }
+
+        /* Status mark: a flat disc, not an animated ripple */
+        .sd-mark {
+            width: 3rem;
+            height: 3rem;
             border-radius: 50%;
-            background: rgba(76, 175, 80, 0.1);
-            animation: ripple 2s infinite;
-        }
-        
-        .success-icon i {
-            font-size: 60px;
-            color: #4CAF50;
-            position: relative;
-            z-index: 1;
-        }
-        
-        @keyframes scaleIn {
-            0% {
-                transform: scale(0);
-                opacity: 0;
-            }
-            50% {
-                transform: scale(1.1);
-            }
-            100% {
-                transform: scale(1);
-                opacity: 1;
-            }
-        }
-        
-        @keyframes ripple {
-            0% {
-                transform: scale(1);
-                opacity: 0.6;
-            }
-            100% {
-                transform: scale(1.5);
-                opacity: 0;
-            }
-        }
-        
-        .welcome-badge {
-            display: inline-block;
-            background: linear-gradient(135deg, #FF6B35 0%, #e55a2b 100%);
-            color: white;
-            padding: 10px 25px;
-            border-radius: 25px;
-            font-weight: 600;
-            margin-bottom: 20px;
-            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
-        }
-        
-        .email-badge {
             display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            background: #e3f2fd;
-            color: #1976d2;
-            padding: 10px 20px;
-            border-radius: 25px;
-            font-weight: 600;
-            margin: 20px 0;
-            box-shadow: 0 2px 8px rgba(25, 118, 210, 0.15);
-        }
-        
-        .verification-card {
-            background: #fff;
-            padding: 35px;
-            border-radius: 16px;
-            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
-            margin-top: 35px;
-            text-align: left;
-        }
-        
-        .verification-card h5 {
-            color: #212529;
-            font-weight: 700;
-            margin-bottom: 25px;
-            display: flex;
-            align-items: center;
-            gap: 10px;
-        }
-        
-        .verification-card h5 i {
-            color: #FF6B35;
-            font-size: 24px;
-        }
-        
-        .step-item {
-            display: flex;
-            align-items: start;
-            margin-bottom: 20px;
-            padding: 20px;
-            background: linear-gradient(135deg, #f8f9fa 0%, #ffffff 100%);
-            border-radius: 12px;
-            border-left: 4px solid #FF6B35;
-            transition: all 0.3s ease;
-        }
-        
-        .step-item:hover {
-            transform: translateX(5px);
-            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
-        }
-        
-        .step-number {
-            width: 40px;
-            height: 40px;
-            background: linear-gradient(135deg, #FF6B35 0%, #e55a2b 100%);
-            color: white;
-            border-radius: 50%;
-            display: flex;
             align-items: center;
             justify-content: center;
+            background: var(--site-accent-soft);
+            color: var(--site-accent-hover);
+            font-size: 1.5rem;
+            margin-bottom: 1.25rem;
+        }
+
+        .sd-title {
+            font-size: 1.5rem;
             font-weight: 700;
-            font-size: 16px;
-            flex-shrink: 0;
-            margin-right: 18px;
-            box-shadow: 0 3px 10px rgba(255, 107, 53, 0.3);
+            color: var(--site-ink);
+            margin-bottom: 0.5rem;
         }
-        
-        .step-content p {
-            margin: 0;
-            color: #495057;
-            line-height: 1.7;
+        .sd-lede {
+            font-size: 0.9375rem;
+            color: var(--site-muted);
+            margin-bottom: 1.25rem;
         }
-        
-        .step-content strong {
-            color: #212529;
-            font-size: 15px;
-            display: block;
-            margin-bottom: 5px;
-        }
-        
-        .alert-info-custom {
-            background: linear-gradient(135deg, #fff3cd 0%, #fff9e6 100%);
-            border: 2px solid #ffc107;
-            border-radius: 12px;
-            padding: 20px;
-            margin-top: 25px;
+
+        /* The address the link went to: the single most useful fact here */
+        .sd-address {
             display: flex;
-            align-items: start;
-            gap: 15px;
+            align-items: center;
+            gap: 0.625rem;
+            padding: 0.75rem 0.875rem;
+            border-radius: var(--site-radius-sm);
+            background: var(--site-surface-2);
+            margin-bottom: 1.75rem;
         }
-        
-        .alert-info-custom i {
-            color: #ffc107;
-            font-size: 24px;
-            flex-shrink: 0;
-            margin-top: 2px;
+        .sd-address i { color: var(--site-faint); font-size: 1rem; }
+        .sd-address strong {
+            color: var(--site-ink);
+            font-weight: 600;
+            font-size: 0.9375rem;
+            word-break: break-all;
         }
-        
-        .alert-info-custom div {
-            flex: 1;
+        .sd-address a {
+            margin-left: auto;
+            flex: 0 0 auto;
+            font-size: 0.8125rem;
+            font-weight: 600;
+            color: var(--site-accent-hover);
         }
-        
-        .alert-info-custom strong {
-            display: block;
-            color: #856404;
-            margin-bottom: 5px;
+
+        .sd-label {
+            font-size: 0.6875rem;
+            font-weight: 700;
+            letter-spacing: 0.07em;
+            text-transform: uppercase;
+            color: var(--site-faint);
+            margin-bottom: 0.875rem;
         }
-        
-        .alert-info-custom p {
-            margin: 0;
-            color: #856404;
-            font-size: 14px;
+
+        /* Steps: numbers and hairlines carry the structure */
+        .sd-steps { list-style: none; margin: 0 0 1.75rem; padding: 0; }
+        .sd-steps li {
+            display: flex;
+            gap: 0.875rem;
+            padding: 0.875rem 0;
+            border-top: 1px solid var(--site-line);
         }
-        
-        .btn-primary-custom {
-            background: linear-gradient(135deg, #FF6B35 0%, #e55a2b 100%);
-            color: white;
-            padding: 14px 32px;
-            border-radius: 10px;
-            text-decoration: none;
+        .sd-steps li:last-child { border-bottom: 1px solid var(--site-line); }
+        .sd-steps__n {
+            flex: 0 0 auto;
+            width: 1.5rem;
+            height: 1.5rem;
+            border-radius: 50%;
             display: inline-flex;
             align-items: center;
-            gap: 10px;
-            font-weight: 600;
-            font-size: 15px;
-            transition: all 0.3s ease;
-            border: none;
-            box-shadow: 0 4px 15px rgba(255, 107, 53, 0.3);
-        }
-        
-        .btn-primary-custom:hover {
-            background: linear-gradient(135deg, #e55a2b 0%, #d44a1a 100%);
-            color: white;
-            transform: translateY(-2px);
-            box-shadow: 0 6px 20px rgba(255, 107, 53, 0.4);
-        }
-        
-        .btn-secondary-custom {
-            background: #6c757d;
-            color: white;
-            padding: 12px 28px;
-            border-radius: 10px;
-            text-decoration: none;
-            display: inline-flex;
-            align-items: center;
-            gap: 8px;
-            font-weight: 600;
-            font-size: 14px;
-            transition: all 0.3s ease;
-            border: none;
-            box-shadow: 0 3px 10px rgba(108, 117, 125, 0.2);
-        }
-        
-        .btn-secondary-custom:hover {
-            background: #5a6268;
-            color: white;
-            transform: translateY(-2px);
-            box-shadow: 0 5px 15px rgba(108, 117, 125, 0.3);
-        }
-        
-        .action-buttons {
-            display: flex;
-            gap: 15px;
             justify-content: center;
+            background: var(--site-accent);
+            color: #fff;
+            font-size: 0.75rem;
+            font-weight: 700;
+        }
+        .sd-steps__t {
+            font-size: 0.9375rem;
+            font-weight: 600;
+            color: var(--site-ink);
+            margin-bottom: 0.125rem;
+        }
+        .sd-steps__d { font-size: 0.875rem; color: var(--site-muted); margin: 0; }
+
+        .sd-actions {
+            display: flex;
             flex-wrap: wrap;
-            margin-top: 30px;
+            gap: 0.625rem;
+            align-items: center;
         }
-        
-        .features-grid {
+        .sd-actions form { display: inline; }
+
+        .sd-hint {
+            font-size: 0.8125rem;
+            color: var(--site-muted);
+            margin: 1rem 0 0;
+        }
+
+        /* Footer strip: plain rows, no bordered feature cards */
+        .sd-next {
+            margin-top: 2rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--site-line);
+        }
+        .sd-next__grid {
             display: grid;
-            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-            gap: 20px;
-            margin: 30px 0;
+            grid-template-columns: repeat(auto-fit, minmax(11rem, 1fr));
+            gap: 1.25rem;
         }
-        
-        .feature-item {
-            background: #fff;
-            padding: 20px;
-            border-radius: 12px;
-            text-align: center;
-            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
-            transition: all 0.3s ease;
-        }
-        
-        .feature-item:hover {
-            transform: translateY(-5px);
-            box-shadow: 0 5px 20px rgba(0,0,0,0.1);
-        }
-        
-        .feature-item i {
-            font-size: 36px;
-            color: #FF6B35;
-            margin-bottom: 12px;
-        }
-        
-        .feature-item h6 {
-            font-size: 14px;
+        .sd-next__item { display: flex; gap: 0.625rem; align-items: flex-start; }
+        .sd-next__item i { color: var(--site-accent); font-size: 1.125rem; line-height: 1.4; }
+        .sd-next__item strong {
+            display: block;
+            font-size: 0.875rem;
             font-weight: 600;
-            color: #212529;
-            margin-bottom: 8px;
+            color: var(--site-ink);
         }
-        
-        .feature-item p {
-            font-size: 12px;
-            color: #6c757d;
-            margin: 0;
-            line-height: 1.5;
+        .sd-next__item span { font-size: 0.8125rem; color: var(--site-muted); }
+
+        .sd-foot {
+            margin-top: 1.75rem;
+            text-align: center;
+            font-size: 0.8125rem;
+            color: var(--site-muted);
+        }
+        .sd-foot a { color: var(--site-accent-hover); font-weight: 600; }
+
+        @media (max-width: 575.98px) {
+            .sd-shell { padding: 1.5rem 1rem 2.5rem; }
+            .sd-panel { padding: 1.5rem 1.25rem; }
+            .sd-address { flex-wrap: wrap; }
+            .sd-address a { margin-left: 0; }
         }
     </style>
 </head>
-<body class="error-page">
+<body class="sd-page">
 
-    <div class="main-wrapper">
-        {% if messages %}
-            <div class="container">
-                {% for message in messages %}
-                    <div class="alert alert-{{ message.tags }} alert-dismissible fade show" role="alert">
-                        {{ message }}
-                        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close">X</button>
-                    </div>
-                {% endfor %}
-            </div>
-        {% endif %}
-        <div class="error-box">
-            <img src="{% static 'img/error/img-01.svg' %}" alt="img" class="img-fluid bg-01">
-            <img src="{% static 'img/error/img-02.svg' %}" alt="img" class="img-fluid bg-02">
-            <img src="{% static 'img/error/img-03.svg' %}" alt="img" class="img-fluid bg-03">
-            <img src="{% static 'img/error/img-04.svg' %}" alt="img" class="img-fluid bg-04">
-            <img src="{% static 'img/error/img-05.svg' %}" alt="img" class="img-fluid bg-05">
-            <img src="{% static 'img/error/img-06.svg' %}" alt="img" class="img-fluid bg-06">
-            
-            <div class="error-logo">
-                <a href="{% url 'main:home' %}">
-                    <img src="{% static 'img/logo.svg' %}" class="img-fluid" alt="Logo">
-                </a>
-            </div>
-            
-            <div class="success-content">
-                
-                <h3 class="h1 mb-3">Welcome to <span class="text-secondary">Levchary</span>!</h3>
-                <p class="h5 font-weight-normal text-muted mb-2">Hi <strong>{{ user.get_full_name }}</strong>, we're thrilled to have you join our learning community.</p>
-                
-                <div class="email-badge">
-                    <i class="isax isax-sms"></i>
-                    <span>{{ user.email }}</span>
-                </div>
-                
-                <div class="verification-card">
-                    <h5>
-                        <i class="isax isax-shield-tick"></i>
-                        One More Step: Verify Your Email
-                    </h5>
-                    
-                    <div class="step-item">
-                        <div class="step-number">1</div>
-                        <div class="step-content">
-                            <strong>Check Your Inbox</strong>
-                            <p>We've sent a verification email to <b>{{ user.email }}</b>. It should arrive within a few minutes.</p>
-                        </div>
-                    </div>
-                    
-                    <div class="step-item">
-                        <div class="step-number">2</div>
-                        <div class="step-content">
-                            <strong>Click the Verification Link</strong>
-                            <p>Open the email and click on the "Verify Email Address" button to activate your account and unlock all features.</p>
-                        </div>
-                    </div>
-                    
-                    <div class="step-item">
-                        <div class="step-number">3</div>
-                        <div class="step-content">
-                            <strong>Start Your Learning Journey!</strong>
-                            <p>Once verified, you'll have full access to browse courses, book sessions, and connect with expert instructors.</p>
-                        </div>
-                    </div>
-                    
-                    <div class="alert-info-custom">
-                        <i class="isax isax-info-circle"></i>
-                        <div>
-                            <strong>Didn't receive the email?</strong>
-                            <p>Check your spam or junk folder. If you still can't find it, click the button below to resend the verification email.</p>
-                        </div>
-                    </div>
-                    
-                    <div class="action-buttons">
-                        <form method="post" action="{% url 'users:resend_verification' %}" style="display: inline;">
-                            {% csrf_token %}
-                            <button type="submit" class="btn-secondary-custom">
-                                <i class="isax isax-refresh"></i>Resend Verification Email
-                            </button>
-                        </form>
-                        
-                        {% if user.role == 'student' %}
-                            <a href="{% url 'students:dashboard' %}" class="btn-primary-custom">
-                                <i class="isax isax-home-2"></i>Go to Dashboard
-                            </a>
-                        {% elif user.role == 'instructor' %}
-                            <a href="{% url 'instructors:pending_approval' %}" class="btn-primary-custom">
-                                <i class="isax isax-status-up"></i>View Application Status
-                            </a>
-                        {% elif user.role == 'parent' %}
-                            <a href="{% url 'main:home' %}" class="btn-primary-custom">
-                                <i class="isax isax-home-2"></i>Explore Platform
-                            </a>
-                        {% else %}
-                            <a href="{% url 'main:home' %}" class="btn-primary-custom">
-                                <i class="isax isax-home-2"></i>Go to Home
-                            </a>
-                        {% endif %}
-                    </div>
-                </div>
-                
-                <div class="features-grid">
-                    <div class="feature-item">
-                        <i class="isax isax-book"></i>
-                        <h6>Browse Courses</h6>
-                        <p>Explore a wide range of subjects and topics</p>
-                    </div>
-                    
-                    <div class="feature-item">
-                        <i class="isax isax-teacher"></i>
-                        <h6>Expert Instructors</h6>
-                        <p>Learn from qualified and experienced teachers</p>
-                    </div>
-                    
-                    <div class="feature-item">
-                        <i class="isax isax-calendar"></i>
-                        <h6>Flexible Scheduling</h6>
-                        <p>Book sessions at times that work for you</p>
-                    </div>
-                </div>
-            </div>
+<div class="sd-shell">
+
+    <a href="{% url 'main:home' %}" class="sd-brand">
+        <img src="{% static 'img/logo.svg' %}" alt="Levchary">
+    </a>
+
+    {% include 'includes/notifications.html' %}
+
+    <main class="sd-panel">
+        <span class="sd-mark"><i class="isax isax-sms-tracking"></i></span>
+
+        <h1 class="sd-title">Check your email</h1>
+        <p class="sd-lede">
+            Welcome, {{ user.get_full_name|default:user.email }}. Your account is created &mdash;
+            confirm your address to finish setting it up.
+        </p>
+
+        <div class="sd-address">
+            <i class="isax isax-sms"></i>
+            <strong>{{ user.email }}</strong>
+            <a href="{% url 'users:logout' %}">Not you?</a>
         </div>
-    </div>
 
-    <script src="{% static 'js/jquery-3.7.1.min.js' %}"></script>
-    <script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
-    <script src="{% static 'js/script.js' %}"></script>
+        <p class="sd-label">What happens next</p>
+        <ol class="sd-steps">
+            <li>
+                <span class="sd-steps__n">1</span>
+                <div>
+                    <div class="sd-steps__t">Open the email we just sent</div>
+                    <p class="sd-steps__d">It usually arrives within a couple of minutes.</p>
+                </div>
+            </li>
+            <li>
+                <span class="sd-steps__n">2</span>
+                <div>
+                    <div class="sd-steps__t">Click the verification link</div>
+                    <p class="sd-steps__d">That confirms the address belongs to you.</p>
+                </div>
+            </li>
+            <li>
+                <span class="sd-steps__n">3</span>
+                <div>
+                    <div class="sd-steps__t">
+                        {% if user.role == 'instructor' %}Finish your instructor application
+                        {% else %}Book your first session{% endif %}
+                    </div>
+                    <p class="sd-steps__d">
+                        {% if user.role == 'instructor' %}Your profile goes to our team for approval.
+                        {% else %}Browse subjects and pick a time that suits you.{% endif %}
+                    </p>
+                </div>
+            </li>
+        </ol>
+
+        <div class="sd-actions">
+            <form method="post" action="{% url 'users:resend_verification' %}">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-secondary">
+                    <i class="isax isax-refresh me-1"></i>Resend the email
+                </button>
+            </form>
+
+            {% if user.role == 'instructor' %}
+            <a href="{% url 'instructors:pending_approval' %}" class="btn btn-light">
+                <i class="isax isax-status-up me-1"></i>Application status
+            </a>
+            {% else %}
+            <a href="{% url 'main:sessions_list' %}" class="btn btn-light">
+                <i class="isax isax-search-normal-1 me-1"></i>Browse sessions
+            </a>
+            {% endif %}
+        </div>
+
+        <p class="sd-hint">
+            Nothing in your inbox? Check the spam folder before resending.
+        </p>
+    </main>
+
+    <section class="sd-next">
+        <p class="sd-label">Once you are verified</p>
+        <div class="sd-next__grid">
+            {% if user.role == 'instructor' %}
+            <div class="sd-next__item">
+                <i class="isax isax-book"></i>
+                <div>
+                    <strong>List your sessions</strong>
+                    <span>Publish what you teach, once approved</span>
+                </div>
+            </div>
+            <div class="sd-next__item">
+                <i class="isax isax-clock"></i>
+                <div>
+                    <strong>Set your availability</strong>
+                    <span>Students only book hours you offer</span>
+                </div>
+            </div>
+            <div class="sd-next__item">
+                <i class="isax isax-wallet-money"></i>
+                <div>
+                    <strong>Get paid out</strong>
+                    <span>Track earnings and withdraw from your console</span>
+                </div>
+            </div>
+            {% else %}
+            <div class="sd-next__item">
+                <i class="isax isax-book"></i>
+                <div>
+                    <strong>Every subject we cover</strong>
+                    <span>Search by topic, tutor or rating</span>
+                </div>
+            </div>
+            <div class="sd-next__item">
+                <i class="isax isax-teacher"></i>
+                <div>
+                    <strong>Vetted instructors</strong>
+                    <span>Every tutor is reviewed before approval</span>
+                </div>
+            </div>
+            <div class="sd-next__item">
+                <i class="isax isax-calendar-2"></i>
+                <div>
+                    <strong>Book around you</strong>
+                    <span>Pick times that fit your week</span>
+                </div>
+            </div>
+            {% endif %}
+        </div>
+    </section>
+
+    <p class="sd-foot">
+        Already confirmed? <a href="{% url 'users:login' %}">Sign in</a>
+    </p>
+
+</div>
+
+<script src="{% static 'js/jquery-3.7.1.min.js' %}"></script>
+<script src="{% static 'js/bootstrap.bundle.min.js' %}"></script>
+<script src="{% static 'js/script.js' %}"></script>
+<script src="{% static 'js/form-loading.js' %}"></script>
+<script src="{% static 'js/notifications.js' %}"></script>
 </body>
 </html>

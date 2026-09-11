@@ -1,7 +1,7 @@
 from django.db import models
 from django.contrib.auth.models import AbstractBaseUser
 from .managers import MyAccountManager
-import hashlib
+from urllib.parse import quote
 import uuid
 from django.utils import timezone
 
@@ -89,15 +89,15 @@ class Account(AbstractBaseUser):
 
     @property
     def get_avatar(self):
-        import random
         if self.profile_picture:
             return self.profile_picture.url
-        email = self.email
-        email_hash = hashlib.md5(email.encode()).hexdigest()
-        root_url = 'https://www.gravatar.com/avatar/'
-        default = 'https://api.dicebear.com/9.x/initials/png?seed='+self.get_full_name+'&backgroundType=gradientLinear'
-        avatar = f"{root_url}{email_hash}?d={default}"
-        return default
+        # Flat initials placeholder - no gradient fill.
+        seed = quote(self.get_full_name)
+        return (
+            'https://api.dicebear.com/9.x/initials/png'
+            f'?seed={seed}&backgroundType=solid&backgroundColor=e3e6ea'
+            '&textColor=474d56&fontWeight=600&fontSize=38'
+        )
     
     @property
     def get_gender_display_text(self):
