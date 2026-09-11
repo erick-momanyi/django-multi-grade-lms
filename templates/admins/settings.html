@@ -250,8 +250,8 @@
         <thead>
             <tr>
                 <th class="ad-col-xs is-right">Order</th>
-                <th>Question</th>
-                <th class="ad-col-md ad-hide-sm">Updated</th>
+                <th class="ad-hide-xs">Question</th>
+                <th class="ad-hide-xs ad-col-md ad-hide-sm">Updated</th>
                 <th class="ad-col-sm">Status</th>
                 <th class="ad-col-actions ad-hide-xs"><span class="visually-hidden">Actions</span></th>
                 <th class="ad-col-chevron"><span class="visually-hidden">Details</span></th>
@@ -261,13 +261,13 @@
             {% for faq in faqs %}
             <tr class="ad-row">
                 <td class="is-right"><span class="ad-cell-primary">{{ faq.order }}</span></td>
-                <td>
+                <td class="ad-hide-xs">
                     <div class="ad-cellstack">
                         <div class="ad-cell-primary">{{ faq.question }}</div>
                         <div class="ad-cell-secondary">{{ faq.answer|truncatewords:16 }}</div>
                     </div>
                 </td>
-                <td class="ad-hide-sm">
+                <td class="ad-hide-xs ad-hide-sm">
                     <div class="ad-cell-primary">{{ faq.updated_at|date:"M d, Y" }}</div>
                 </td>
                 <td>

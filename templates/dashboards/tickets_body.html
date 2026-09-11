@@ -83,9 +83,9 @@ Expects: tickets (page), total_tickets, opened_tickets, closed_tickets,
         <thead>
             <tr>
                 <th>Ticket</th>
-                <th class="ad-col-md ad-hide-sm">Category</th>
-                <th class="ad-col-sm ad-hide-sm">Priority</th>
-                <th class="ad-col-md ad-hide-sm">Raised</th>
+                <th class="ad-hide-xs ad-col-md ad-hide-sm">Category</th>
+                <th class="ad-hide-xs ad-col-sm ad-hide-sm">Priority</th>
+                <th class="ad-hide-xs ad-col-md ad-hide-sm">Raised</th>
                 <th class="ad-col-md">Status</th>
                 <th class="ad-col-chevron"><span class="visually-hidden">Details</span></th>
             </tr>
@@ -99,16 +99,16 @@ Expects: tickets (page), total_tickets, opened_tickets, closed_tickets,
                         <div class="ad-cell-secondary">#{{ ticket.ticket_id }}</div>
                     </div>
                 </td>
-                <td class="ad-hide-sm">
+                <td class="ad-hide-xs ad-hide-sm">
                     <span class="ad-badge ad-badge--plain">{{ ticket.get_category_display }}</span>
                 </td>
-                <td class="ad-hide-sm">
+                <td class="ad-hide-xs ad-hide-sm">
                     {% if ticket.priority == 'urgent' %}<span class="ad-badge ad-badge--neg">Urgent</span>
                     {% elif ticket.priority == 'high' %}<span class="ad-badge ad-badge--warn">High</span>
                     {% elif ticket.priority == 'medium' %}<span class="ad-badge ad-badge--info">Medium</span>
                     {% else %}<span class="ad-badge">Low</span>{% endif %}
                 </td>
-                <td class="ad-hide-sm">
+                <td class="ad-hide-xs ad-hide-sm">
                     <div class="ad-cell-primary">{{ ticket.created_at|date:"M d, Y" }}</div>
                     <div class="ad-cell-secondary">{{ ticket.created_at|timesince }} ago</div>
                 </td>

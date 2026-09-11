@@ -94,9 +94,9 @@
         <thead>
             <tr>
                 <th>Ticket</th>
-                <th class="ad-col-lg">Raised by</th>
-                <th class="ad-col-sm ad-hide-sm">Priority</th>
-                <th class="ad-col-sm ad-hide-sm">Updated</th>
+                <th class="ad-hide-xs ad-col-lg">Raised by</th>
+                <th class="ad-hide-xs ad-col-sm ad-hide-sm">Priority</th>
+                <th class="ad-hide-xs ad-col-sm ad-hide-sm">Updated</th>
                 <th class="ad-col-md">Status</th>
                 <th class="ad-col-actions ad-hide-xs"><span class="visually-hidden">Actions</span></th>
                 <th class="ad-col-chevron"><span class="visually-hidden">Details</span></th>
@@ -111,7 +111,7 @@
                         <div class="ad-cell-secondary">#{{ ticket.ticket_id }} &middot; {{ ticket.get_category_display }}</div>
                     </div>
                 </td>
-                <td>
+                <td class="ad-hide-xs">
                     <div class="ad-person">
                         <img src="{{ ticket.user.get_avatar }}" class="ad-avatar" alt="">
                         <div class="ad-cellstack">
@@ -120,13 +120,13 @@
                         </div>
                     </div>
                 </td>
-                <td class="ad-hide-sm">
+                <td class="ad-hide-xs ad-hide-sm">
                     {% if ticket.priority == 'urgent' %}<span class="ad-badge ad-badge--neg">Urgent</span>
                     {% elif ticket.priority == 'high' %}<span class="ad-badge ad-badge--warn">High</span>
                     {% elif ticket.priority == 'medium' %}<span class="ad-badge ad-badge--info">Medium</span>
                     {% else %}<span class="ad-badge">Low</span>{% endif %}
                 </td>
-                <td class="ad-hide-sm">
+                <td class="ad-hide-xs ad-hide-sm">
                     <div class="ad-cell-primary">{{ ticket.updated_at|date:"M d, Y" }}</div>
                     <div class="ad-cell-secondary">{{ ticket.updated_at|timesince }} ago</div>
                 </td>

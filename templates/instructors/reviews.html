@@ -54,8 +54,8 @@
                 <tr>
                     <th class="ad-col-lg">Student</th>
                     <th class="ad-col-md">Rating</th>
-                    <th>Comment</th>
-                    <th class="ad-col-sm ad-hide-sm">Written</th>
+                    <th class="ad-hide-xs">Comment</th>
+                    <th class="ad-hide-xs ad-col-sm ad-hide-sm">Written</th>
                     <th class="ad-col-chevron"><span class="visually-hidden">Details</span></th>
                 </tr>
             </thead>
@@ -79,8 +79,8 @@
                         </div>
                         <div class="ad-cell-secondary">{{ review.rating }} of 5</div>
                     </td>
-                    <td><div class="ad-clamp-2">{{ review.comment }}</div></td>
-                    <td class="ad-hide-sm">
+                    <td class="ad-hide-xs"><div class="ad-clamp-2">{{ review.comment }}</div></td>
+                    <td class="ad-hide-xs ad-hide-sm">
                         <div class="ad-cell-primary">{{ review.created_at|date:"M d, Y" }}</div>
                         <div class="ad-cell-secondary">{{ review.created_at|timesince }} ago</div>
                     </td>

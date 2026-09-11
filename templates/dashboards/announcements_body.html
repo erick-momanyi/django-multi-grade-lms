@@ -50,9 +50,9 @@ Expects: announcements (page), stats, current_filter, read_announcement_ids
         <thead>
             <tr>
                 <th>Announcement</th>
-                <th class="ad-col-sm ad-hide-sm">Priority</th>
-                <th class="ad-col-md ad-hide-sm">Posted</th>
-                <th class="ad-col-md ad-hide-sm">Expires</th>
+                <th class="ad-hide-xs ad-col-sm ad-hide-sm">Priority</th>
+                <th class="ad-hide-xs ad-col-md ad-hide-sm">Posted</th>
+                <th class="ad-hide-xs ad-col-md ad-hide-sm">Expires</th>
                 <th class="ad-col-sm">Status</th>
                 <th class="ad-col-chevron"><span class="visually-hidden">Details</span></th>
             </tr>
@@ -66,16 +66,16 @@ Expects: announcements (page), stats, current_filter, read_announcement_ids
                         <div class="ad-cell-secondary">{{ announcement.content|truncatewords:16 }}</div>
                     </div>
                 </td>
-                <td class="ad-hide-sm">
+                <td class="ad-hide-xs ad-hide-sm">
                     {% if announcement.priority == 'high' %}<span class="ad-badge ad-badge--neg">High</span>
                     {% elif announcement.priority == 'medium' %}<span class="ad-badge ad-badge--info">Medium</span>
                     {% else %}<span class="ad-badge">Low</span>{% endif %}
                 </td>
-                <td class="ad-hide-sm">
+                <td class="ad-hide-xs ad-hide-sm">
                     <div class="ad-cell-primary">{{ announcement.created_at|date:"M d, Y" }}</div>
                     <div class="ad-cell-secondary">{{ announcement.created_at|timesince }} ago</div>
                 </td>
-                <td class="ad-hide-sm">
+                <td class="ad-hide-xs ad-hide-sm">
                     <div class="ad-cell-primary">{{ announcement.expires_at|date:"M d, Y" }}</div>
                 </td>
                 <td>

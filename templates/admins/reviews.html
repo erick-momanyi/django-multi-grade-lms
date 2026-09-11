@@ -95,9 +95,9 @@
         <thead>
             <tr>
                 <th class="ad-col-lg">Participants</th>
-                <th class="ad-col-md">Rating</th>
-                <th>Comment</th>
-                <th class="ad-col-sm ad-hide-sm">Submitted</th>
+                <th class="ad-hide-xs ad-col-md">Rating</th>
+                <th class="ad-hide-xs">Comment</th>
+                <th class="ad-hide-xs ad-col-sm ad-hide-sm">Submitted</th>
                 <th class="ad-col-sm">Status</th>
                 <th class="ad-col-actions ad-hide-xs"><span class="visually-hidden">Actions</span></th>
                 <th class="ad-col-chevron"><span class="visually-hidden">Details</span></th>
@@ -120,16 +120,16 @@
                         </div>
                     </div>
                 </td>
-                <td>
+                <td class="ad-hide-xs">
                     <div class="ad-stars">
                         {% for i in "12345" %}<i class="{% if forloop.counter <= review.rating %}fas{% else %}far{% endif %} fa-star"></i>{% endfor %}
                     </div>
                     <div class="ad-cell-secondary">{{ review.rating }} of 5</div>
                 </td>
-                <td>
+                <td class="ad-hide-xs">
                     <div class="ad-clamp-2">{{ review.comment }}</div>
                 </td>
-                <td class="ad-hide-sm">
+                <td class="ad-hide-xs ad-hide-sm">
                     <div class="ad-cell-primary">{{ review.created_at|date:"M d, Y" }}</div>
                     <div class="ad-cell-secondary">{{ review.created_at|timesince }} ago</div>
                 </td>

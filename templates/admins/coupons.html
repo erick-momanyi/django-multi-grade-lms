@@ -102,9 +102,9 @@
         <thead>
             <tr>
                 <th>Code</th>
-                <th class="ad-col-md">Discount</th>
-                <th class="ad-col-md ad-hide-sm">Valid window</th>
-                <th class="ad-col-md ad-hide-sm">Usage</th>
+                <th class="ad-hide-xs ad-col-md">Discount</th>
+                <th class="ad-hide-xs ad-col-md ad-hide-sm">Valid window</th>
+                <th class="ad-hide-xs ad-col-md ad-hide-sm">Usage</th>
                 <th class="ad-col-sm">Status</th>
                 <th class="ad-col-actions ad-hide-xs"><span class="visually-hidden">Actions</span></th>
                 <th class="ad-col-chevron"><span class="visually-hidden">Details</span></th>
@@ -121,7 +121,7 @@
                         </div>
                     </div>
                 </td>
-                <td>
+                <td class="ad-hide-xs">
                     <div class="ad-cell-primary">
                         {% if coupon.discount_type == 'percentage' %}{{ coupon.discount_value|floatformat:0 }}% off{% else %}${{ coupon.discount_value|floatformat:2 }} off{% endif %}
                     </div>
@@ -129,11 +129,11 @@
                         {% if coupon.max_discount_amount %}capped at ${{ coupon.max_discount_amount|floatformat:0 }}{% else %}no cap{% endif %}
                     </div>
                 </td>
-                <td class="ad-hide-sm">
+                <td class="ad-hide-xs ad-hide-sm">
                     <div class="ad-cell-primary">{{ coupon.valid_from|date:"M d, Y" }}</div>
                     <div class="ad-cell-secondary">until {{ coupon.valid_until|date:"M d, Y" }}</div>
                 </td>
-                <td class="ad-hide-sm">
+                <td class="ad-hide-xs ad-hide-sm">
                     {% if coupon.max_uses %}
                     <div class="ad-cell-primary">{{ coupon.used_count }} of {{ coupon.max_uses }}</div>
                     <div class="ad-bar" style="margin-top:.25rem">

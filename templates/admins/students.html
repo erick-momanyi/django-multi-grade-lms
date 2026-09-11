@@ -85,9 +85,9 @@
         <thead>
             <tr>
                 <th>Student</th>
-                <th class="ad-col-md ad-hide-sm">Grade</th>
-                <th class="ad-col-sm ad-hide-sm">Bookings</th>
-                <th class="ad-col-sm is-right">Spend</th>
+                <th class="ad-hide-xs ad-col-md ad-hide-sm">Grade</th>
+                <th class="ad-hide-xs ad-col-sm ad-hide-sm">Bookings</th>
+                <th class="ad-hide-xs ad-col-sm is-right">Spend</th>
                 <th class="ad-col-sm">Status</th>
                 <th class="ad-col-actions ad-hide-xs"><span class="visually-hidden">Actions</span></th>
                 <th class="ad-col-chevron"><span class="visually-hidden">Details</span></th>
@@ -108,7 +108,7 @@
                         </div>
                     </div>
                 </td>
-                <td class="ad-hide-sm">
+                <td class="ad-hide-xs ad-hide-sm">
                     <div class="ad-cellstack">
                         <div class="ad-cell-primary">
                             {% if student.student_profile.grade_level %}{{ student.student_profile.get_grade_level_display }}{% else %}&mdash;{% endif %}
@@ -116,11 +116,11 @@
                         <div class="ad-cell-secondary">joined {{ student.created_at|date:"M Y" }}</div>
                     </div>
                 </td>
-                <td class="ad-hide-sm">
+                <td class="ad-hide-xs ad-hide-sm">
                     <div class="ad-cell-primary">{{ student.total_bookings }}</div>
                     <div class="ad-cell-secondary">completed</div>
                 </td>
-                <td class="is-right">
+                <td class="ad-hide-xs is-right">
                     <div class="ad-money">${{ student.total_spent|default:0|floatformat:0|intcomma }}</div>
                     <div class="ad-cell-secondary">lifetime</div>
                 </td>

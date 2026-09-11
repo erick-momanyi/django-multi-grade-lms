@@ -85,8 +85,8 @@
         <thead>
             <tr>
                 <th>Document</th>
-                <th class="ad-col-lg">Instructor</th>
-                <th class="ad-col-md ad-hide-sm">Uploaded</th>
+                <th class="ad-hide-xs ad-col-lg">Instructor</th>
+                <th class="ad-hide-xs ad-col-md ad-hide-sm">Uploaded</th>
                 <th class="ad-col-md">Status</th>
                 <th class="ad-col-actions ad-hide-xs"><span class="visually-hidden">Actions</span></th>
                 <th class="ad-col-chevron"><span class="visually-hidden">Details</span></th>
@@ -101,7 +101,7 @@
                         <div class="ad-cell-secondary">{{ document.get_document_type_display }}</div>
                     </div>
                 </td>
-                <td>
+                <td class="ad-hide-xs">
                     <div class="ad-person">
                         <img src="{{ document.instructor.get_avatar }}" class="ad-avatar" alt="">
                         <div class="ad-cellstack">
@@ -110,7 +110,7 @@
                         </div>
                     </div>
                 </td>
-                <td class="ad-hide-sm">
+                <td class="ad-hide-xs ad-hide-sm">
                     <div class="ad-cell-primary">{{ document.uploaded_at|date:"M d, Y" }}</div>
                     <div class="ad-cell-secondary">{{ document.uploaded_at|timesince }} ago</div>
                 </td>

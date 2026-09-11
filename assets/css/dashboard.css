@@ -781,15 +781,18 @@ a.ad-metric:hover { background: var(--ad-surface-2); border-color: var(--ad-line
 .ad-row:hover .ad-chevron { color: var(--ad-text-2); }
 .ad-row.is-open .ad-chevron { transform: rotate(180deg); color: var(--ad-accent); }
 
+/* The open row and its detail are one block, so they share one tint. Two
+   different greys stacked made the tinted row read as a cut-off strip. */
 .ad-rowdetail > td {
   padding: 0 !important;
-  background: var(--ad-surface-2);
+  background: var(--ad-accent-soft);
   border-bottom: 1px solid var(--ad-line) !important;
 }
 
 .ad-rowdetail__inner {
   padding: 1rem 1.125rem 1.125rem;
-  border-top: 1px solid var(--ad-line);
+  /* no rule between the row and its own detail: they are one unit */
+  border-top: 0;
 }
 
 /* Detail grid inside an expanded row */
@@ -1656,7 +1659,10 @@ a.ad-metric:hover { background: var(--ad-surface-2); border-color: var(--ad-line
   .ad-table thead th,
   .ad-table tbody td { padding: 0.625rem 0.75rem; }
   .ad-hide-sm { display: none !important; }
-  .ad-col-md, .ad-col-lg { width: auto; }
+  /* Release every pinned width. With table-layout:fixed these add up to more
+     than a narrow screen has, and the columns that carry the actual subject
+     of the row get squeezed down to an ellipsis. */
+  .ad-col-lg, .ad-col-md, .ad-col-sm, .ad-col-xs, .ad-col-actions { width: auto; }
   .ad-rowdetail__inner { padding: 0.875rem 0.75rem 1rem; }
   .ad-metric { padding: 0.75rem 0.875rem 0.875rem; }
   .ad-metric__value { font-size: 1.25rem; }
@@ -1668,6 +1674,23 @@ a.ad-metric:hover { background: var(--ad-surface-2); border-color: var(--ad-line
 @media (max-width: 575.98px) {
   .ad-hide-xs { display: none !important; }
   .ad-metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+
+  /* Three columns survive here: what the row is about, its status, and the
+     chevron. Everything else is in the detail, one tap away. */
+  .ad-table { font-size: 0.8125rem; table-layout: auto; }
+  .ad-table thead th,
+  .ad-table tbody td { padding: 0.625rem 0.5rem; }
+  .ad-table thead th:first-child,
+  .ad-table tbody td:first-child { padding-left: 0.75rem; }
+  .ad-col-chevron { width: 2.25rem; }
+
+  /* The subject column takes whatever the other two leave */
+  .ad-table tbody td:first-child { width: auto; }
+  /* Stacked figures read as one line on a phone */
+  .ad-statuses { flex-wrap: wrap; gap: 0.25rem; }
+  .ad-person { gap: 0.5rem; }
+  .ad-person .ad-avatar--lg { width: 1.75rem; height: 1.75rem; }
+  .ad-facts { grid-template-columns: minmax(0, 1fr); gap: 0.625rem; }
   .ad-filters__field,
   .ad-filters__field--wide { flex: 1 1 100%; }
   .ad-filters__actions { flex: 1 1 100%; }

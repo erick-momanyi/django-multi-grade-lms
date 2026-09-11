@@ -102,9 +102,9 @@
             <thead>
                 <tr>
                     <th>Session</th>
-                    <th class="ad-col-lg">Instructor</th>
-                    <th class="ad-col-md ad-hide-sm">Schedule</th>
-                    <th class="ad-col-sm is-right">Amount</th>
+                    <th class="ad-hide-xs ad-col-lg">Instructor</th>
+                    <th class="ad-hide-xs ad-col-md ad-hide-sm">Schedule</th>
+                    <th class="ad-hide-xs ad-col-sm is-right">Amount</th>
                     <th class="ad-col-sm">Status</th>
                     <th class="ad-col-chevron"><span class="visually-hidden">Details</span></th>
                 </tr>
@@ -120,7 +120,7 @@
                             </div>
                         </div>
                     </td>
-                    <td>
+                    <td class="ad-hide-xs">
                         <div class="ad-person">
                             <img src="{{ booking.session.instructor.get_avatar }}" class="ad-avatar" alt="">
                             <div class="ad-cellstack">
@@ -129,11 +129,11 @@
                             </div>
                         </div>
                     </td>
-                    <td class="ad-hide-sm">
+                    <td class="ad-hide-xs ad-hide-sm">
                         <div class="ad-cell-primary">{{ booking.scheduled_date|date:"M d, Y" }}</div>
                         <div class="ad-cell-secondary">{{ booking.scheduled_time|time:"g:i A" }} &middot; {{ booking.get_duration_display }}</div>
                     </td>
-                    <td class="is-right">
+                    <td class="ad-hide-xs is-right">
                         <div class="ad-money">${{ booking.final_amount|floatformat:2|intcomma }}</div>
                         <div class="ad-cell-secondary">{{ booking.num_students }} student{{ booking.num_students|pluralize }}</div>
                     </td>

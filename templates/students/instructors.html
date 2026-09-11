@@ -80,8 +80,8 @@
                 <th>Instructor</th>
                 <th class="ad-col-md ad-hide-sm">Rating</th>
                 <th class="ad-col-sm is-right">Booked</th>
-                <th class="ad-col-sm is-right ad-hide-sm">Students</th>
-                <th class="ad-col-sm is-right">Sessions</th>
+                <th class="ad-hide-xs ad-col-sm is-right ad-hide-sm">Students</th>
+                <th class="ad-hide-xs ad-col-sm is-right">Sessions</th>
                 <th class="ad-col-chevron"><span class="visually-hidden">Details</span></th>
             </tr>
         </thead>
@@ -111,11 +111,11 @@
                     <div class="ad-cell-primary">{{ profile.bookings_count|intcomma }}</div>
                     <div class="ad-cell-secondary">sessions booked</div>
                 </td>
-                <td class="is-right ad-hide-sm">
+                <td class="ad-hide-xs is-right ad-hide-sm">
                     <div class="ad-cell-primary">{{ profile.students_count|intcomma }}</div>
                     <div class="ad-cell-secondary">taught</div>
                 </td>
-                <td class="is-right">
+                <td class="ad-hide-xs is-right">
                     <div class="ad-cell-primary">{{ profile.sessions_count|intcomma }}</div>
                     <div class="ad-cell-secondary">on offer</div>
                 </td>

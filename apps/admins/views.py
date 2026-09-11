@@ -620,10 +620,16 @@ def bookings(request):
     date_from = request.GET.get('date_from', '')
     date_to = request.GET.get('date_to', '')
 
-    # A single day picked from the dashboard calendar
+    # A single day picked from the calendar. Validated before it reaches the
+    # queryset: an unparseable value raised ValidationError straight out of
+    # the view rather than being ignored.
     single_date = request.GET.get('date', '')
     if single_date:
-        date_from = date_to = single_date
+        try:
+            datetime.strptime(single_date, '%Y-%m-%d')
+            date_from = date_to = single_date
+        except ValueError:
+            single_date = ''
     
     bookings_list = Booking.objects.select_related(
         'student',
@@ -671,6 +677,20 @@ def bookings(request):
         ).aggregate(total=Sum('final_amount'))['total'] or Decimal('0.00'),
     }
     
+    # Month grid over every booking, so a day can be picked off the calendar
+    cal_year, cal_month = requested_month(request)
+    _m_start, _m_end = month_bounds(cal_year, cal_month)
+    _counts = {}
+    for _d in Booking.objects.filter(
+        scheduled_date__gte=_m_start, scheduled_date__lt=_m_end
+    ).exclude(status='cancelled').values_list('scheduled_date', flat=True):
+        _counts[_d] = _counts.get(_d, 0) + 1
+
+    try:
+        selected_date = datetime.strptime(single_date, '%Y-%m-%d').date() if single_date else None
+    except ValueError:
+        selected_date = None
+
     context = {
         'bookings': bookings,
         'stats': stats,
@@ -679,8 +699,11 @@ def bookings(request):
         'search_query': search_query,
         'date_from': date_from,
         'date_to': date_to,
+        'single_date': single_date,
+        'selected_date': selected_date,
+        'dashboard_calendar': build_month(cal_year, cal_month, _counts),
     }
-    
+
     return render(request, 'admins/bookings.html', context)
 
 
@@ -766,8 +789,21 @@ def sessions(request):
             Q(instructor__last_name__icontains=search_query)
         )
     
+    # A day picked off the calendar. A listing has no date of its own, so the
+    # day means "running that day": sessions with a booking scheduled then.
+    single_date = request.GET.get('date', '')
+    selected_date = None
+    if single_date:
+        try:
+            selected_date = datetime.strptime(single_date, '%Y-%m-%d').date()
+            sessions_list = sessions_list.filter(
+                bookings__scheduled_date=selected_date
+            ).exclude(bookings__status='cancelled').distinct()
+        except ValueError:
+            single_date = ''
+
     sessions_list = sessions_list.order_by('-created_at')
-    
+
     stats = {
         'total': Session.objects.count(),
         'active': Session.objects.filter(status='active').count(),
@@ -781,14 +817,26 @@ def sessions(request):
     
     subjects = Subject.objects.filter(is_active=True).order_by('name')
     
+    # Days on which something is actually running
+    cal_year, cal_month = requested_month(request)
+    _m_start, _m_end = month_bounds(cal_year, cal_month)
+    _counts = {}
+    for _d in Booking.objects.filter(
+        scheduled_date__gte=_m_start, scheduled_date__lt=_m_end
+    ).exclude(status='cancelled').values_list('scheduled_date', flat=True):
+        _counts[_d] = _counts.get(_d, 0) + 1
+
     context = {
         'sessions': sessions,
         'stats': stats,
         'status_filter': status_filter,
         'search_query': search_query,
         'subjects': subjects,
+        'single_date': single_date,
+        'selected_date': selected_date,
+        'dashboard_calendar': build_month(cal_year, cal_month, _counts),
     }
-    
+
     return render(request, 'admins/sessions.html', context)
 
 

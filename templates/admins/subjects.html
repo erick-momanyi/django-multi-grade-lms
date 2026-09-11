@@ -83,10 +83,10 @@
         <thead>
             <tr>
                 <th>Subject</th>
-                <th class="ad-col-md ad-hide-sm">Student rate / hr</th>
-                <th class="ad-col-md ad-hide-sm">Instructor pay / hr</th>
-                <th class="ad-col-sm ad-hide-sm">Group discount</th>
-                <th class="ad-col-xs is-right">Sessions</th>
+                <th class="ad-hide-xs ad-col-md ad-hide-sm">Student rate / hr</th>
+                <th class="ad-hide-xs ad-col-md ad-hide-sm">Instructor pay / hr</th>
+                <th class="ad-hide-xs ad-col-sm ad-hide-sm">Group discount</th>
+                <th class="ad-hide-xs ad-col-xs is-right">Sessions</th>
                 <th class="ad-col-sm">Status</th>
                 <th class="ad-col-actions ad-hide-xs"><span class="visually-hidden">Actions</span></th>
                 <th class="ad-col-chevron"><span class="visually-hidden">Details</span></th>
@@ -101,7 +101,7 @@
                         <div class="ad-cell-secondary">{{ subject.description|default:"No description" }}</div>
                     </div>
                 </td>
-                <td class="ad-hide-sm">
+                <td class="ad-hide-xs ad-hide-sm">
                     <div class="ad-cell-primary">
                         {% if subject.online_hourly_student_fee %}${{ subject.online_hourly_student_fee|floatformat:2 }}{% else %}&mdash;{% endif %}
                         <span class="ad-muted ad-xs">online</span>
@@ -110,7 +110,7 @@
                         {% if subject.in_person_hourly_student_fee %}${{ subject.in_person_hourly_student_fee|floatformat:2 }}{% else %}&mdash;{% endif %} in-person
                     </div>
                 </td>
-                <td class="ad-hide-sm">
+                <td class="ad-hide-xs ad-hide-sm">
                     <div class="ad-cell-primary">
                         {% if subject.online_hourly_instructor_fee %}${{ subject.online_hourly_instructor_fee|floatformat:2 }}{% else %}&mdash;{% endif %}
                         <span class="ad-muted ad-xs">online</span>
@@ -119,7 +119,7 @@
                         {% if subject.in_person_hourly_instructor_fee %}${{ subject.in_person_hourly_instructor_fee|floatformat:2 }}{% else %}&mdash;{% endif %} in-person
                     </div>
                 </td>
-                <td class="ad-hide-sm">
+                <td class="ad-hide-xs ad-hide-sm">
                     {% if subject.group_discount_per_student > 0 %}
                     <div class="ad-cell-primary">${{ subject.group_discount_per_student|floatformat:2 }}</div>
                     <div class="ad-cell-secondary">
@@ -129,7 +129,7 @@
                     <div class="ad-cell-secondary">None</div>
                     {% endif %}
                 </td>
-                <td class="is-right">
+                <td class="ad-hide-xs is-right">
                     <div class="ad-cell-primary">{{ subject.sessions_count }}</div>
                 </td>
                 <td>

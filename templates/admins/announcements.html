@@ -91,10 +91,10 @@
         <thead>
             <tr>
                 <th>Announcement</th>
-                <th class="ad-col-md ad-hide-sm">Audience</th>
-                <th class="ad-col-sm ad-hide-sm">Priority</th>
-                <th class="ad-col-md ad-hide-sm">Window</th>
-                <th class="ad-col-xs is-right">Reads</th>
+                <th class="ad-hide-xs ad-col-md ad-hide-sm">Audience</th>
+                <th class="ad-hide-xs ad-col-sm ad-hide-sm">Priority</th>
+                <th class="ad-hide-xs ad-col-md ad-hide-sm">Window</th>
+                <th class="ad-hide-xs ad-col-xs is-right">Reads</th>
                 <th class="ad-col-sm">Status</th>
                 <th class="ad-col-actions ad-hide-xs"><span class="visually-hidden">Actions</span></th>
                 <th class="ad-col-chevron"><span class="visually-hidden">Details</span></th>
@@ -109,19 +109,19 @@
                         <div class="ad-cell-secondary">{{ announcement.content|truncatewords:14 }}</div>
                     </div>
                 </td>
-                <td class="ad-hide-sm">
+                <td class="ad-hide-xs ad-hide-sm">
                     <span class="ad-badge ad-badge--plain">{{ announcement.get_target_audience_display }}</span>
                 </td>
-                <td class="ad-hide-sm">
+                <td class="ad-hide-xs ad-hide-sm">
                     {% if announcement.priority == 'high' %}<span class="ad-badge ad-badge--neg">High</span>
                     {% elif announcement.priority == 'medium' %}<span class="ad-badge ad-badge--info">Medium</span>
                     {% else %}<span class="ad-badge">Low</span>{% endif %}
                 </td>
-                <td class="ad-hide-sm">
+                <td class="ad-hide-xs ad-hide-sm">
                     <div class="ad-cell-primary">{{ announcement.created_at|date:"M d, Y" }}</div>
                     <div class="ad-cell-secondary">until {{ announcement.expires_at|date:"M d, Y" }}</div>
                 </td>
-                <td class="is-right">
+                <td class="ad-hide-xs is-right">
                     <div class="ad-cell-primary">{{ announcement.read_count }}</div>
                 </td>
                 <td>

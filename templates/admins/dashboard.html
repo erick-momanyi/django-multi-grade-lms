@@ -150,9 +150,9 @@
             <thead>
                 <tr>
                     <th>Booking</th>
-                    <th class="ad-col-lg">Participants</th>
-                    <th class="ad-col-md ad-hide-sm">Schedule</th>
-                    <th class="ad-col-sm is-right">Amount</th>
+                    <th class="ad-hide-xs ad-col-lg">Participants</th>
+                    <th class="ad-hide-xs ad-col-md ad-hide-sm">Schedule</th>
+                    <th class="ad-hide-xs ad-col-sm is-right">Amount</th>
                     <th class="ad-col-sm">Status</th>
                     <th class="ad-col-chevron"><span class="visually-hidden">Details</span></th>
                 </tr>
@@ -166,7 +166,7 @@
                             <div class="ad-cell-secondary">{{ booking.booking_id }}{% if booking.session.subject %} &middot; {{ booking.session.subject.name }}{% endif %}</div>
                         </div>
                     </td>
-                    <td>
+                    <td class="ad-hide-xs">
                         <div class="ad-pair">
                             <div class="ad-pair__row">
                                 <span class="ad-pair__role">Stu</span>
@@ -178,13 +178,13 @@
                             </div>
                         </div>
                     </td>
-                    <td class="ad-hide-sm">
+                    <td class="ad-hide-xs ad-hide-sm">
                         <div class="ad-cellstack">
                             <div class="ad-cell-primary">{{ booking.scheduled_date|date:"M d, Y" }}</div>
                             <div class="ad-cell-secondary">{{ booking.scheduled_time|time:"g:i A" }} &middot; {{ booking.get_duration_display }}</div>
                         </div>
                     </td>
-                    <td class="is-right">
+                    <td class="ad-hide-xs is-right">
                         <div class="ad-money">${{ booking.final_amount|floatformat:2|intcomma }}</div>
                         <div class="ad-cell-secondary">{{ booking.num_students }} student{{ booking.num_students|pluralize }}</div>
                     </td>

@@ -71,6 +71,8 @@
     </div>
 </form>
 
+<div class="ad-split">
+
 <section class="ad-card">
     <div class="ad-card__head">
         <div class="ad-card__title"><i class="isax isax-book"></i>Session listings</div>
@@ -78,15 +80,28 @@
         <button type="button" class="btn btn-outline-secondary btn-sm" data-ad-expand-all="#sessionsTable">Expand all</button>
         {% endif %}
     </div>
+    {% if single_date %}
+    <div class="ad-card__body" style="padding-bottom:0">
+        <div class="ad-chips">
+            <span class="ad-chip">
+                <i class="isax isax-calendar-1"></i>{{ selected_date|date:"D, M d Y" }}
+                <a href="{% querystring date=None page=None %}" title="Clear this date" aria-label="Clear the date filter">
+                    <i class="isax isax-close-circle"></i>
+                </a>
+            </span>
+        </div>
+    </div>
+    {% endif %}
+
 
     {% if sessions %}
     <table class="ad-table ad-table--expandable" id="sessionsTable">
         <thead>
             <tr>
                 <th>Session</th>
-                <th class="ad-col-lg">Instructor</th>
-                <th class="ad-col-sm ad-hide-sm">Bookings</th>
-                <th class="ad-col-md ad-hide-sm">Created</th>
+                <th class="ad-hide-xs ad-col-lg">Instructor</th>
+                <th class="ad-hide-xs ad-col-sm ad-hide-sm">Bookings</th>
+                <th class="ad-hide-xs ad-col-md ad-hide-sm">Created</th>
                 <th class="ad-col-sm">Status</th>
                 <th class="ad-col-actions ad-hide-xs"><span class="visually-hidden">Actions</span></th>
                 <th class="ad-col-chevron"><span class="visually-hidden">Details</span></th>
@@ -104,7 +119,7 @@
                         </div>
                     </div>
                 </td>
-                <td>
+                <td class="ad-hide-xs">
                     <div class="ad-person">
                         <img src="{{ session.instructor.get_avatar }}" class="ad-avatar" alt="">
                         <div class="ad-cellstack">
@@ -113,11 +128,11 @@
                         </div>
                     </div>
                 </td>
-                <td class="ad-hide-sm">
+                <td class="ad-hide-xs ad-hide-sm">
                     <div class="ad-cell-primary">{{ session.bookings.count }}</div>
                     <div class="ad-cell-secondary">reservations</div>
                 </td>
-                <td class="ad-hide-sm">
+                <td class="ad-hide-xs ad-hide-sm">
                     <div class="ad-cell-primary">{{ session.created_at|date:"M d, Y" }}</div>
                     <div class="ad-cell-secondary">{{ session.created_at|timesince }} ago</div>
                 </td>
@@ -259,6 +274,22 @@
     </div>
     {% endif %}
 </section>
+<div class="ad-stack">
+    <section class="ad-card">
+        <div class="ad-card__head">
+            <div class="ad-card__title"><i class="isax isax-calendar-1"></i>Delivery calendar</div>
+        </div>
+        <div class="ad-card__body">
+            {% include 'dashboards/calendar.html' with calendar=dashboard_calendar day_self=1 %}
+            <p class="ad-xs ad-muted mb-0" style="margin-top:.5rem">
+                Pick a highlighted day to see the sessions running then.
+            </p>
+        </div>
+    </section>
+</div>
+
+</div>
+
 
 {% for session in sessions %}
 {% if session.status == 'pending' %}
