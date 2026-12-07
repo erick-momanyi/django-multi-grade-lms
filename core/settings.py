@@ -20,7 +20,7 @@ BASE_DIR = Path(__file__).resolve().parent.parent
 # See https://docs.djangoproject.com/en/6.0/howto/deployment/checklist/
 
 # SECURITY WARNING: keep the secret key used in production secret!
-SECRET_KEY = 'django-insecure-(8zk_i8zl9*vf6*rm5-u$x$_rl%wz%*om0y9++n6s-bfjz-a$n'
+SECRET_KEY = '....'
 
 # SECURITY WARNING: don't run with debug turned on in production!
 DEBUG = False
@@ -165,13 +165,13 @@ LOGOUT_REDIRECT_URL = 'main:home'
 # Email settings
 # EMAIL_BACKEND = 'django.core.mail.backends.smtp.EmailBackend'
 EMAIL_HOST = 'smtp.zoho.com' # smtp.zoho.com / smtp.gmail.com
-EMAIL_HOST_USER = 'noreply@soflance.com'
-EMAIL_HOST_PASSWORD = 'rtie9gM$'
+EMAIL_HOST_USER = '....'
+EMAIL_HOST_PASSWORD = '....'
 EMAIL_PORT = 587
 EMAIL_USE_TLS = True
 EMAIL_USE_SSL = False
 
-SERVER_EMAIL = "george.oyosa@gmail.com"
+SERVER_EMAIL = "...."
 
 # Calendar integration
 # --------------------
@@ -210,7 +210,7 @@ MICROSOFT_CALENDAR_ENABLED = bool(MICROSOFT_CALENDAR_CLIENT_ID and MICROSOFT_CAL
 CALENDAR_REMINDER_MINUTES = 30
 
 ADMINS = [
-    ("George Oyosa", "george.oyosa@gmail.com"),
+    ("....", "...."),
 ]
 
 MANAGERS = ADMINS
@@ -239,8 +239,8 @@ LOGGING = {
     },
 }
 
-STRIPE_SECRET_KEY = 'sk_test_51Ry90O2UGX7wX9OzquNlqpTWMblGNFO7jUIPT2fGVa2o4exGEugvM73QJEQNLfuflZyNuA13dM6Efhnw1oO1WmrL00OXfmLn3U'
-STRIPE_PUBLISHABLE_KEY = 'pk_test_51Ry90O2UGX7wX9OzQgTx688jDYLDMz1F32UTZATcGW24es3tOdCa8pF865zPs6pWhKfS5y9Nc7WkOqLFeW3K5ECK00laitvjN1'
+STRIPE_SECRET_KEY = '....'
+STRIPE_PUBLISHABLE_KEY = '....'
 
 from django.conf import settings
 from django.contrib.messages import constants as messages
